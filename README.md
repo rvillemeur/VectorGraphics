@@ -63,7 +63,7 @@ neither is present. Every layer above them is a group of its own.
 | `bloc-text-examples`, `bloc-text-tests` | the examples and the suite of that route |
 | `fonts` | `bloc-text` and the engine that poses it, seven packages: the six of that route and `VectorGraphics-Bloc-FontEngine`, which carries a `postLoadDoIt:`, so the load poses the route itself and leaves nothing to evaluate. `VectorGraphics-Canvas` and its rasteriser stay out of this group too |
 | `fonts-examples`, `fonts-tests` | the example and the suite of the font engine |
-| `documentation` | the package that draws this project's architecture from the declarations its classes carry, with ArchDoc and Roassal. It installs the inspector tabs on every package of the project, and it names `VGFontManager`, so it brings `bloc-text` and Bloc with it |
+| `documentation` | the package that draws this project's architecture from the declarations its classes carry, with ArchDoc, Roassal and AlgoTrace. It installs the inspector tabs on every package of the project, and it names `VGFontManager`, so it brings `bloc-text` and Bloc with it. AlgoTrace is pinned to a local checkout while this project judges it, so this group loads on the author's machine alone for now |
 | `documentation-examples`, `documentation-tests` | the examples that open each picture with one click, and the gate that holds them to the code |
 | `vulkan` | `core`, `VectorGraphics-Vulkan` and PharoVulkan from `github://rvillemeur/PharoVulkan:main/src`, whose `default` group the three Vulkan packages require. The machine needs `libvulkan.so.1` and a driver; nothing else of this project does |
 | `vulkan-examples`, `vulkan-tests` | the examples and the suites of the GPU backend |
@@ -200,8 +200,8 @@ Metacello new
 	load: 'documentation'.
 ```
 
-That group brings `VectorGraphics-Documentation`, ArchDoc and Roassal, and adds four tabs to the
-inspector of every package of this project:
+That group brings `VectorGraphics-Documentation`, ArchDoc, Roassal and AlgoTrace, and adds four
+tabs to the inspector of every package of this project:
 
 - *Neighbours* — the whole project with this package filled apart from the rest, a forbidden arrow
   drawn in red.
@@ -220,6 +220,17 @@ silent, and no name declared may be absent from the package declaring it.
 A fifth tab, *Object graph*, is installed on `VGScaledFont` and on `VGFontManager`. It walks a live
 font or a live manager and shows what it holds at this moment, which is not what the declarations
 say it may hold: a manager nobody has drawn with keeps no face at all.
+
+A sixth tab, *Hand-offs*, is installed on `VGFontEngine class`, beside the *Route* tab that says
+which five sends pose this project's fonts in Bloc. The *Route* tab states the installation; the
+*Hand-offs* tab states the order, as a run of it really went: forty-nine crossings, indented by
+depth, each with a line saying what that crossing is for. The order was recorded from
+`VGAeRendererExamples spaceWithTextDrawnIntoAPixelBuffer` with AlgoTrace's meta-link recorder on
+sixteen declared hand-off methods, and it is kept as a fixture, so a reader who opens the tab
+instruments nothing. `VGFontRouteRecordingGateTest` records the same run again and compares it row
+for row, states that no instrumented method is left linked, and states that the frame drawn with
+the links on is the frame drawn without them. That class recompiles methods of three projects, so
+run it on its own.
 
 Sections 8 to 10 of `doc/ARCHITECTURE.md` describe the chain from a character to a glyph in prose,
 and `VGDocumentationExamples` opens each of these pictures with one click from the browser.

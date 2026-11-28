@@ -67,7 +67,10 @@ have no manifest.
    names; package layering stays its subject, object-level holdings become the new class's.
 10. The architecture itself is written in the **manifest class comments**, in Microdown, in the
     image. `doc/ARCHITECTURE.md` and `README.md` get pointers of a few lines, never a second copy.
-11. The work is cut into **two slices**. Slice one is judged before slice two starts.
+11. The work is cut into **slices**, each judged before the next starts. Three were built: the
+    declarations, the manifests and the pointers, and then the recorded order of the route, which
+    was cut out of slice two when that slice was agreed because it records a live run rather than
+    reading declarations.
 
 ## 4. The two libraries
 
@@ -240,20 +243,71 @@ Three facts the slice turned up, each worth its own decision:
   Reading `CFF2`, or testing OpenType against a font the project carries, is the next decision on
   the reader and not part of this documentation work.
 
-## 8. Out of scope
+## 8. Slice three, the order of the hand-offs
+
+Decision 8 built, once slice two was judged. Seven decisions were taken before a line was written,
+and each is stated here with the artefact that holds it.
+
+- **The whole AlgoTrace library**, as section 4 describes it: `AlgoTrace-Core`,
+  `AlgoTrace-Inspector`, `AlgoTrace-Examples` and `AlgoTrace-Tests`, in its own checkout at
+  `/home/me/workspace/iceberg/rvillemeur/AlgoTrace`. No `AlgoTrace-Bloc` and no player: the
+  inspector is the player, and a Bloc player is a second renderer of a picture the tables already
+  draw.
+- **The recorded run** is `VGAeRendererExamples spaceWithTextDrawnIntoAPixelBuffer`, headless and
+  the whole route: a real Bloc space of text drawn into a pixel buffer through this project's
+  engine, which crosses every layer from the font manager to the renderer.
+- **The trace is kept as literal rows** in `VGFontRouteRecording class >> recordedRoute`, forty-nine
+  of them, each the order, the depth and the selector. No receiver `printString` is kept: a
+  printString is a picture of an object at a moment, and a fixture of printStrings goes stale
+  without the route having changed at all.
+- **Sixteen declared hand-off methods**, one per layer crossing, in
+  `VGFontRouteRecording class >> declaredHandOffPairs`, held as pairs of a class name and a
+  selector because installing a meta-link recompiles the method it is installed on. A note per
+  method, in `handOffNotes`, says what the crossing is for; the notes are keyed by selector and not
+  repeated on each row, since the same method is crossed once per glyph and a note repeated twelve
+  times is a note that can disagree with itself.
+- **A new *Hand-offs* tab** on `VGFontEngine class`, beside the *Route* tab, which keeps its five
+  installation rows unchanged. The *Route* tab states what installing poses; the new one states the
+  order a run really went in. `VGFontHandOff` carries a row, so the tab reads
+  `each indentedSelector` and `each note` rather than indexing a three-element array.
+- **Three gates**, in `VGFontRouteRecordingGateTest`: the route recorded again now equals the
+  fixture, row for row; not one instrumented method is left linked when the run is over; and the
+  frame drawn with the links on is the frame drawn without them, pixel for pixel, with the ink
+  stated first so two blank frames cannot make the comparison pass. The class is run on its own —
+  about 150 ms a test, but it recompiles methods of three projects, so it wants the image to
+  itself, and a clean checkout before it runs.
+- **AlgoTrace is pinned local**, `gitlocal:///home/me/workspace/iceberg/rvillemeur/AlgoTrace/src`,
+  until this slice is judged. Nothing was created on GitHub, so the `documentation` group loads on
+  the author's machine alone for now, which `README.md` says in the group table.
+
+Two things the slice turned up.
+
+- `VGFontEngine class >> inspectorRouteContext:` asked `self includesSelector: #install`, which a
+  class answers about its instance side, so the *Route* tab had never been offered to any reader
+  since it was written. A failing test came first, then `self class includesSelector: #install` in
+  both gates. A view's gate is code like any other and wants a test of its own: nothing else fails
+  when a tab silently stops being offered.
+- Most of what was planned as a unit of its own, the agreement edits, landed in the commit that
+  first needed them, because this project's rule is that a dependency is stated in the table and in
+  the baseline in the commit that introduces it. The documentation package gained an edge to
+  `VectorGraphics-Bloc-FontEngine`, and its test package gained one to
+  `VectorGraphics-Bloc-Text-Examples`, since the gate has to drive the very run the fixture was
+  taken from.
+
+## 9. Out of scope
 
 PharoVulkan, which is the next subject and gets the same treatment once this one is proved;
 `ArchDoc-Bloc`, since `aBuilder newRoassal` serves; any change to the font code itself, which has no
 bug behind it; and the Morphic font route, `TrueTypeFont` and `TTFontDescription`, which the Bloc
 route never reaches.
 
-## 9. Commit discipline
+## 10. Commit discipline
 
 Each unit is committed from the image through Iceberg at its green step. Documents outside `src/`
 are committed from the host shell *before* any image commit, because an image commit sweeps every
 untracked file in the checkout.
 
-## 10. The fonts this repository does not carry
+## 11. The fonts this repository does not carry
 
 Two of the examples of the font route read a font that is neither in this repository nor certain to
 be installed on the machine running them. They are parked rather than deleted, and they re-arm by
