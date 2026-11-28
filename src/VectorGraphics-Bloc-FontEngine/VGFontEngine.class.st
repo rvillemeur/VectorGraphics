@@ -48,9 +48,13 @@ VGFontEngine class >> inspectorRouteContext: aContext [
 	"The view reads previousRenderer and previousManager, which are class-instance variables:
 	 a subclass would get its own copies, always nil, and the tab would say nothing true of
 	 it. So the tab belongs to the class that installs, and the rule is asked rather than
-	 restated — the view is offered where install is defined."
+	 restated — the view is offered where install is defined.
+	 The question is asked of the metaclass, because install is class-side and a class
+	 answers includesSelector: about its own instance side: asked of the class itself the
+	 gate was false for everybody and the tab was never offered. A subclass inherits install
+	 rather than holding it, so it is still refused."
 
-	aContext active: (self includesSelector: #install)
+	aContext active: (self class includesSelector: #install)
 ]
 
 { #category : 'installing' }

@@ -29,6 +29,20 @@ VGFontEngineTest >> defaultTimeLimit [
 	^ 2 minutes
 ]
 
+{ #category : 'fixture' }
+VGFontEngineTest >> isRouteTabOfferedOn: aClass [
+	"Whether a reader opening aClass is offered the Route tab, asked the way the inspector asks
+	 it: through the gate, with a context of its own."
+
+	| context |
+	context := StInspectionContext new
+		           inspectedObject: aClass;
+		           methodSelector: #inspectorRoute:;
+		           yourself.
+	aClass inspectorRouteContext: context.
+	^ context isActive
+]
+
 { #category : 'running' }
 VGFontEngineTest >> poseNoRoute [
 	"Leave the image as one that never posed the route: a renderer of Bloc's that is not ours,
@@ -244,6 +258,24 @@ VGFontEngineTest >> testTheRouteIsReadFromTheImageAndNotFromAFlagOfItsOwn [
 	BlHostRenderer preferableClass: VGAeRenderer.
 	VGFontManager uninstallGlobally.
 	self deny: VGFontEngine isInstalled
+]
+
+{ #category : 'tests' }
+VGFontEngineTest >> testTheRouteTabIsOfferedToAReaderWhoOpensThisClass [
+	"The gate asked the class for #install, and a class answers includesSelector: about its
+	 own instance side, where install is not: the tab was never offered to anybody. The
+	 question is about the class side, so it is asked of the metaclass, and a subclass — whose
+	 metaclass inherits install rather than holding it — is still refused, which is what the
+	 gate is for: previousRenderer and previousManager are class-instance variables, so a
+	 subclass has its own empty copies and the tab would say nothing true of it."
+
+	| subclass |
+	self assert: (self isRouteTabOfferedOn: VGFontEngine).
+	subclass := (VGFontEngine << #VGFontEngineOfTheRouteTabTest)
+		            package: 'VectorGraphics-Bloc-FontEngine-Tests';
+		            install.
+	[ self deny: (self isRouteTabOfferedOn: subclass) ] ensure: [
+		subclass removeFromSystem ]
 ]
 
 { #category : 'tests' }

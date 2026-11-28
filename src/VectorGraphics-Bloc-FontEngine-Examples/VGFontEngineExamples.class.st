@@ -14,6 +14,18 @@ Class {
 }
 
 { #category : 'examples' }
+VGFontEngineExamples class >> engineWhoseTabsSayWhatTheRouteIsAndInWhichOrderItRuns [
+	<sampleInstance>
+	"The engine class itself, which is where both tabs of the font route live. The Route tab
+	 says what is posed in this image right now, so it reads as nothing installed until
+	 #install is sent. The Hand-offs tab says in which order the layers hand the work on,
+	 recorded once from a real frame of text and kept, so it reads the same either way and
+	 installs nothing. Nothing is posed by opening this example."
+
+	^ VGFontEngine
+]
+
+{ #category : 'examples' }
 VGFontEngineExamples class >> openWindowWithTextDrawnByTheInstalledEngine [
 	"One send of install, then a window: this is what an image has after the fonts group is
 	 loaded. No family is named and no directory is scanned, so the glyphs a reader reads come

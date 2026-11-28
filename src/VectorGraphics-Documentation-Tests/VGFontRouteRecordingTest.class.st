@@ -17,6 +17,20 @@ Class {
 	#package : 'VectorGraphics-Documentation-Tests'
 }
 
+{ #category : 'fixture' }
+VGFontRouteRecordingTest >> isTabOffered: aClass [
+	"Whether a reader opening aClass is offered the Hand-offs tab, asked the way the inspector
+	 asks it: through the gate, with a context of its own."
+
+	| context |
+	context := StInspectionContext new
+		           inspectedObject: aClass;
+		           methodSelector: #inspectorHandOffs:;
+		           yourself.
+	aClass inspectorHandOffsContext: context.
+	^ context isActive
+]
+
 { #category : 'tests' }
 VGFontRouteRecordingTest >> testEveryDeclaredHandOffCarriesANoteSayingWhatTheCrossingIs [
 	"A method name alone says where the route goes, not what happens there. Each declared
@@ -61,6 +75,31 @@ VGFontRouteRecordingTest >> testTheDeclaredListIsOneMethodPerLayerCrossingAndNoM
 ]
 
 { #category : 'tests' }
+VGFontRouteRecordingTest >> testTheEngineOffersTheHandOffsTabBesideItsRouteTab [
+	"A reader who opens the font engine sees two tabs: Route, which says what is posed right
+	 now, and Hand-offs, which says in which order the layers of that route hand the work on.
+	 The second is an extension installed by the documentation package, so the engine package
+	 depends on nothing new."
+
+	| context presenter rows |
+	self
+		assert: (VGFontEngine class >> #inspectorHandOffs:) protocol name
+		equals: #'*VectorGraphics-Documentation'.
+	context := StInspectionContext new
+		           inspectedObject: VGFontEngine;
+		           methodSelector: #inspectorHandOffs:;
+		           yourself.
+	presenter := context basicNewInspectionPresenter:
+		             (SpPresenterBuilder newApplication: SpApplication new).
+	rows := presenter items.
+	self assert: rows size equals: VGFontRouteRecording recordedRoute size.
+	self
+		assert: (rows collect: [ :each | each selector ]) asArray
+		equals: (VGFontRouteRecording recordedRoute collect: [ :each | each third ])
+			asArray
+]
+
+{ #category : 'tests' }
 VGFontRouteRecordingTest >> testTheFixtureIsAWalkableRouteThroughDeclaredMethodsAlone [
 	"What the fixture has to be for the re-recording gate to mean anything: its rows are in
 	 order from one, each names a declared method, and a row is never more than one layer
@@ -77,6 +116,21 @@ VGFontRouteRecordingTest >> testTheFixtureIsAWalkableRouteThroughDeclaredMethods
 		self assert: (declared includes: each third).
 		self assert: each second <= (previousDepth + 1).
 		previousDepth := each second ]
+]
+
+{ #category : 'tests' }
+VGFontRouteRecordingTest >> testTheHandOffsTabIsOfferedOnTheClassThatInstallsTheRoute [
+	"The recorded route is the route this class poses, so the tab belongs to the class that
+	 installs it and is not offered on a subclass, which would show a route it did not pose.
+	 The rule is asked of the class, exactly as the Route tab beside it asks it."
+
+	| subclass |
+	self assert: (self isTabOffered: VGFontEngine).
+	subclass := (VGFontEngine << #VGFontEngineOfTheHandOffsTabTest)
+		            package: 'VectorGraphics-Documentation-Tests';
+		            install.
+	[ self deny: (self isTabOffered: subclass) ] ensure: [
+		subclass removeFromSystem ]
 ]
 
 { #category : 'tests' }

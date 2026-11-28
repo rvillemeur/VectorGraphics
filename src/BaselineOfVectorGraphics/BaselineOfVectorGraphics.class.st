@@ -223,6 +223,7 @@ BaselineOfVectorGraphics >> declareDocumentationPackagesOn: spec [
 		with: [
 			spec requires:
 					#( 'VectorGraphics-Documentation' 'VectorGraphics-Documentation-Examples'
+					   'VectorGraphics-Bloc-FontEngine'
 					   'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Canvas-Fonts-Examples'
 					   'ArchDoc' ) ]
 ]
