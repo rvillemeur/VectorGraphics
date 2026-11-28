@@ -212,7 +212,7 @@ BaselineOfVectorGraphics >> declareDocumentationPackagesOn: spec [
 		with: [
 			spec requires:
 					#( 'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Bloc-Text'
-					   'VectorGraphics-Bloc-FontEngine' 'ArchDoc' 'AlgoTrace' ) ];
+					   'VectorGraphics-Bloc-FontEngine' 'VectorGraphics-Bloc-Text-Examples' 'ArchDoc' 'AlgoTrace' ) ];
 		package: 'VectorGraphics-Documentation-Examples'
 		with: [
 			spec requires:
@@ -223,7 +223,7 @@ BaselineOfVectorGraphics >> declareDocumentationPackagesOn: spec [
 		with: [
 			spec requires:
 					#( 'VectorGraphics-Documentation' 'VectorGraphics-Documentation-Examples'
-					   'VectorGraphics-Bloc-FontEngine'
+					   'VectorGraphics-Bloc-FontEngine' 'VectorGraphics-Bloc-Text-Examples'
 					   'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Canvas-Fonts-Examples'
 					   'ArchDoc' ) ]
 ]

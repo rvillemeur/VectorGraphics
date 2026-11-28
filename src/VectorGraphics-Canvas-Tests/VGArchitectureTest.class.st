@@ -284,9 +284,12 @@ VGArchitectureTest class >> allowedDependencies [
 			      'VectorGraphics-Documentation' ).
 			"The documentation tests name the font engine as well: the Hand-offs tab is an
 			   extension installed on it, and a gate that states where a tab is offered has to
-			   ask the class it is installed on."
+			   ask the class it is installed on. They name the Bloc text examples too: the gate
+			   that re-records the route has to drive the very run the fixture was taken from,
+			   and which run that is belongs with the examples."
 			  'VectorGraphics-Documentation-Tests'
-			-> #( 'VectorGraphics-Bloc-FontEngine' 'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Canvas-Fonts-Examples'
+			-> #( 'VectorGraphics-Bloc-FontEngine' 'VectorGraphics-Bloc-Text-Examples'
+				    'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Canvas-Fonts-Examples'
 			      'VectorGraphics-Documentation' 'VectorGraphics-Documentation-Examples' ) }
 ]
 
