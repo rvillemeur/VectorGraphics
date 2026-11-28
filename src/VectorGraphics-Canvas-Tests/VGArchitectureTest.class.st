@@ -273,7 +273,12 @@ VGArchitectureTest class >> allowedDependencies [
 			  VGFontManager, which is a class of VectorGraphics-Bloc-Text, so that edge is granted
 			  here and required in the baseline. A documentation package that draws the font route
 			  without the half where FreeType disappears would draw the lesser half."
-			'VectorGraphics-Documentation' -> #(  ).
+			"The documentation names the font engine, because the recorded order of the font
+			   route is a fact about the route that engine installs, and VGFontRouteRecording
+			   records the route with that engine for a subject. It names no example: which run
+			   is recorded is the caller''s block."
+			  'VectorGraphics-Documentation'
+			  -> #( 'VectorGraphics-Bloc-FontEngine' ).
 			'VectorGraphics-Documentation-Examples'
 			-> #( 'VectorGraphics-Bloc-Text' 'VectorGraphics-Canvas-Fonts-Examples'
 			      'VectorGraphics-Documentation' ).
@@ -1002,7 +1007,10 @@ VGArchitectureTest >> testEveryExternalProjectIsPinnedWhereThisProjectMeansIt [
 	 branch because it publishes no release tag. PharoVulkan is a branch because it is this
 	 project's own Vulkan binding, written alongside it, so a tag cut today is stale a week later.
 	 ArchDoc is a branch for the same reason: it is this project's own documentation library, and
-	 it is where Roassal is pinned, so no group here names Roassal.
+	 it is where Roassal is pinned, so no group here names Roassal. AlgoTrace is a local
+	 checkout: it records the order of the font route for the documentation, it is one slice old,
+	 and it is still being judged against the route it was written for, so it is not published
+	 yet. A reader without that checkout loads every group but the documentation one.
 	 The pins are read through `repositorySpecs`: the MuTalk-only test this one replaces sent
 	 `map`, which MetacelloRepositoriesSpec no longer understands."
 
@@ -1014,6 +1022,8 @@ VGArchitectureTest >> testEveryExternalProjectIsPinnedWhereThisProjectMeansIt [
 			put: (each repositories repositorySpecs collect: [ :one | one description ])
 					asArray ].
 	self assert: pins equals: (Dictionary newFrom: {
+			 ('AlgoTrace'
+			  -> #( 'gitlocal:///home/me/workspace/iceberg/rvillemeur/AlgoTrace/src' )).
 			 ('ArchDoc' -> #( 'github://rvillemeur/ArchDoc:main/src' )).
 			 ('Bloc' -> #( 'github://pharo-graphics/Bloc:master' )).
 			 ('MuTalk' -> #( 'github://pharo-contributions/mutalk:v3.0.8/src' )).
@@ -1310,10 +1320,12 @@ VGArchitectureTest >> testTextTestsStayInsideTheirAllowedDependencies [
 ]
 
 { #category : 'tests' }
-VGArchitectureTest >> testTheBaselineNamesOnlyArchDocBlocMuTalkAndPharoVulkanAsExternalProjects [
+VGArchitectureTest >> testTheBaselineNamesOnlyAlgoTraceArchDocBlocMuTalkAndPharoVulkanAsExternalProjects [
 	"Every project outside this repository that a load can reach, named here so one cannot be
-	 added without saying which group needs it: ArchDoc for the documentation group, which reads
-	 the declarations the font classes carry and draws them, Bloc for the renderer group, MuTalk
+	 added without saying which group needs it: AlgoTrace and ArchDoc for the documentation
+	 group, the one reading the declarations the font classes carry and drawing them, the other
+	 recording the order of the font route from a real run,
+	 Bloc for the renderer group, MuTalk
 	 for the dev group, PharoVulkan for the vulkan group, whose three packages name its bindings,
 	 its compiler and its driver. Roassal draws the diagram and is not named here: ArchDoc's own
 	 baseline pins the Roassal it was written against, and two pins of one project in one load is
@@ -1322,7 +1334,7 @@ VGArchitectureTest >> testTheBaselineNamesOnlyArchDocBlocMuTalkAndPharoVulkanAsE
 	self
 		assert: (BaselineOfVectorGraphics project version projects collect: [ :each |
 				 each name ]) asSortedCollection asArray
-		equals: #( 'ArchDoc' 'Bloc' 'MuTalk' 'PharoVulkan' )
+		equals: #( 'AlgoTrace' 'ArchDoc' 'Bloc' 'MuTalk' 'PharoVulkan' )
 ]
 
 { #category : 'tests' }

@@ -1,0 +1,305 @@
+"
+I am the order of the font route, recorded from a real run.
+
+The *Architecture* tabs of this documentation say what the classes of the route hold. They
+cannot say in which order the layers hand the work on, because that is a fact about a run and
+not about a declaration. I hold it: a declared list of the methods that are the crossings of
+the route, one line saying what each crossing is for, and the rows of one real recording.
+
+The recording is taken through meta-links, by `AlgoMetaLinkRecorder`, on the declared methods
+alone. No production method is instrumented: the links go on, the run happens, and the links
+come off again in an `ensure:` block. The route crosses Bloc and Alexandrie, which this
+project may not edit, and this is what lets it be recorded all the same.
+
+The rows are kept in `recordedRoute` as a fixture, so a reader opening the *Hand-offs* tab
+instruments nothing and waits for nothing. The run they were taken from is
+`VGAeRendererExamples spaceWithTextDrawnIntoAPixelBuffer`: a Bloc space of text drawn
+headless into a pixel buffer, through this project's font engine. Which run is recorded is a
+fact about the examples, so the block is the caller's and this package names no example.
+`VGFontRouteRecordingGateTest` records that same run again and compares it with the fixture,
+which is what keeps the fixture true; that gate recompiles sixteen methods of three projects
+and draws a real frame, so it is slow and is run on its own.
+
+```
+VGFontRouteRecording fromFixture
+VGFontRouteRecording fromLiveRecordingOf: [
+	VGAeRendererExamples spaceWithTextDrawnIntoAPixelBuffer ]
+```
+"
+Class {
+	#name : 'VGFontRouteRecording',
+	#superclass : 'Object',
+	#instVars : [
+		'rows'
+	],
+	#category : 'VectorGraphics-Documentation',
+	#package : 'VectorGraphics-Documentation'
+}
+
+{ #category : 'recording' }
+VGFontRouteRecording class >> declaredHandOffMethods [
+	"The declared pairs resolved to the methods this image holds now. A pair that resolves
+	 to nothing is left out rather than raising, because a route recorded in an image
+	 missing a layer is still worth having; the gate is what states that none is
+	 missing."
+
+	^ self declaredHandOffPairs
+		  select: [ :each |
+			  | class |
+			  class := Smalltalk globals at: each first ifAbsent: [ nil ].
+			  class notNil and: [ class includesSelector: each second ] ]
+		  thenCollect: [ :each |
+		  (Smalltalk globals at: each first) >> each second ]
+]
+
+{ #category : 'declaring' }
+VGFontRouteRecording class >> declaredHandOffPairs [
+	"The methods this documentation records, one per crossing of a layer of the font route,
+	 as class name and selector pairs. They are named rather than searched for, because a
+	 search would quietly follow the route into whatever else it happened to reach; and
+	 they are pairs rather than compiled methods, because a method with a link on it is a
+	 recompiled copy, so the list is read afresh each time it is installed.
+	 The run crosses Bloc and Alexandrie, which this project may not edit. No production
+	 method is instrumented: the links are put on and taken off again by the recorder."
+
+	^ {
+		  #( VGFontManager detectFamilyName:slant:weight:stretch:ifNone: ).
+		  #( VGFontFace glyphIndexForCodePoint: ).
+		  #( VGFontFace outlineOfGlyphAt: ).
+		  #( VGScaledFont computeFontExtents ).
+		  #( VGScaledFont glyphsOf:size: ).
+		  #( VGScaledFont deviceContoursOfGlyphAt:underMatrix:at: ).
+		  #( VGScaledFont userSpaceContoursOfGlyphAt: ).
+		  #( VGGlyphAtlas maskForGlyph:phase:matrix:ifAbsentPut: ).
+		  #( VGAeTextFont poseOnAeContext: ).
+		  #( VGAeTextFont showGlyphs:size:onAeContext: ).
+		  #( VGAeTextFont cairoMaskForGlyph:atPhase:underMatrix:onAeContext: ).
+		  #( VGAeTextContext showGlyphs:size: ).
+		  #( VGAeTextContext getGlyphExtentsOf:size:into: ).
+		  #( AeCanvas drawGlyphs:font: ).
+		  #( BlTextElement aeDrawGeometryOn: ).
+		  #( BARenderer render: ) }
+]
+
+{ #category : 'instance creation' }
+VGFontRouteRecording class >> fromFixture [
+	"The kept recording, read back with nothing recorded and nothing waited for. This is what
+	 the Hand-offs tab of the font engine shows."
+
+	^ self fromRoute: self recordedRoute
+]
+
+{ #category : 'instance creation' }
+VGFontRouteRecording class >> fromLiveRecordingOf: aBlock [
+	"The route recorded again, now, from aBlock. Sixteen methods of three projects are
+	 recompiled by the links going on and off again, and a real frame of text is drawn, so
+	 this takes seconds where #fromFixture takes none. It is what the gate compares the
+	 fixture against."
+
+	^ self fromRoute: (self routeOfATrace: (self recordTheRouteOf: aBlock))
+]
+
+{ #category : 'instance creation' }
+VGFontRouteRecording class >> fromRoute: aCollection [
+	"A recording over rows of order, depth and selector, whichever they came from: the
+	 fixture or a live run. One route is read one way only, which is what lets the gate
+	 compare the two."
+
+	^ self new setHandOffs: (aCollection collect: [ :each |
+			   VGFontHandOff
+				   order: each first
+				   depth: each second
+				   selector: each third
+				   note: (self noteFor: each third) ])
+]
+
+{ #category : 'declaring' }
+VGFontRouteRecording class >> handOffNotes [
+	"One line per declared method, saying what the crossing is for. The note is kept once
+	 per method rather than once per recorded row, because the same method is crossed as
+	 many times as there are glyphs and a note repeated twelve times is a note that can
+	 disagree with itself."
+
+	^ Dictionary newFrom: {
+		  (#detectFamilyName:slant:weight:stretch:ifNone:
+		   -> 'Bloc asks for a family by name, slant, weight and stretch; this project''s
+		   manager answers instead of FreeType''s').
+		  (#glyphIndexForCodePoint:
+		   -> 'a character becomes a glyph index, read from the cmap of the file').
+		  (#outlineOfGlyphAt:
+		   -> 'the contours of one glyph, read from the font file and cached on the face').
+		  (#computeFontExtents
+		   -> 'the ascent, descent and height a line of this font needs').
+		  (#glyphsOf:size:
+		   -> 'a run of glyphs is turned into the array a draw walks').
+		  (#deviceContoursOfGlyphAt:underMatrix:at:
+		   -> 'the contours of a glyph placed by the matrix, in device space').
+		  (#userSpaceContoursOfGlyphAt:
+		   -> 'the contours of a glyph at the font size, before any placing').
+		  (#maskForGlyph:phase:matrix:ifAbsentPut:
+		   -> 'the atlas answers a rasterised mask, or rasterises one for this phase').
+		  (#poseOnAeContext:
+		   -> 'this project''s font takes the seat Alexandrie keeps for a scaled font').
+		  (#showGlyphs:size:onAeContext:
+		   -> 'the glyphs of a run are drawn onto the Cairo context, one mask each').
+		  (#cairoMaskForGlyph:atPhase:underMatrix:onAeContext:
+		   -> 'one glyph becomes a Cairo surface the draw can blit').
+		  (#showGlyphs:size:
+		   -> 'Alexandrie''s text context hands the run to the posed font').
+		  (#getGlyphExtentsOf:size:into:
+		   -> 'the geometry of a laid out run, which Bloc measures a paragraph with').
+		  (#drawGlyphs:font:
+		   -> 'the canvas draws a run of glyphs with a font').
+		  (#aeDrawGeometryOn:
+		   -> 'a text element of the scene graph draws itself').
+		  (#render:
+		   -> 'Bloc renders the space, which is where a frame of this route starts') }
+]
+
+{ #category : 'declaring' }
+VGFontRouteRecording class >> noteFor: aSelector [
+	"What the crossing of this method is for, or nil when the method is not one of the
+	 declared hand-offs."
+
+	^ self handOffNotes at: aSelector ifAbsent: [ nil ]
+]
+
+{ #category : 'recording' }
+VGFontRouteRecording class >> recordTheRouteOf: aBlock [
+	"Record the route again, by running aBlock with meta-links on the declared methods. The
+	 recorder takes every link off again whatever the run does, so no production method is
+	 left changed.
+	 The block is the caller''s because this package names no example: which run is
+	 recorded is a fact about the examples, and the one the fixture was taken from is
+	 named in my class comment and in the gate that re-records it."
+
+	^ AlgoMetaLinkRecorder
+		  record: aBlock
+		  atMethods: self declaredHandOffMethods
+		  subject: VGFontEngine
+]
+
+{ #category : 'fixture' }
+VGFontRouteRecording class >> recordedRoute [
+	"The hand-offs of one real run, in order: the order of the step, how deep it is
+	 nested, and the method crossed. This is a recording of
+	 `VGAeRendererExamples spaceWithTextDrawnIntoAPixelBuffer`, taken through meta-links
+	 on the declared methods and kept here so that a reader never instruments anything.
+	 `VGFontRouteRecordingGateTest` records the run again and compares it with these
+	 rows, which is what keeps them true."
+
+	^ {
+		  #( 1 0 #detectFamilyName:slant:weight:stretch:ifNone: ).
+		  #( 2 0 #glyphIndexForCodePoint: ).
+		  #( 3 0 #outlineOfGlyphAt: ).
+		  #( 4 0 #glyphIndexForCodePoint: ).
+		  #( 5 0 #outlineOfGlyphAt: ).
+		  #( 6 0 #glyphIndexForCodePoint: ).
+		  #( 7 0 #outlineOfGlyphAt: ).
+		  #( 8 0 #glyphIndexForCodePoint: ).
+		  #( 9 0 #outlineOfGlyphAt: ).
+		  #( 10 0 #glyphIndexForCodePoint: ).
+		  #( 11 0 #outlineOfGlyphAt: ).
+		  #( 12 0 #computeFontExtents ).
+		  #( 13 0 #poseOnAeContext: ).
+		  #( 14 0 #getGlyphExtentsOf:size:into: ).
+		  #( 15 1 #glyphsOf:size: ).
+		  #( 16 1 #outlineOfGlyphAt: ).
+		  #( 17 1 #outlineOfGlyphAt: ).
+		  #( 18 1 #outlineOfGlyphAt: ).
+		  #( 19 1 #outlineOfGlyphAt: ).
+		  #( 20 1 #outlineOfGlyphAt: ).
+		  #( 21 1 #outlineOfGlyphAt: ).
+		  #( 22 0 #render: ).
+		  #( 23 1 #aeDrawGeometryOn: ).
+		  #( 24 2 #drawGlyphs:font: ).
+		  #( 25 3 #poseOnAeContext: ).
+		  #( 26 3 #showGlyphs:size: ).
+		  #( 27 4 #showGlyphs:size:onAeContext: ).
+		  #( 28 5 #glyphsOf:size: ).
+		  #( 29 5 #maskForGlyph:phase:matrix:ifAbsentPut: ).
+		  #( 30 6 #cairoMaskForGlyph:atPhase:underMatrix:onAeContext: ).
+		  #( 31 7 #deviceContoursOfGlyphAt:underMatrix:at: ).
+		  #( 32 8 #userSpaceContoursOfGlyphAt: ).
+		  #( 33 9 #outlineOfGlyphAt: ).
+		  #( 34 5 #maskForGlyph:phase:matrix:ifAbsentPut: ).
+		  #( 35 6 #cairoMaskForGlyph:atPhase:underMatrix:onAeContext: ).
+		  #( 36 7 #deviceContoursOfGlyphAt:underMatrix:at: ).
+		  #( 37 8 #userSpaceContoursOfGlyphAt: ).
+		  #( 38 9 #outlineOfGlyphAt: ).
+		  #( 39 5 #maskForGlyph:phase:matrix:ifAbsentPut: ).
+		  #( 40 6 #cairoMaskForGlyph:atPhase:underMatrix:onAeContext: ).
+		  #( 41 7 #deviceContoursOfGlyphAt:underMatrix:at: ).
+		  #( 42 8 #userSpaceContoursOfGlyphAt: ).
+		  #( 43 9 #outlineOfGlyphAt: ).
+		  #( 44 5 #maskForGlyph:phase:matrix:ifAbsentPut: ).
+		  #( 45 5 #maskForGlyph:phase:matrix:ifAbsentPut: ).
+		  #( 46 6 #cairoMaskForGlyph:atPhase:underMatrix:onAeContext: ).
+		  #( 47 7 #deviceContoursOfGlyphAt:underMatrix:at: ).
+		  #( 48 8 #userSpaceContoursOfGlyphAt: ).
+		  #( 49 9 #outlineOfGlyphAt: ) }
+]
+
+{ #category : 'recording' }
+VGFontRouteRecording class >> routeOfATrace: aTrace [
+	"A recorded trace read as the rows the fixture is written in, so a live recording and
+	 the fixture are compared one way only."
+
+	^ aTrace steps collect: [ :each |
+		  { each index. each depth. each phase } ]
+]
+
+{ #category : 'accessing' }
+VGFontRouteRecording >> handOffs [
+	^ rows
+]
+
+{ #category : 'inspector' }
+VGFontRouteRecording >> inspectorHandOffs: aBuilder [
+	<inspectorPresentationOrder: 10 title: 'Hand-offs'>
+	"The order of the route: one row per method crossed, in the order one real frame of text
+	 crossed them, the nesting shown by indenting the name, and the note saying what the
+	 crossing is for. The rows are the kept recording, so opening this tab records nothing."
+
+	^ aBuilder newTable
+		  addColumn: ((SpStringTableColumn
+				    title: 'Step'
+				    evaluated: [ :each | each order printString ]) width: 44; yourself);
+		  addColumn: (SpStringTableColumn
+				   title: 'Hand-off'
+				   evaluated: [ :each | each indentedSelector ]);
+		  addColumn: (SpStringTableColumn
+				   title: 'What the crossing is for'
+				   evaluated: [ :each | each note ]);
+		  items: rows;
+		  yourself
+]
+
+{ #category : 'inspector' }
+VGFontRouteRecording >> inspectorHandOffsContext: aContext [
+	"Nothing to show when nothing was recorded."
+
+	aContext active: rows notEmpty
+]
+
+{ #category : 'printing' }
+VGFontRouteRecording >> printOn: aStream [
+	aStream
+		nextPutAll: 'font route of ';
+		print: rows size;
+		nextPutAll: ' hand-offs'
+]
+
+{ #category : 'accessing' }
+VGFontRouteRecording >> route [
+	"My hand-offs as the rows the fixture is written in, so a recording and the fixture are
+	 compared as like for like."
+
+	^ rows collect: [ :each |
+		  { each order. each depth. each selector } ]
+]
+
+{ #category : 'initialization' }
+VGFontRouteRecording >> setHandOffs: aCollection [
+	rows := aCollection asArray
+]

@@ -201,13 +201,18 @@ BaselineOfVectorGraphics >> declareDocumentationPackagesOn: spec [
 	 Bloc-Text is required twice over: the object graph tab is installed on VGFontManager, which
 	 is a class of that package, and an extension of a class the image has not got is dropped at
 	 load with a Monticello warning rather than an error. The examples name that class as well,
-	 which is the one documentation edge VGArchitectureTest class >> allowedDependencies grants."
+	 which is the one documentation edge VGArchitectureTest class >> allowedDependencies grants.
+	 Bloc-FontEngine and AlgoTrace are required because VGFontRouteRecording names both: the
+	 engine is the subject the recorded route belongs to, and AlgoTrace is the library that
+	 records it. The engine edge is granted in that table; AlgoTrace is outside this project, so
+	 the table does not speak of it."
 
 	spec
 		package: 'VectorGraphics-Documentation'
 		with: [
 			spec requires:
-					#( 'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Bloc-Text' 'ArchDoc' ) ];
+					#( 'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Bloc-Text'
+					   'VectorGraphics-Bloc-FontEngine' 'ArchDoc' 'AlgoTrace' ) ];
 		package: 'VectorGraphics-Documentation-Examples'
 		with: [
 			spec requires:
@@ -238,7 +243,12 @@ BaselineOfVectorGraphics >> declareExternalProjectsOn: spec [
 	 them, and that is ArchDoc's work. Roassal is not named here although the diagram is drawn
 	 with it: ArchDoc's own baseline pins the Roassal it was written against, and naming it here
 	 as well would mean two pins of one project in one load. ArchDoc is pinned to a branch for
-	 the same reason as PharoVulkan: it is written alongside this project."
+	 the same reason as PharoVulkan: it is written alongside this project.
+	 AlgoTrace: the documentation records the order of the font route from a real run, through
+	 AlgoTrace's meta-link recorder, and keeps the recording as a fixture. It is pinned to a
+	 local checkout rather than to a repository on a server because the library is one slice old
+	 and is still being judged against the font route it was written for; the pin moves to
+	 github:// when it is kept."
 
 	spec
 		baseline: 'Bloc'
@@ -251,6 +261,8 @@ BaselineOfVectorGraphics >> declareExternalProjectsOn: spec [
 			spec
 				repository: 'github://rvillemeur/PharoVulkan:main/src';
 				loads: #( 'default' ) ];
+		baseline: 'AlgoTrace'
+		with: [ spec repository: 'gitlocal:///home/me/workspace/iceberg/rvillemeur/AlgoTrace/src' ];
 		baseline: 'ArchDoc'
 		with: [
 			spec

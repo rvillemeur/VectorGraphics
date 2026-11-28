@@ -45,6 +45,17 @@ VGDocumentationExamples class >> fontRouteMap [
 ]
 
 { #category : 'examples' }
+VGDocumentationExamples class >> handOffsOfTheFontRoute [
+	<sampleInstance>
+	"The order of the font route as it was recorded from a real run: the methods that are
+	 the crossings of each layer, in the order one frame of text crossed them, each with
+	 one line saying what the crossing is for. The rows are the kept recording, so this
+	 example records nothing and instruments nothing. Open the Hand-offs tab."
+
+	^ VGFontRouteRecording fromFixture
+]
+
+{ #category : 'examples' }
 VGDocumentationExamples class >> objectGraphOfAWarmScaledFont [
 	"The graph a reader sees in the Object graph tab, after one run has been measured: the face now
 	 holds an outline per letter of the run, because measuring reads them, while the glyph atlas is
