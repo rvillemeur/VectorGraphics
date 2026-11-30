@@ -279,6 +279,12 @@ and each is stated here with the artefact that holds it.
 - **AlgoTrace is pinned local**, `gitlocal:///home/me/workspace/iceberg/rvillemeur/AlgoTrace/src`,
   until this slice is judged. Nothing was created on GitHub, so the `documentation` group loads on
   the author's machine alone for now, which `README.md` says in the group table.
+  *Superseded on 2026-11-29*: the slice was judged and kept, the library is published at
+  `https://github.com/rvillemeur/AlgoTrace`, and the pin is now
+  `github://rvillemeur/AlgoTrace:main/src`, on a branch for the same reason as ArchDoc. The
+  `documentation` group loads on any machine, and
+  `VGArchitectureTest >> testEveryExternalProjectIsPinnedWhereThisProjectMeansIt` holds the pin to
+  that.
 
 Two things the slice turned up.
 

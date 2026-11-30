@@ -153,6 +153,24 @@ VGFontArchitectureTest >> testTheTrueTypePackageDeclaresEveryHoldingOfItsFourTag
 		equals: (Dictionary newFrom: { 'Reading' -> 18. 'Glyphs' -> 3. 'Fonts' -> 11. 'CFF' -> 10 })
 ]
 
+{ #category : 'tests' }
+VGFontArchitectureTest >> testThisProjectDeclaresItselfToArchDoc [
+	"The project-wide tabs on Pharo's Package class belong to ArchDoc, which offers them for the
+	 packages of a declared project alone. VGDocumentation is that declaration: it subclasses
+	 ArchDocProject and answers the prefix. Nothing references it — it is found through
+	 allSubclasses — so without this test the declaration could be deleted and the only symptom
+	 would be four tabs quietly gone from every package of this project."
+
+	| core |
+	self assert: VGDocumentation superclass equals: ArchDocProject.
+	self
+		assert: (ArchDocProject claiming: 'VectorGraphics-Canvas')
+		equals: VGDocumentation.
+	core := Smalltalk packageOrganizer packageNamed: 'VectorGraphics-Canvas'.
+	self assert: core isDocumentedByThisProject.
+	self assert: core archDocProject title equals: 'VectorGraphics'
+]
+
 { #category : 'accessing' }
 VGFontArchitectureTest >> trueTypePackageName [
 	"The package that reads a font file. It is held apart from fontPackageNames, because that

@@ -63,7 +63,7 @@ neither is present. Every layer above them is a group of its own.
 | `bloc-text-examples`, `bloc-text-tests` | the examples and the suite of that route |
 | `fonts` | `bloc-text` and the engine that poses it, seven packages: the six of that route and `VectorGraphics-Bloc-FontEngine`, which carries a `postLoadDoIt:`, so the load poses the route itself and leaves nothing to evaluate. `VectorGraphics-Canvas` and its rasteriser stay out of this group too |
 | `fonts-examples`, `fonts-tests` | the example and the suite of the font engine |
-| `documentation` | the package that draws this project's architecture from the declarations its classes carry, with ArchDoc, Roassal and AlgoTrace. It installs the inspector tabs on every package of the project, and it names `VGFontManager`, so it brings `bloc-text` and Bloc with it. AlgoTrace is pinned to a local checkout while this project judges it, so this group loads on the author's machine alone for now |
+| `documentation` | the package that draws this project's architecture from the declarations its classes carry, with ArchDoc, Roassal and AlgoTrace. It installs the inspector tabs on every package of the project, and it names `VGFontManager`, so it brings `bloc-text` and Bloc with it |
 | `documentation-examples`, `documentation-tests` | the examples that open each picture with one click, and the gate that holds them to the code |
 | `vulkan` | `core`, `VectorGraphics-Vulkan` and PharoVulkan from `github://rvillemeur/PharoVulkan:main/src`, whose `default` group the three Vulkan packages require. The machine needs `libvulkan.so.1` and a driver; nothing else of this project does |
 | `vulkan-examples`, `vulkan-tests` | the examples and the suites of the GPU backend |

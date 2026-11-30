@@ -1013,10 +1013,9 @@ VGArchitectureTest >> testEveryExternalProjectIsPinnedWhereThisProjectMeansIt [
 	 branch because it publishes no release tag. PharoVulkan is a branch because it is this
 	 project's own Vulkan binding, written alongside it, so a tag cut today is stale a week later.
 	 ArchDoc is a branch for the same reason: it is this project's own documentation library, and
-	 it is where Roassal is pinned, so no group here names Roassal. AlgoTrace is a local
-	 checkout: it records the order of the font route for the documentation, it is one slice old,
-	 and it is still being judged against the route it was written for, so it is not published
-	 yet. A reader without that checkout loads every group but the documentation one.
+	 it is where Roassal is pinned, so no group here names Roassal. AlgoTrace is a branch for that
+	 same reason as well: it was held to a local checkout while the font route judged it, it is
+	 published now, and so every group of this project loads on any machine.
 	 The pins are read through `repositorySpecs`: the MuTalk-only test this one replaces sent
 	 `map`, which MetacelloRepositoriesSpec no longer understands."
 
@@ -1028,8 +1027,7 @@ VGArchitectureTest >> testEveryExternalProjectIsPinnedWhereThisProjectMeansIt [
 			put: (each repositories repositorySpecs collect: [ :one | one description ])
 					asArray ].
 	self assert: pins equals: (Dictionary newFrom: {
-			 ('AlgoTrace'
-			  -> #( 'gitlocal:///home/me/workspace/iceberg/rvillemeur/AlgoTrace/src' )).
+			 ('AlgoTrace' -> #( 'github://rvillemeur/AlgoTrace:main/src' )).
 			 ('ArchDoc' -> #( 'github://rvillemeur/ArchDoc:main/src' )).
 			 ('Bloc' -> #( 'github://pharo-graphics/Bloc:master' )).
 			 ('MuTalk' -> #( 'github://pharo-contributions/mutalk:v3.0.8/src' )).

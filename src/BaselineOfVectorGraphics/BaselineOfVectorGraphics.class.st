@@ -246,10 +246,10 @@ BaselineOfVectorGraphics >> declareExternalProjectsOn: spec [
 	 as well would mean two pins of one project in one load. ArchDoc is pinned to a branch for
 	 the same reason as PharoVulkan: it is written alongside this project.
 	 AlgoTrace: the documentation records the order of the font route from a real run, through
-	 AlgoTrace's meta-link recorder, and keeps the recording as a fixture. It is pinned to a
-	 local checkout rather than to a repository on a server because the library is one slice old
-	 and is still being judged against the font route it was written for; the pin moves to
-	 github:// when it is kept."
+	 AlgoTrace's meta-link recorder, and keeps the recording as a fixture. It was pinned to a
+	 local checkout while the library was one slice old and still being judged against that
+	 route; the route kept it, so the pin is now the published repository, on a branch for the
+	 same reason as ArchDoc."
 
 	spec
 		baseline: 'Bloc'
@@ -263,7 +263,7 @@ BaselineOfVectorGraphics >> declareExternalProjectsOn: spec [
 				repository: 'github://rvillemeur/PharoVulkan:main/src';
 				loads: #( 'default' ) ];
 		baseline: 'AlgoTrace'
-		with: [ spec repository: 'gitlocal:///home/me/workspace/iceberg/rvillemeur/AlgoTrace/src' ];
+		with: [ spec repository: 'github://rvillemeur/AlgoTrace:main/src' ];
 		baseline: 'ArchDoc'
 		with: [
 			spec
