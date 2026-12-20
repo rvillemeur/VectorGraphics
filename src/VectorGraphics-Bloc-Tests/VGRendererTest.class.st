@@ -308,23 +308,31 @@ VGRendererTest >> testTheFormOfAnElementIsDrawnByOurCanvas [
 
 { #category : 'tests' }
 VGRendererTest >> testTheFormOfAnElementStaysDerivedFromUpstream [
-	"`VGCanvas class >> formOfElement:` is `BlElement >> aeAsForm` with the canvas class changed
-	 and the element passed as an argument, because the method walks the parent chain to collect
-	 transformations and that walk is not ours to reinvent. The two are held together here: parse
-	 both, substitute the names back, and compare the trees, so a change upstream fails a test
+	"`VGCanvas class >> surfaceOfElement:` is `BlElement >> aeAsCairoSurface` with the canvas class
+	 changed and the element passed as an argument, because the method walks the parent chain to
+	 collect transformations and that walk is not ours to reinvent. The two are held together here:
+	 parse both, substitute the names back, and compare the trees, so a change upstream fails a test
 	 instead of quietly leaving our form unrotated. Our canvas is built with `self extent:`, which
 	 is what the class side of a canvas class says instead of naming itself, so that send is put
-	 back first — before `aBlElement` becomes `self` and makes the two indistinguishable."
+	 back first — before `aBlElement` becomes `self` and makes the two indistinguishable.
+	 The form is the second half of the same upstream pair: upstream draws the surface and then
+	 sends `asForm` to it, and so does `formOfElement:`."
 
 	| ours upstream |
-	ours := (VGCanvas class >> #formOfElement:) sourceCode.
+	ours := (VGCanvas class >> #surfaceOfElement:) sourceCode.
 	ours := (ours copyReplaceAll: 'self extent:' with: 'AeCanvas extent:')
 		        copyReplaceAll: 'aBlElement'
 		        with: 'self'.
-	upstream := (BlElement >> #aeAsForm) sourceCode.
+	upstream := (BlElement >> #aeAsCairoSurface) sourceCode.
 	self
 		assert: (RBParser parseMethod: ours) body
-		equals: (RBParser parseMethod: upstream) body
+		equals: (RBParser parseMethod: upstream) body.
+	self
+		assert: (RBParser parseMethod:
+				 ((VGCanvas class >> #formOfElement:) sourceCode
+					  copyReplaceAll: 'self surfaceOfElement: aBlElement'
+					  with: 'self aeAsCairoSurface')) body
+		equals: (RBParser parseMethod: (BlElement >> #aeAsForm) sourceCode) body
 ]
 
 { #category : 'tests - form and png' }

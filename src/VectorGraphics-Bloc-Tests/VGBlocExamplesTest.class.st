@@ -11,6 +11,9 @@ against these holders, because Pharo builds a suite from the concrete subclasses
 Class {
 	#name : 'VGBlocExamplesTest',
 	#superclass : 'VGCairoExamplesTest',
+	#instVars : [
+		'previousRenderer'
+	],
 	#category : 'VectorGraphics-Bloc-Tests',
 	#package : 'VectorGraphics-Bloc-Tests'
 }
@@ -28,4 +31,25 @@ VGBlocExamplesTest >> exampleHolders [
 		  VGFrameProfileExamples.
 		  VGHarfbuzzShapingExamples.
 		  VGRendererExamples }
+]
+
+{ #category : 'running' }
+VGBlocExamplesTest >> setUp [
+	"The examples of this package build elements that draw through this project, and one of
+	 them, VGDrawnFrameElement, refuses a surface no canvas of this project built. A reader
+	 opens such an element with this renderer posed; the gates below have to open it the same
+	 way, or whether they pass depends on which renderer the test run before them left behind."
+
+	super setUp.
+	previousRenderer := BlHostRenderer preferableClass.
+	BlHostRenderer preferableClass: VGRenderer
+]
+
+{ #category : 'running' }
+VGBlocExamplesTest >> tearDown [
+	"The renderer this image had before is put back, so a test of another suite reads the
+	 image it was written against."
+
+	BlHostRenderer preferableClass: previousRenderer.
+	super tearDown
 ]

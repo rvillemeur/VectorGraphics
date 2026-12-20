@@ -94,12 +94,15 @@ VGFontManagerExamples class >> refusalOfAMachineHoldingNoPreferredFamily [
 { #category : 'examples' }
 VGFontManagerExamples class >> sharedManagerOfTheMachineFonts [
 	<sampleInstance>
+	<answersASharedObject>
 	"The one manager of this machine's fonts the image shares, which every drawing of this
 	 project poses. Click twice and the same object comes back: that identity is what unit 3.11
 	 is, because building one meets every font installed here — 116 ms, which unit 3.10 measured
 	 once a frame, where it was 86 per cent of what drawing the reference frame cost.
 	 The first click of a fresh image pays that scan; from then on nothing does, until a reader
-	 sends VGFontManager forgetDefaultFaces or the session changes."
+	 sends VGFontManager forgetDefaultFaces or the session changes.
+	 The second pragma is read by the example gate, which otherwise asks every example for a
+	 fresh object: here the shared object is the subject."
 
 	^ VGFontManager withDefaultFaces
 ]

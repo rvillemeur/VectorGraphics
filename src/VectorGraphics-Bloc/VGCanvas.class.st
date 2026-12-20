@@ -33,13 +33,22 @@ VGCanvas class >> extent: aPoint [
 	^ self newFor: (VGCairoImageSurface extent: aPoint)
 ]
 
-{ #category : 'form' }
+{ #category : 'instance creation' }
 VGCanvas class >> formOfElement: aBlElement [
-	"The `Form` of an element, drawn through this project. This is `BlElement >> aeAsForm` with the
-	 canvas class changed and the receiver passed in as an argument: the method walks the parents to
-	 collect their transformations, which is behaviour of the renderer's form API and not something
-	 to reinvent, and `VGRendererTest` holds this method against the upstream source so the two
-	 cannot drift apart."
+	"The `Form` of an element, drawn through this project. Upstream draws the element on a
+	 surface and then asks that surface for its form, and so does this: the walk over the
+	 parents lives in `surfaceOfElement:`, which is where upstream keeps it too."
+
+	^ (self surfaceOfElement: aBlElement) asForm
+]
+
+{ #category : 'instance creation' }
+VGCanvas class >> surfaceOfElement: aBlElement [
+	"The surface an element is drawn on, through this project. This is
+	 `BlElement >> aeAsCairoSurface` with the canvas class changed and the receiver passed in as
+	 an argument: the method walks the parents to collect their transformations, which is
+	 behaviour of the renderer's form API and not something to reinvent, and `VGRendererTest`
+	 holds this method against the upstream source so the two cannot drift apart."
 
 	| topMostBounds transformedGeometryBounds aCanvas matrix |
 	aBlElement isLayoutRequested ifTrue: [
@@ -66,7 +75,7 @@ VGCanvas class >> formOfElement: aBlElement [
 			aCanvas pathTranslate: e position.
 			e transformation aeApplyTo: aCanvas ].
 		aBlElement aeFullDrawOn: aCanvas ].
-	^ aCanvas asForm
+	^ aCanvas privateAeCairoSurface
 ]
 
 { #category : 'inspector' }

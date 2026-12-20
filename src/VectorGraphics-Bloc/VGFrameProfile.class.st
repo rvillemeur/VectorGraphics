@@ -219,7 +219,13 @@ VGFrameProfile class >> stageByPackageAndTag [
 			  ('VectorGraphics-Canvas-Raster/Manifest' -> #notInTheFrame).
 			  ('VectorGraphics-Canvas-Fonts/Manifest' -> #notInTheFrame).
 			  ('VectorGraphics-Canvas-Geometry/Manifest' -> #notInTheFrame).
-			  ('VectorGraphics-Canvas-Geometry-Examples/Examples' -> #notInTheFrame) }
+			  ('VectorGraphics-Canvas-Geometry-Examples/Examples'
+			   -> #notInTheFrame).
+			  ('VectorGraphics-Bloc-Text/Manifest' -> #notInTheFrame).
+			  ('VectorGraphics-Bloc-FontEngine/Manifest' -> #notInTheFrame).
+			  ('VectorGraphics-Documentation/Uncategorized' -> #notInTheFrame).
+			  ('VectorGraphics-Documentation-Examples/Uncategorized'
+			   -> #notInTheFrame) }
 ]
 
 { #category : 'stages' }

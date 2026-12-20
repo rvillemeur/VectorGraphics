@@ -124,6 +124,16 @@ VGCairoExamplesTest >> exampleSubjects [
 ]
 
 { #category : 'accessing' }
+VGCairoExamplesTest >> mayAnswerASharedObject: aMethod [
+	"Whether this example is allowed to answer the same object twice. An example marked
+	 <answersASharedObject> has that identity for its subject: the manager of this machine's
+	 fonts is shared by the image on purpose, and an example that rebuilt one would state the
+	 opposite of what the code does. The fact is carried by the example, as the nil pragma is."
+
+	^ aMethod hasPragmaNamed: #answersASharedObject
+]
+
+{ #category : 'accessing' }
 VGCairoExamplesTest >> mayAnswerNil: aMethod [
 	"Whether this example is allowed to answer nil. An example marked
 	 <needsAFixtureThisImageMayLack:> reads a font that is not in this repository and that the
@@ -204,7 +214,8 @@ VGCairoExamplesTest >> testEveryExampleRebuildsItsObject [
 	"An example must answer a fresh object each call, or inspecting one would show state another
 	 inspection left behind. A class is its own single instance, so an example that answers a class
 	 is exempt, and so is one marked <needsAFixtureThisImageMayLack:> that answered nil because the
-	 font it reads is not installed."
+	 font it reads is not installed, and one marked <answersASharedObject>, whose subject is an
+	 object the image shares on purpose."
 
 	| shared |
 	shared := OrderedCollection new.
@@ -214,8 +225,9 @@ VGCairoExamplesTest >> testEveryExampleRebuildsItsObject [
 		first := holder perform: each selector.
 		second := holder perform: each selector.
 		(first isNil and: [ self mayAnswerNil: each ]) ifFalse: [
-			(first isClass not and: [ first == second ]) ifTrue: [
-				shared add: each selector ] ] ].
+			(first isClass not and: [
+				 first == second and: [ (self mayAnswerASharedObject: each) not ] ])
+				ifTrue: [ shared add: each selector ] ] ].
 	self
 		assert: shared isEmpty
 		description: 'these examples answer the same object twice: ' , shared asArray printString
