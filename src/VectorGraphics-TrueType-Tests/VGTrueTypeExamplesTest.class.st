@@ -55,11 +55,11 @@ VGTrueTypeExamplesTest >> exampleMethods [
 { #category : 'accessing' }
 VGTrueTypeExamplesTest >> mayAnswerNil: aMethod [
 	"Whether this example is allowed to answer nil. An example marked
-	 <needsAFontThisMachineMayLack:> draws on a font the machine running the suite may not have
+	 <needsAFixtureThisImageMayLack:> draws on a font the machine running the suite may not have
 	 installed, and nil is then the honest answer rather than a broken example. The pragma
 	 carries what to install, so the fact is stated by the example and nowhere else."
 
-	^ aMethod hasPragmaNamed: #needsAFontThisMachineMayLack:
+	^ aMethod hasPragmaNamed: #needsAFixtureThisImageMayLack:
 ]
 
 { #category : 'tests' }
@@ -77,10 +77,12 @@ VGTrueTypeExamplesTest >> testAKeptPathThatNoLongerNamesAFileIsFoundAgain [
 ]
 
 { #category : 'tests' }
-VGTrueTypeExamplesTest >> testAnExampleThatNeedsAFontThisMachineMayLackSaysWhichFontToInstall [
-	"The pragma that lets an example answer nil is also the only place a reader is told what to
-	 install, so an empty reason would make the gates silent for nothing. Two examples of the
-	 reader carry it today: the CFF glyph source and the format 12 character map."
+VGTrueTypeExamplesTest >> testAnExampleThatNeedsAFixtureThisImageMayLackSaysWhichFixture [
+	"The pragma that lets an example answer nil is also the only place a reader is told what is
+	 missing, so an empty reason would make the gates silent for nothing. Two examples of the
+	 reader carry it today: the CFF glyph source, which needs a font installed on the machine, and
+	 the format 12 character map, which needs the font this repository carries and an image
+	 holding a checkout."
 
 	| marked |
 	marked := self allExampleMethods select: [ :each | self mayAnswerNil: each ].
@@ -89,8 +91,8 @@ VGTrueTypeExamplesTest >> testAnExampleThatNeedsAFontThisMachineMayLackSaysWhich
 		equals: #( #cffGlyphSource #characterMapOfAFormatTwelveFont ).
 	marked do: [ :each |
 		self
-			deny: (each pragmaAt: #needsAFontThisMachineMayLack:) arguments first trimBoth isEmpty
-			description: each selector , ' says nothing about the font it needs' ]
+			deny: (each pragmaAt: #needsAFixtureThisImageMayLack:) arguments first trimBoth isEmpty
+			description: each selector , ' says nothing about the fixture it needs' ]
 ]
 
 { #category : 'tests' }
@@ -126,7 +128,7 @@ VGTrueTypeExamplesTest >> testEveryExampleHolderHasAComment [
 VGTrueTypeExamplesTest >> testEveryExampleRebuildsItsObject [
 	"An example must answer a fresh object each call, or inspecting one would show state another
 	inspection left behind. A class is its own single instance, so an example that answers a
-	class is exempt, and so is one marked <needsAFontThisMachineMayLack:> that answered nil
+	class is exempt, and so is one marked <needsAFixtureThisImageMayLack:> that answered nil
 	because the font it reads is not installed."
 
 	| shared |
@@ -148,7 +150,7 @@ VGTrueTypeExamplesTest >> testEveryExampleRebuildsItsObject [
 VGTrueTypeExamplesTest >> testEveryExampleRunsAndAnswersSomething [
 	"An example asserts nothing itself, so this is what keeps them working: each one must run
 	from a cold start and answer something for the browser to show. An example marked
-	<needsAFontThisMachineMayLack:> may answer nil, since the font it reads is not in this
+	<needsAFixtureThisImageMayLack:> may answer nil, since the font it reads is not in this
 	repository and the machine may not have it."
 
 	| broken |

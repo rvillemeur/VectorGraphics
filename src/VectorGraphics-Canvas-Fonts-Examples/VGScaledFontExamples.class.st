@@ -107,7 +107,7 @@ VGScaledFontExamples class >> fontFaceOfAnOpenTypeFont [
 	 VGScaledFontExamples fontFaceOfAnOpenTypeFont inspect"
 
 	<sampleInstance>
-	<needsAFontThisMachineMayLack: 'an installed font with a CFF table of Type 2 charstrings'>
+	<needsAFixtureThisImageMayLack: 'an installed font with a CFF table of Type 2 charstrings'>
 	^ self openTypeFontFile ifNotNil: [ :file | VGFontFace newForFile: file ]
 ]
 

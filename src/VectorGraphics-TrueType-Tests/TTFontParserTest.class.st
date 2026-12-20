@@ -697,3 +697,30 @@ TTFontParserTest >> testSelectGlyphDashPrefersWideMinus [
 		          unknownGlyph: unknownGlyph.
 	self assert: result equals: wideMinus
 ]
+
+{ #category : 'tests - cmap' }
+TTFontParserTest >> testTheCarriedFormatTwelveFontMapsItsCodePoints [
+	"The two tests above build a format 12 subtable by hand, which states what the parser does
+	 with that shape. This one states that the shape occurs: a font carried in this repository,
+	 read through the reader the project ships. The figures are of DroidSansJapanese.ttf 1.20,
+	 whose digest resources/fonts/README.md holds; another build of the font would move them,
+	 which is why they are pinned. An image loaded from Metacello carries no file of the
+	 repository, so there the test says nothing rather than failing — but a checkout that has
+	 lost the file fails, which is what keeps the carried font carried."
+
+	| path directory map |
+	path := TrueTypeExamples repositoryFontPathNamed: 'DroidSansJapanese.ttf'.
+	path ifNil: [ ^ self skip: 'There is no checkout of VectorGraphics in this image' ].
+	self
+		assert: path exists
+		description: 'the checkout has lost ' , path pathString.
+	directory := TTFontReader
+		             buildTableDirectory:
+		             (path binaryReadStreamDo: [ :stream | stream contents ])
+		             offset: 0.
+	map := (TTCmapTableParser on: (directory at: 'cmap')) process.
+	self assert: map size equals: 65440.
+	self assert: (map count: [ :each | each ~= 0 ]) equals: 6619.
+	self assert: (map at: 16r3042 + 1) equals: 26.
+	self assert: (map at: 16r0041 + 1) equals: 0
+]

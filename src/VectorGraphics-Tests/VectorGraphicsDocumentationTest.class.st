@@ -138,7 +138,7 @@ VectorGraphicsDocumentationTest >> behaviourNamedBy: aString [
 { #category : 'running' }
 VectorGraphicsDocumentationTest >> breakageOf: aSelector on: aHolder [
 	"How this example is broken, or nil when it runs. An example marked
-	 <needsAFontThisMachineMayLack:> may answer nil: the font it reads is not in this repository
+	 <needsAFixtureThisImageMayLack:> may answer nil: the font it reads is not in this repository
 	 and the machine may not have it installed."
 
 	^ [
@@ -277,12 +277,12 @@ VectorGraphicsDocumentationTest >> isQualifiedSelectorToken: aToken [
 { #category : 'accessing' }
 VectorGraphicsDocumentationTest >> mayAnswerNil: aMethod [
 	"Whether this example is allowed to answer nil. An example marked
-	 <needsAFontThisMachineMayLack:> reads a font that is not in this repository and that the
+	 <needsAFixtureThisImageMayLack:> reads a font that is not in this repository and that the
 	 machine running the suite may not have installed, so nil is the honest answer there rather
 	 than a broken example. The pragma carries what to install, so the fact is stated by the
 	 example and nowhere else."
 
-	^ aMethod hasPragmaNamed: #needsAFontThisMachineMayLack:
+	^ aMethod hasPragmaNamed: #needsAFixtureThisImageMayLack:
 ]
 
 { #category : 'accessing' }
@@ -630,7 +630,7 @@ VectorGraphicsDocumentationTest >> testTheTokeniserReadsBackticksOutsideAFenceAn
 { #category : 'accessing' }
 VectorGraphicsDocumentationTest >> viewInstanceOf: aPair [
 	"The object the view gates read for one entry of viewSubjects, or nil when its example is
-	 marked <needsAFontThisMachineMayLack:> and answered nil. A gate then has nothing to build
+	 marked <needsAFixtureThisImageMayLack:> and answered nil. A gate then has nothing to build
 	 and passes over the subject. An example that answers nil without carrying the pragma fails
 	 here instead: nil would otherwise make every view gate pass over a subject in silence."
 

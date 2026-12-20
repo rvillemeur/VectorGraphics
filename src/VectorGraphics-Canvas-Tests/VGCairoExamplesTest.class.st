@@ -126,12 +126,12 @@ VGCairoExamplesTest >> exampleSubjects [
 { #category : 'accessing' }
 VGCairoExamplesTest >> mayAnswerNil: aMethod [
 	"Whether this example is allowed to answer nil. An example marked
-	 <needsAFontThisMachineMayLack:> reads a font that is not in this repository and that the
+	 <needsAFixtureThisImageMayLack:> reads a font that is not in this repository and that the
 	 machine running the suite may not have installed, so nil is the honest answer there rather
 	 than a broken example. The pragma carries what to install, so the fact is stated by the
 	 example and nowhere else."
 
-	^ aMethod hasPragmaNamed: #needsAFontThisMachineMayLack:
+	^ aMethod hasPragmaNamed: #needsAFixtureThisImageMayLack:
 ]
 
 { #category : 'accessing' }
@@ -203,7 +203,7 @@ VGCairoExamplesTest >> testEveryExampleHolderHasAComment [
 VGCairoExamplesTest >> testEveryExampleRebuildsItsObject [
 	"An example must answer a fresh object each call, or inspecting one would show state another
 	 inspection left behind. A class is its own single instance, so an example that answers a class
-	 is exempt, and so is one marked <needsAFontThisMachineMayLack:> that answered nil because the
+	 is exempt, and so is one marked <needsAFixtureThisImageMayLack:> that answered nil because the
 	 font it reads is not installed."
 
 	| shared |
@@ -223,7 +223,7 @@ VGCairoExamplesTest >> testEveryExampleRebuildsItsObject [
 
 { #category : 'tests' }
 VGCairoExamplesTest >> testEveryExampleRunsAndAnswersSomething [
-	"An example marked <needsAFontThisMachineMayLack:> may answer nil: the font it reads is not
+	"An example marked <needsAFixtureThisImageMayLack:> may answer nil: the font it reads is not
 	 in this repository and the machine may not have it installed."
 
 	| broken |

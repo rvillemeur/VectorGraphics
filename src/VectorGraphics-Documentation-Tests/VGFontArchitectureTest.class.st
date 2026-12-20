@@ -1,7 +1,7 @@
 "
 I hold the declarations of the font route honest. Every relation a font class declares must name a class that exists, every stated opposite must be stated from both sides, and every `<sampleInstance>` example of those packages must hold what its class declares it holds — a structural holding of one actually holding an object of another kind is a fault, while an unbuilt cache is not.
 
-I also count the declarations, because a gate over no declarations passes for the wrong reason, and I say that no example of the route raises. Two examples read an OpenType font this repository does not carry: they answer nil and carry `<needsAFontThisMachineMayLack:>`, which names what to install, so there is no whitelist here and a broken example is a failure.
+I also count the declarations, because a gate over no declarations passes for the wrong reason, and I say that no example of the route raises. Two examples read an OpenType font this repository does not carry: they answer nil and carry `<needsAFixtureThisImageMayLack:>`, which names what to install, so there is no whitelist here and a broken example is a failure.
 
 What the font classes may depend on is not my business: `VGArchitectureTest class >> allowedDependencies` states that, and the manifest of the documentation package states the layering of the drawing.
 "
@@ -80,7 +80,7 @@ VGFontArchitectureTest >> testEveryPackageOfTheFontRouteSaysWhereAReaderStarts [
 VGFontArchitectureTest >> testNoExampleOfTheFontRouteRaisesAndAFixturelessOneSaysWhatToInstall [
 	"An example that raises hides whichever declaration it would have proved, so none of the route
 	 may raise. Two examples read an OpenType font this repository does not carry: they answer nil
-	 and say what to install through <needsAFontThisMachineMayLack:>, which the example gates read,
+	 and say what to install through <needsAFixtureThisImageMayLack:>, which the example gates read,
 	 and ArchDoc counts a nil as no instance rather than as a fault. So nothing is pinned here any
 	 more — a broken example is a failure, and the pragma is what keeps the missing fixture stated
 	 in one place."
@@ -93,7 +93,7 @@ VGFontArchitectureTest >> testNoExampleOfTheFontRouteRaisesAndAFixturelessOneSay
 		equals: #().
 	self
 		assert: ((VGScaledFontExamples class >> #fontFaceOfAnOpenTypeFont)
-				 hasPragmaNamed: #needsAFontThisMachineMayLack:)
+				 hasPragmaNamed: #needsAFixtureThisImageMayLack:)
 		description: 'fontFaceOfAnOpenTypeFont does not say which font it needs'
 ]
 

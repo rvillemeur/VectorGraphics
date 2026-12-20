@@ -157,7 +157,7 @@ TrueTypeExamples class >> cffGlyphSource [
 	TrueTypeExamples cffGlyphSource inspect"
 
 	<sampleInstance>
-	<needsAFontThisMachineMayLack: 'an installed font with a CFF table of Type 2 charstrings'>
+	<needsAFixtureThisImageMayLack: 'an installed font with a CFF table of Type 2 charstrings'>
 	| path |
 	path := self openTypeFontPath.
 	path ifNil: [ ^ nil ].
@@ -214,24 +214,25 @@ TrueTypeExamples class >> cffTopDictionaryOfASmallFont [
 	^ TTCffDictionary readFrom: bytes
 ]
 
-{ #category : 'examples - catalogue' }
+{ #category : 'examples' }
 TrueTypeExamples class >> characterMapOfAFormatTwelveFont [
 	"One click: the character map of a font whose only subtable is of format 12, segmented
-	 coverage. DroidSansJapanese.ttf is such a font on this machine: one subtable, platform 3
-	 encoding 10, format 12, 6619 code points mapped out of a map 65440 long, and no Latin at
-	 all — its first group starts at U+203E. Hiragana a, U+3042, answers glyph 26.
-	 A reader with no such font installed gets nil, which is the answer and not a failure.
-
+	 coverage. DroidSansJapanese.ttf is carried at resources/fonts of this repository and is such
+	 a font: one subtable, platform 3 encoding 10, format 12, 6619 code points mapped out of a map
+	 65440 long, and no Latin at all — its first group starts at U+203E. Hiragana a, U+3042,
+	 answers glyph 26, which the map gives at index 16r3042 + 1, since code point zero is the
+	 first entry. A reader whose image loaded this project from Metacello has no file of the
+	 repository and gets nil, which is the answer and not a failure.
 	 TrueTypeExamples characterMapOfAFormatTwelveFont inspect"
 
 	<sampleInstance>
-	<needsAFontThisMachineMayLack: 'DroidSansJapanese.ttf, or another font whose character map is of format 12'>
+	<needsAFixtureThisImageMayLack: 'DroidSansJapanese.ttf, carried at resources/fonts of a VectorGraphics checkout'>
 	| path directory |
-	"The finder lowercases the name it compares, so the name asked for is lowercase too."
-	path := self installedFontPathEndingWith: 'droidsansjapanese.ttf'.
-	path ifNil: [ ^ nil ].
+	path := self repositoryFontPathNamed: 'DroidSansJapanese.ttf'.
+	(path isNil or: [ path exists not ]) ifTrue: [ ^ nil ].
 	directory := TTFontReader
-		             buildTableDirectory: path asFileReference binaryReadStream contents
+		             buildTableDirectory:
+		             (path binaryReadStreamDo: [ :stream | stream contents ])
 		             offset: 0.
 	^ (TTCmapTableParser on: (directory at: 'cmap')) process
 ]
@@ -620,6 +621,25 @@ TrueTypeExamples class >> rejectionReasonsOfTheInstalledFonts [
 		reason := each metadata rejectionReason.
 		counts at: reason put: (counts at: reason ifAbsent: [ 0 ]) + 1 ].
 	^ counts
+]
+
+{ #category : 'support' }
+TrueTypeExamples class >> repositoryFontPathNamed: aFileName [
+	"The font of this name carried in resources/fonts of the checkout, or nil when this image has
+	 no checkout. A carried font is a fixture: it answers a question about a real font that bytes
+	 written by hand cannot, and resources/fonts/README.md says of each one why it is there.
+	 The checkout is asked for rather than a path written here, so that nothing of this project
+	 holds a path of one machine, which is the rule
+	 VGArchitectureTest >> testOnlyTheFontCatalogueNamesAPlatformFontDirectory keeps. An image
+	 that loaded this project from Metacello has no file of the repository at all, and nil is the
+	 honest answer there; installedFontPathEndingWith: is the other question, asked of the machine
+	 instead."
+
+	| repository |
+	repository := IceRepository registry
+		              detect: [ :each | each name = 'VectorGraphics' ]
+		              ifNone: [ ^ nil ].
+	^ repository location / 'resources' / 'fonts' / aFileName
 ]
 
 { #category : 'examples' }
