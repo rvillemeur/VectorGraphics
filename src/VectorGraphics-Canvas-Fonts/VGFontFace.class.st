@@ -208,15 +208,13 @@ VGFontFace >> glyphCount [
 	^ glyphSource glyphCount
 ]
 
-{ #category : 'accessing' }
+{ #category : 'glyphs' }
 VGFontFace >> glyphIndexForCodePoint: aCodePoint [
 	"The glyph the font maps this code point to, or zero when it maps none: glyph zero is the
-	 one every TrueType font keeps for a code point it does not cover. The character map holds
-	 one slot per code point of the basic multilingual plane, so a code point above it is not
-	 mapped either."
+	 one every TrueType font keeps for a code point it does not cover. The map answers zero for a
+	 code point past its own reach too, so there is no length to check here."
 
-	aCodePoint >= characterMap size ifTrue: [ ^ 0 ].
-	^ characterMap at: aCodePoint + 1
+	^ characterMap glyphIdAt: aCodePoint
 ]
 
 { #category : 'inspector' }

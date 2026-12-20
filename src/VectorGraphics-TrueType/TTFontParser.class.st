@@ -65,7 +65,7 @@ TTFontParser class >> on: anEntry [
 ]
 
 { #category : 'glyph selection' }
-TTFontParser class >> selectGlyphFor: codePoint from: characterMap glyphs: glyphs unknownGlyph: unknownGlyph [
+TTFontParser class >> selectGlyphFor: codePoint from: aCharacterMap glyphs: glyphs unknownGlyph: unknownGlyph [
 	"Select the best glyph for codePoint. Substitutes the code points glyphSubstitutions
 	 declares — a wide minus for the ASCII dash, a centered asterisk for the ASCII star.
 	 Falls back to the original codePoint if the preferred substitute is absent from the
@@ -76,10 +76,12 @@ TTFontParser class >> selectGlyphFor: codePoint from: characterMap glyphs: glyph
 		                      at: codePoint
 		                      ifAbsent: [ codePoint ].
 	g := glyphs
-		     at: (characterMap at: preferredCodePoint + 1) + 1
+		     at: (aCharacterMap glyphIdAt: preferredCodePoint) + 1
 		     ifAbsent: [ unknownGlyph ].
 	g == unknownGlyph ifTrue: [
-		g := glyphs at: (characterMap at: codePoint + 1) + 1 ifAbsent: [ unknownGlyph ] ].
+		g := glyphs
+			     at: (aCharacterMap glyphIdAt: codePoint) + 1
+			     ifAbsent: [ unknownGlyph ] ].
 	^ g
 ]
 

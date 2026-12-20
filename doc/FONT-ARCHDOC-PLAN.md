@@ -321,7 +321,7 @@ be installed on the machine running them. One of the two files has since landed;
 Carried, since 2026-12-20:
 
 - `resources/fonts/DroidSansJapanese.ttf`, a font whose character map is of format 12, for
-  `TTCharacterMapReader`. It is Apache 2.0, so `resources/fonts/LICENSE-Apache-2.0.txt` travels
+  `TTCmapTableParser`. It is Apache 2.0, so `resources/fonts/LICENSE-Apache-2.0.txt` travels
   beside it, and `resources/fonts/README.md` records the version, the copyright, the digest, why
   this font rather than another, and what reads it.
 
@@ -385,3 +385,35 @@ a directory of fonts anywhere else.
 Two defects came from scans of their own: a path under one developer's home directory in the text
 glue, and `/usr/share/fonts` in the scaled-font examples, which showed nothing on macOS and on
 Windows.
+## 12. The character map became an object
+
+Decided and built on 2026-12-20, after the format 12 example was read and found illegible: the
+example answered a bare `Array` of 65440 slots, and an array of numbers says nothing about what it
+is. `TTCmapTableParser >> process` now answers a `VGCharacterMap`, in the `Reading` tag of
+`VectorGraphics-TrueType`, which owns the mapping and the three facts of the subtable it came from —
+the format word, the platform and the encoding — and is never changed afterwards.
+
+What the object settles, which nothing settled before:
+
+- The `+ 1` that turns a code point into a slot was written in three places, one of them with a
+  bounds check of its own. It is written once, in `glyphIdAt:`, which answers glyph zero for a code
+  point outside the reach of the map rather than raising on the caller. The three callers —
+  `TTFontReader >> codePointsToMapIn:`, `TTFontParser class >>
+  selectGlyphFor:from:glyphs:unknownGlyph:` and `VGFontFace >> glyphIndexForCodePoint:` — ask the
+  map instead.
+- The coverage has names: `mappedCodePoints`, `mappedCount`, `lowestMappedCodePoint`,
+  `highestMappedCodePoint`, `mapsCodePoint:`, and `runs`, which reads the mapping back as the
+  contiguous stretches a format 12 subtable stores. The carried Japanese font covers 6619 code
+  points in 4040 runs.
+- `reachesBeyondTheBasicMultilingualPlane` answers from the code points the font really covers, not
+  from the format word, so a format 12 subtable covering Latin alone does not claim the reach.
+- `formatName`, `platformName` and `encodingName` ask `TTCmapTableParser` for its own constants, so
+  a word here cannot name a format the parser does not read.
+- Two inspector tabs make the example legible: `inspectorSummary:`, the two-column fact table over
+  `summaryFacts`, and `inspectorRuns:`, one row per run. The parser keeps its own `Subtables` tab,
+  whose comment had omitted format 12 since that format was read and now names it.
+
+`VGCharacterMapTest`, ten tests over maps built from slots written by hand, holds the arithmetic,
+the bounds, the coverage of a map that covers nothing, the run splitting, the names and the printed
+line. The real font in format 12 stays with `TTFontParserTest`, which now asks the object rather
+than indexing an array.

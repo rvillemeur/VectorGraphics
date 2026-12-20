@@ -32,12 +32,19 @@ TTFontReaderTest >> advanceWidthForCodePoint: aCodePoint in: aFontDescription [
 { #category : 'fixtures' }
 TTFontReaderTest >> characterMapMapping: aCollectionOfAssociations [
 	"A character map of the shape TTCmapTableParser answers, holding zero — no glyph of its
-	 own — for every code point but the ones named, which map to the given glyph indices."
+	 own — for every code point but the ones named, which map to the given glyph indices. It is
+	 named as the commonest subtable a desktop font carries, since these tests are about the
+	 mapping and not about the subtable it came from."
 
-	| map |
-	map := Array new: self characterMapSize withAll: 0.
-	aCollectionOfAssociations do: [ :each | map at: each key + 1 put: each value ].
-	^ map
+	| slots |
+	slots := Array new: self characterMapSize withAll: 0.
+	aCollectionOfAssociations do: [ :each |
+		slots at: each key + 1 put: each value ].
+	^ VGCharacterMap
+		  mapping: slots
+		  format: TTCmapTableParser segmentMappingFormat
+		  platform: TTCmapTableParser windowsPlatformId
+		  encoding: TTCmapTableParser bmpEncodingId
 ]
 
 { #category : 'fixtures' }

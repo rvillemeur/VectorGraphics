@@ -17,6 +17,20 @@ Class {
 	#tag : 'Tests'
 }
 
+{ #category : 'fixtures' }
+TTFontParserTest >> characterMapOfSlots: anArray [
+	"A VGCharacterMap over slots written by hand, named as the commonest subtable a desktop font
+	 carries: segment mapping, Windows, the Basic Multilingual Plane. The tests that build their
+	 slots directly are about the mapping and not about the subtable, so they all take the same
+	 naming and say nothing about it."
+
+	^ VGCharacterMap
+		  mapping: anArray
+		  format: TTCmapTableParser segmentMappingFormat
+		  platform: TTCmapTableParser windowsPlatformId
+		  encoding: TTCmapTableParser bmpEncodingId
+]
+
 { #category : 'helpers' }
 TTFontParserTest >> putShort: value at: pos in: bytes [
 
@@ -51,6 +65,42 @@ TTFontParserTest >> putUShort: value at: pos in: bytes [
 ]
 
 { #category : 'tests - cmap' }
+TTFontParserTest >> testCmapProcessAnswersAMapThatNamesItsSubtable [
+	"A character map read out of a font is not a bare array of slots: it knows which subtable it
+	 came from. The parser is the only object that knows all three facts at once — the format word
+	 it dispatched on, and the platform and the encoding of the pair it preferred — so it is the
+	 parser that states them, and a reader of the map never has to go back to the font to ask."
+
+	| bytes entry map |
+	bytes := ByteArray new: 52.
+	self putUShort: 0 at: 1 in: bytes. "cmap version"
+	self putUShort: 1 at: 3 in: bytes. "one subtable"
+	self putUShort: 3 at: 5 in: bytes. "platform 3: Windows"
+	self putUShort: 10 at: 7 in: bytes. "encoding 10: Unicode, every plane"
+	self putULong: 12 at: 9 in: bytes. "the subtable follows this header"
+	self putUShort: 12 at: 13 in: bytes. "format 12"
+	self putUShort: 0 at: 15 in: bytes. "reserved"
+	self putULong: 40 at: 17 in: bytes. "length"
+	self putULong: 0 at: 21 in: bytes. "language"
+	self putULong: 2 at: 25 in: bytes. "two groups"
+	self putULong: 65 at: 29 in: bytes.
+	self putULong: 66 at: 33 in: bytes.
+	self putULong: 7 at: 37 in: bytes.
+	self putULong: 300 at: 41 in: bytes.
+	self putULong: 300 at: 45 in: bytes.
+	self putULong: 20 at: 49 in: bytes.
+	entry := TTFontTableDirEntry onBytes: bytes.
+	map := (TTCmapTableParser on: entry) process.
+	self assert: map class equals: VGCharacterMap.
+	self assert: map format equals: TTCmapTableParser segmentedCoverageFormat.
+	self assert: map platform equals: 3.
+	self assert: map encoding equals: 10.
+	self assert: (map glyphIdAt: 65) equals: 7.
+	self assert: (map glyphIdAt: 300) equals: 20.
+	self assert: (map glyphIdAt: 0) equals: 0
+]
+
+{ #category : 'tests - cmap' }
 TTFontParserTest >> testCmapProcessFallsBackOnASubtableItCanReadWhenThePreferredOneIsOfAnUnknownFormat [
 	"Droid Sans Fallback carries two Windows subtables: encoding 10, Unicode over every plane,
 	 in format 12, and encoding 1, the Basic Multilingual Plane, in a format this parser reads.
@@ -80,8 +130,8 @@ TTFontParserTest >> testCmapProcessFallsBackOnASubtableItCanReadWhenThePreferred
 	entry := TTFontTableDirEntry onBytes: bytes.
 	cmap := (TTCmapTableParser on: entry) process.
 	self deny: cmap isNil.
-	self assert: cmap size equals: 1.
-	self assert: (cmap at: 1) equals: 42
+	self assert: cmap slotCount equals: 1.
+	self assert: (cmap glyphIdAt: 0) equals: 42
 ]
 
 { #category : 'tests - cmap' }
@@ -114,8 +164,8 @@ TTFontParserTest >> testCmapProcessFindsUnicodePlatformSubtable [
 	entry := TTFontTableDirEntry onBytes: bytes.
 	cmap := (TTCmapTableParser on: entry) process.
 	self assert: cmap isNil not.
-	self assert: cmap size equals: 1.
-	self assert: (cmap at: 1) equals: 42
+	self assert: cmap slotCount equals: 1.
+	self assert: (cmap glyphIdAt: 0) equals: 42
 ]
 
 { #category : 'tests - cmap' }
@@ -146,7 +196,7 @@ TTFontParserTest >> testCmapProcessIgnoresAFormatTwelveSubtableOfNoGroup [
 	self putUShort: 42 at: 47 in: bytes.
 	entry := TTFontTableDirEntry onBytes: bytes.
 	cmap := (TTCmapTableParser on: entry) process.
-	self assert: (cmap at: 66) equals: 42
+	self assert: (cmap glyphIdAt: 65) equals: 42
 ]
 
 { #category : 'tests - cmap' }
@@ -177,11 +227,11 @@ TTFontParserTest >> testCmapProcessReadsAFormatTwelveSubtableGroupByGroup [
 	self putULong: 20 at: 49 in: bytes. "glyph 20"
 	entry := TTFontTableDirEntry onBytes: bytes.
 	cmap := (TTCmapTableParser on: entry) process.
-	self assert: cmap size equals: 301.
-	self assert: (cmap at: 66) equals: 7.
-	self assert: (cmap at: 67) equals: 8.
-	self assert: (cmap at: 301) equals: 20.
-	self assert: (cmap at: 1) equals: 0
+	self assert: cmap slotCount equals: 301.
+	self assert: (cmap glyphIdAt: 65) equals: 7.
+	self assert: (cmap glyphIdAt: 66) equals: 8.
+	self assert: (cmap glyphIdAt: 300) equals: 20.
+	self assert: (cmap glyphIdAt: 0) equals: 0
 ]
 
 { #category : 'tests - cmap' }
@@ -208,8 +258,8 @@ TTFontParserTest >> testCmapProcessReadsTheWindowsUnicodeSubtableOfAFontWithNoUn
 	entry := TTFontTableDirEntry onBytes: bytes.
 	cmap := (TTCmapTableParser on: entry) process.
 	self deny: cmap isNil.
-	self assert: cmap size equals: 1.
-	self assert: (cmap at: 1) equals: 42
+	self assert: cmap slotCount equals: 1.
+	self assert: (cmap glyphIdAt: 0) equals: 42
 ]
 
 { #category : 'tests - cmap' }
@@ -659,19 +709,18 @@ TTFontParserTest >> testParseNamingTableFamilyName [
 
 { #category : 'tests - selectGlyph' }
 TTFontParserTest >> testSelectGlyphDashFallsBackWhenWideMinusAbsent [
-
 	"codePoint 45 ($-). Preferred 16r2212 maps to unknownGlyph, so fallback to index 45."
 
-	| characterMap glyphs unknownGlyph dashGlyph result |
+	| slots glyphs unknownGlyph dashGlyph result |
 	unknownGlyph := 'unknown'.
 	dashGlyph := 'dash'.
 	glyphs := Array new: 5 withAll: unknownGlyph.
 	glyphs at: 2 put: dashGlyph.
-	characterMap := Array new: 16r2213 withAll: 0. "0 → glyphs at: 1 = unknownGlyph"
-	characterMap at: 46 put: 1. "codePoint 45 + 1 → glyphIndex 1 → glyphs at: 2 = dashGlyph"
+	slots := Array new: 16r2213 withAll: 0. "0 → glyphs at: 1 = unknownGlyph"
+	slots at: 46 put: 1. "codePoint 45 + 1 → glyphIndex 1 → glyphs at: 2 = dashGlyph"
 	result := TTFontParser
 		          selectGlyphFor: 45
-		          from: characterMap
+		          from: (self characterMapOfSlots: slots)
 		          glyphs: glyphs
 		          unknownGlyph: unknownGlyph.
 	self assert: result equals: dashGlyph
@@ -679,20 +728,19 @@ TTFontParserTest >> testSelectGlyphDashFallsBackWhenWideMinusAbsent [
 
 { #category : 'tests - selectGlyph' }
 TTFontParserTest >> testSelectGlyphDashPrefersWideMinus [
-
 	"codePoint 45 ($-). Preferred 16r2212 maps to a real glyph."
 
-	| characterMap glyphs unknownGlyph wideMinus result |
+	| slots glyphs unknownGlyph wideMinus result |
 	unknownGlyph := 'unknown'.
 	wideMinus := 'wide-minus'.
 	glyphs := Array new: 5 withAll: unknownGlyph.
 	glyphs at: 3 put: wideMinus.
-	characterMap := Array new: 16r2213 withAll: 0.
-	characterMap at: 46 put: 0. "codePoint 45 → unknownGlyph"
-	characterMap at: 16r2213 put: 2. "16r2212+1 → glyphIndex 2 → glyphs at: 3 = wideMinus"
+	slots := Array new: 16r2213 withAll: 0.
+	slots at: 46 put: 0. "codePoint 45 → unknownGlyph"
+	slots at: 16r2213 put: 2. "16r2212+1 → glyphIndex 2 → glyphs at: 3 = wideMinus"
 	result := TTFontParser
 		          selectGlyphFor: 45
-		          from: characterMap
+		          from: (self characterMapOfSlots: slots)
 		          glyphs: glyphs
 		          unknownGlyph: unknownGlyph.
 	self assert: result equals: wideMinus
@@ -700,27 +748,20 @@ TTFontParserTest >> testSelectGlyphDashPrefersWideMinus [
 
 { #category : 'tests - cmap' }
 TTFontParserTest >> testTheCarriedFormatTwelveFontMapsItsCodePoints [
-	"The two tests above build a format 12 subtable by hand, which states what the parser does
-	 with that shape. This one states that the shape occurs: a font carried in this repository,
-	 read through the reader the project ships. The figures are of DroidSansJapanese.ttf 1.20,
-	 whose digest resources/fonts/README.md holds; another build of the font would move them,
-	 which is why they are pinned. An image loaded from Metacello carries no file of the
-	 repository, so there the test says nothing rather than failing — but a checkout that has
-	 lost the file fails, which is what keeps the carried font carried."
+	"The repository carries DroidSansJapanese.ttf, whose character map is in format 12 and in no
+	 other, so this reads a real subtable of that format rather than bytes written by hand. The
+	 figures are pinned: they change only if the carried file changes."
 
-	| path directory map |
+	| path map |
 	path := TrueTypeExamples repositoryFontPathNamed: 'DroidSansJapanese.ttf'.
-	path ifNil: [ ^ self skip: 'There is no checkout of VectorGraphics in this image' ].
-	self
-		assert: path exists
-		description: 'the checkout has lost ' , path pathString.
-	directory := TTFontReader
-		             buildTableDirectory:
-		             (path binaryReadStreamDo: [ :stream | stream contents ])
-		             offset: 0.
-	map := (TTCmapTableParser on: (directory at: 'cmap')) process.
-	self assert: map size equals: 65440.
-	self assert: (map count: [ :each | each ~= 0 ]) equals: 6619.
-	self assert: (map at: 16r3042 + 1) equals: 26.
-	self assert: (map at: 16r0041 + 1) equals: 0
+	path ifNil: [
+		^ self skip: 'There is no checkout of VectorGraphics in this image' ].
+	self assert: path exists description: 'the checkout has lost ' , path pathString.
+	map := TrueTypeExamples characterMapOfAFormatTwelveFont.
+	self assert: map format equals: TTCmapTableParser segmentedCoverageFormat.
+	self assert: map slotCount equals: 65440.
+	self assert: map mappedCount equals: 6619.
+	self assert: (map glyphIdAt: 16r3042) equals: 26.
+	self assert: (map glyphIdAt: 16r0041) equals: 0.
+	self deny: map reachesBeyondTheBasicMultilingualPlane
 ]

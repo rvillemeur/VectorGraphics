@@ -220,8 +220,10 @@ TrueTypeExamples class >> characterMapOfAFormatTwelveFont [
 	 coverage. DroidSansJapanese.ttf is carried at resources/fonts of this repository and is such
 	 a font: one subtable, platform 3 encoding 10, format 12, 6619 code points mapped out of a map
 	 65440 long, and no Latin at all — its first group starts at U+203E. Hiragana a, U+3042,
-	 answers glyph 26, which the map gives at index 16r3042 + 1, since code point zero is the
-	 first entry. A reader whose image loaded this project from Metacello has no file of the
+	 answers glyph 26, which the map gives for `glyphIdAt: 16r3042`. The Runs tab shows the 4040
+	 stretches the subtable stores, which is the shape of a format 12 table and what 6619 mapped
+	 code points look like to a reader.
+	 A reader whose image loaded this project from Metacello has no file of the
 	 repository and gets nil, which is the answer and not a failure.
 	 TrueTypeExamples characterMapOfAFormatTwelveFont inspect"
 

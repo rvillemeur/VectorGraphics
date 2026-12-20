@@ -120,18 +120,14 @@ TTFontReader class >> requiredTableTags [
 ]
 
 { #category : 'private' }
-TTFontReader >> codePointsToMapIn: characterMap [
-	"The code points worth asking a glyph for: the ones with an entry of their own, plus the
-	 substitution sources, which reach a glyph through another code point and so hold zero in
-	 the map. Everything else resolves to the unknown glyph, and storing it would copy that
-	 glyph's contour data once per unmapped code point."
+TTFontReader >> codePointsToMapIn: aCharacterMap [
+	"The code points worth asking a glyph for: the ones the font covers, plus the substitution
+	 sources, which reach a glyph through another code point and so are covered by none of their
+	 own. Everything else resolves to the unknown glyph, and storing it would copy that glyph's
+	 contour data once per uncovered code point."
 
-	| codePoints |
-	codePoints := OrderedCollection new.
-	1 to: characterMap size do: [ :index |
-		(characterMap at: index) = 0 ifFalse: [ codePoints add: index - 1 ] ].
-	codePoints addAll: TTFontParser glyphSubstitutions keys.
-	^ codePoints
+	^ aCharacterMap mappedCodePoints
+	  , TTFontParser glyphSubstitutions keys asArray
 ]
 
 { #category : 'reading' }

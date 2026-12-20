@@ -96,13 +96,27 @@ TTCmapTableParser class >> windowsPlatformId [
 	^ 3
 ]
 
+{ #category : 'private' }
+TTCmapTableParser >> formatWordAt: anOffset [
+	"The format word of the subtable at this offset, read without moving the entry: the parse
+	 that follows reads the same word again from the start of the subtable, and a map has to be
+	 able to name the format it came from."
+
+	| subtable |
+	subtable := entry copy.
+	subtable offset: anOffset.
+	^ subtable nextUShort
+]
+
 { #category : 'inspector' }
 TTCmapTableParser >> inspectorSubtables: aBuilder [
+
 	<inspectorPresentationOrder: 10 title: 'Subtables'>
 	"The subtable directory of the table this parser reads, as the parser itself sees it: the
 	 platform and encoding of each subtable, where that pair stands in the order of preference,
 	 and the format of the subtable. The row the parser would read is the one of best
-	 preference whose format is 0, 4 or 6, so this view shows why a font is read or refused."
+	 preference whose format is 0, 4, 6 or 12, so this view shows why a font is read or
+	 refused."
 
 	^ aBuilder newTable
 		  addColumn: ((SpStringTableColumn
@@ -122,6 +136,24 @@ TTCmapTableParser >> inspectorSubtables: aBuilder [
 				   evaluated: [ :each | (each at: 4) printString ]);
 		  items: self subtableDescriptions;
 		  yourself
+]
+
+{ #category : 'private' }
+TTCmapTableParser >> mapOfSubtableAt: anOffset platform: aPlatformId encoding: anEncodingId [
+	"The character map of the subtable at this offset, named by the subtable it came from, or
+	 nil when the format is one this parser does not read. The format word is peeked before the
+	 parse, because the parse consumes it and the map has to carry it."
+
+	| formatWord mapping |
+	formatWord := self formatWordAt: anOffset.
+	entry offset: anOffset.
+	mapping := self parseFormat.
+	mapping ifNil: [ ^ nil ].
+	^ VGCharacterMap
+		  mapping: mapping
+		  format: formatWord
+		  platform: aPlatformId
+		  encoding: anEncodingId
 ]
 
 { #category : 'parsing' }
@@ -252,36 +284,45 @@ TTCmapTableParser >> preferenceOfPlatform: platformId encoding: encodingId [
 TTCmapTableParser >> process [
 	"Scan the subtable directory for every Unicode character map the font carries, then
 	 parse them in the order of preference of #subtablePreferences and answer the first
-	 one that reads. A subtable of a format this parser does not know answers nothing, so
-	 the next one is tried: a font whose preferred map is in format 12 and whose second
-	 map is in format 4 is read by the second. Nil means the font maps no Unicode code
-	 point we can read, and the caller rejects the font on that."
+	 one that reads, as a VGCharacterMap naming the subtable it came from. A subtable of a
+	 format this parser does not know answers nothing, so the next one is tried: a font whose
+	 preferred map is in format 12 and whose second map is in format 4 is read by the second.
+	 Nil means the font maps no Unicode code point we can read, and the caller rejects the font
+	 on that."
 
-	| initialOffset subtableCount offsetsByPreference |
+	| initialOffset subtableCount subtablesByPreference |
 	initialOffset := entry offset.
 	entry skip: 2. "skip table version"
 	subtableCount := entry nextUShort.
-	offsetsByPreference := Dictionary new.
-	subtableCount timesRepeat: [ | platformId encodingId offset preference |
+	subtablesByPreference := Dictionary new.
+	subtableCount timesRepeat: [
+		| platformId encodingId offset preference |
 		platformId := entry nextUShort.
 		encodingId := entry nextUShort.
 		offset := entry nextULong.
 		preference := self preferenceOfPlatform: platformId encoding: encodingId.
-		preference ifNotNil: [ offsetsByPreference at: preference ifAbsentPut: [ offset ] ] ].
-	offsetsByPreference keys asSortedCollection do: [ :each |
-		entry offset: initialOffset + (offsetsByPreference at: each).
-		self parseFormat ifNotNil: [ :characterMap | ^ characterMap ] ].
+		preference ifNotNil: [
+			subtablesByPreference
+				at: preference
+				ifAbsentPut: [ { offset. platformId. encodingId } ] ] ].
+	subtablesByPreference keys asSortedCollection do: [ :each |
+		| subtable |
+		subtable := subtablesByPreference at: each.
+		(self
+			 mapOfSubtableAt: initialOffset + subtable first
+			 platform: subtable second
+			 encoding: subtable third) ifNotNil: [ :map | ^ map ] ].
 	^ nil
 ]
 
-{ #category : 'parsing' }
+{ #category : 'accessing' }
 TTCmapTableParser >> subtableDescriptions [
 	"One Array per subtable of the table this parser reads: the platform, the encoding, the
 	 rank of that pair in #subtablePreferences or nil when the pair is no Unicode map, and the
 	 format word of the subtable itself. The ranks are asked of #preferenceOfPlatform:encoding:
 	 rather than restated, so a reader of this list cannot be told an order the parser does not
 	 follow. Every read goes through a copy of the directory entry, because reading moves the
-	 entry''s position and this answers a question without changing anything."
+	 entry's position and this answers a question without changing anything."
 
 	| directory initialOffset subtableCount descriptions |
 	directory := entry copy.
@@ -289,15 +330,14 @@ TTCmapTableParser >> subtableDescriptions [
 	directory skip: 2. "skip table version"
 	subtableCount := directory nextUShort.
 	descriptions := OrderedCollection new.
-	subtableCount timesRepeat: [ | platformId encodingId subtable |
+	subtableCount timesRepeat: [
+		| platformId encodingId |
 		platformId := directory nextUShort.
 		encodingId := directory nextUShort.
-		subtable := entry copy.
-		subtable offset: initialOffset + directory nextULong.
 		descriptions add: {
 				platformId.
 				encodingId.
 				(self preferenceOfPlatform: platformId encoding: encodingId).
-				subtable nextUShort } ].
+				(self formatWordAt: initialOffset + directory nextULong) } ].
 	^ descriptions
 ]
