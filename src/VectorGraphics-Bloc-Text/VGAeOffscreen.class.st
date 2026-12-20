@@ -18,7 +18,7 @@ Class {
 	#tag : 'Text'
 }
 
-{ #category : 'initialization' }
+{ #category : 'api' }
 VGAeOffscreen >> ensureReady [
 	"The inherited method builds the measuring canvas by naming `AeCanvas`, which is the only
 	 backend decision in this class.
@@ -27,8 +27,8 @@ VGAeOffscreen >> ensureReady [
 	 nils at every image start, and a face of upstream's own kind breaks in our scaled font."
 
 	VGFontManager ensureUpstreamHoldsMine.
-	(aeCanvas notNil and: [ aeCanvas isValid ]) ifTrue: [ ^ self ].
-	aeCanvas := VGAeCanvas extent: 1 asPoint.
+	(aeCanvas isNotNil and: [ aeCanvas isValid ]) ifTrue: [ ^ self ].
+	aeCanvas := VGAeCanvas extent: 1 @ 1.
 	textMeasurer := BATextMeasurer new
 		                canvas: aeCanvas;
 		                yourself

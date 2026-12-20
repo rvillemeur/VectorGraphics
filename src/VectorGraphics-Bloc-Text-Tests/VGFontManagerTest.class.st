@@ -94,7 +94,11 @@ VGFontManagerTest >> testAManagerBuiltWithTheDefaultFacesDrawsTheMachineFamilies
 	 installed, and a face for text and a face for code chosen among them. Upstream builds the
 	 same pair lazily in its globalInstance, from the font bytes its own package carries and
 	 through FreeType; these two are files of the machine read in Pharo, which is what the
-	 count of AeFTFace instances states."
+	 count of AeFTFace instances states.
+	 The count is held below the one taken first and not equal to it: a garbage collection
+	 between the two reads frees faces another test left behind, which says nothing about
+	 whether this manager built one."
+
 	| before manager |
 	before := AeFTFace allInstances size.
 	manager := VGFontManager newWithDefaultFaces.
@@ -106,7 +110,7 @@ VGFontManagerTest >> testAManagerBuiltWithTheDefaultFacesDrawsTheMachineFamilies
 		(manager includesFamilyName: manager defaultCodeFace familyName).
 	self assert: manager defaultFace class equals: VGFontFace.
 	self assert: manager defaultCodeFace class equals: VGFontFace.
-	self assert: AeFTFace allInstances size equals: before
+	self assert: AeFTFace allInstances size <= before
 ]
 
 { #category : 'tests' }
