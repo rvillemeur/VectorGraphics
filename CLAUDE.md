@@ -44,7 +44,10 @@ together with the test that states it.
 ## Running Tests
 
 There is no single suite class. Each code package is covered by the test package named after it,
-except the rasteriser, whose tests live in the `Tests` tag of `VectorGraphics` itself.
+except `-Benchmarks`, whose gates live in `VectorGraphics-Vulkan-Tests` because they drive the
+device, `-Conformance`, which is driven by the backend suites it exists for, and `-Reflection`,
+which `VGArchitectureTest` exercises. `VectorGraphics-Tests` holds only the abstract documentation
+gate; the rasteriser's own tests are in `VectorGraphics-Engine-Tests`.
 
 | Where | Test classes |
 |---|---|
@@ -52,13 +55,16 @@ except the rasteriser, whose tests live in the `Tests` tag of `VectorGraphics` i
 | `VectorGraphics-Paths-Tests` | 6: the four `Path…Test`, and the gates of the package |
 | `VectorGraphics-TrueType-Tests` | 31: the `TT…`/`TrueType…Test` family, the twelve `TTCff…Test` of the Type 2 reader, `Int16PointArrayTest`, `FontFamilyTest`, `FormGlyphTest`, and the gates |
 | `VectorGraphics-Text-Tests` | 3: `VGTextDrawingTest` and the gates |
-| `VectorGraphics-Tests` | 1: `VectorGraphicsDocumentationTest`, the abstract gate the four above subclass |
-| `VectorGraphics-Canvas-Tests` | 15: the `VGCairo…Test` family, `VGPaintTest`, `VGMeshTest`, and the gates `VGConformanceTest`, `VGAlexandrieCorpusTest`, `VGArchitectureTest`, `VGCairoExamplesTest` |
+| `VectorGraphics-Tests` | 1: `VectorGraphicsDocumentationTest`, the abstract gate the others subclass. No concrete class of its own |
+| `VectorGraphics-Canvas-Tests` | 13: the `VGCairo…Test` family, `VGPaintTest`, `VGMeshTest`, and the gates `VGConformanceTest`, `VGAlexandrieCorpusTest`, `VGArchitectureTest`, `VGCairoExamplesTest` |
+| `VectorGraphics-Canvas-Geometry-Tests` | 2: `VGCairoMatrixTest`, `VGCairoPathTest` |
 | `VectorGraphics-Canvas-Raster-Tests` | 5: `VGRasteriserTest`, `VGCairoClipTest`, `VGCairoStrokeTest`, `VGBlurTest`, `VGBackendSelectionTest` |
 | `VectorGraphics-Canvas-Fonts-Tests` | 1: `VGCairoTextTest` |
-| `VectorGraphics-Bloc-Tests` | 12: the canvas, renderer, offscreen, text and font manager suites, `VGFrameProfileTest`, `VGBlocExamplesTest` |
+| `VectorGraphics-Bloc-Tests` | 5: `VGCanvasTest`, `VGRendererTest`, `VGHarfbuzzShapingTest`, `VGFrameProfileTest`, `VGBlocExamplesTest` |
+| `VectorGraphics-Bloc-Text-Tests` | 7: the five `VGAe…Test` of the text route, `VGFontManagerTest` and `VGFontManagerInstallationTest` |
 | `VectorGraphics-Bloc-FontEngine-Tests` | 2: `VGFontEngineTest`, `VGFontEngineExamplesTest` |
-| `VectorGraphics-Vulkan-Tests` | 17: the `VGTiled…Test` family, `VGVulkan…Test`, the two benchmark tests, `VGKernelVisitCensusTest`, `VGBlurRoundingTest`, `VGVulkanExamplesTest` |
+| `VectorGraphics-Vulkan-Tests` | 27: the `VGTiled…Test` family, the `VGVulkan…Test` family including the four of the present path, the benchmark and census tests of `VectorGraphics-Benchmarks`, `VGKernelVisitCensusTest`, `VGBlurRoundingTest`, `VGVulkanExamplesTest` |
+| `VectorGraphics-Documentation-Tests` | 4: `VGFontArchitectureTest`, `VGDocumentationViewTest`, `VGFontRouteRecordingTest`, and `VGFontRouteRecordingGateTest`, which recompiles methods of three projects and wants the image to itself |
 
 ```smalltalk
 VGCairoDrawingTest suite run.
@@ -77,10 +83,13 @@ Three things about the counts and the runs are worth knowing before trusting eit
 
 ## Package Structure
 
-Thirty-five packages, source layout `src/<PackageName>/` in Tonel format. Iceberg manages commits
-of `src/` — do not use git directly for it, and never hand-edit a `.class.st` file. Each code
-package has a sibling `-Examples` and a sibling `-Tests` package; the table names the code ones and
-the counts are of classes in the image.
+Forty-six packages, source layout `src/<PackageName>/` in Tonel format: seventeen of code, fourteen
+of tests, fourteen of examples, and `BaselineOfVectorGraphics`. Iceberg manages commits of `src/` —
+do not use git directly for it, and never hand-edit a `.class.st` file. Most code packages have a
+sibling `-Examples` and a sibling `-Tests` package, but not all: `-Benchmarks` and `-Conformance`
+have neither, `VectorGraphics` itself has no `-Examples`, and `-Reflection` has no `-Tests`, because
+`VGCairoReferenceScanner` is exercised through `VGArchitectureTest`. The table names the code
+packages and the counts are what `package definedClasses size` answers, so a manifest class counts.
 
 | Package | Classes | Holds |
 |---|---|---|
@@ -89,14 +98,18 @@ the counts are of classes in the image.
 | `VectorGraphics-Paths` | 15 | The SVG path commands, tag `Commands`, and the parser, tag `SVG` |
 | `VectorGraphics-TrueType` | 44 | Reading a `.ttf`: tags `Reading`, `Glyphs`, `Fonts` and `CFF`, the Type 2 charstring reader |
 | `VectorGraphics-Text` | 1 | The glue that draws a string with the engine: extension methods only |
-| `VectorGraphics-Canvas` | 47 | The canvas that replaces Cairo: `Surface`, `Context`, `Display list`, `Path`, `Paint`, `Pattern`, `Compositing`, `Matrix`, `Export`, `Inventory`, `Reflection`, `Skeleton` |
+| `VectorGraphics-Canvas` | 42 | The canvas that replaces Cairo: `Surface`, `Context`, `Display list`, `Paint`, `Pattern`, `Compositing`, `Export`, `Inventory`, `Skeleton` |
+| `VectorGraphics-Canvas-Geometry` | 5 | What a path and a transform are, with no renderer: `VGCairoMatrix`, tag `Matrix`, and `VGPath`, `VGPathBuilder`, `VGSubPath`, tag `Path`. A leaf, so geometry can be built in an image holding nothing else |
 | `VectorGraphics-Canvas-Raster` | 14 | Its software renderer: `Backend`, `Rasterising`, `Path` (the stroker), `Paint` (the mesh), `Blur` |
 | `VectorGraphics-Canvas-Fonts` | 13 | Its scaled fonts, tag `Text`: the face, the scaled font, the glyph atlas and the extents |
-| `VectorGraphics-Bloc` | 16 | `Backend` (`VGCanvas`, `VGRenderer`, `VGOffscreen`), `Hosts`, `Exporters`, `Profiling`, `Fonts`, `Text` |
-| `VectorGraphics-Bloc-FontEngine` | 1 | `VGFontEngine`: one send that poses this project's fonts in Bloc, and one that gives the image back |
-| `VectorGraphics-Vulkan` | 37 | The device path: `Backend`, `Tiles`, `Kernels`, `Blur`, `Budget`, `Present` |
+| `VectorGraphics-Reflection` | 2 | `VGCairoReferenceScanner`, tag `Reflection`: how the architecture tests read what a package really names. Depends on nothing |
+| `VectorGraphics-Bloc` | 9 | `Backend` (`VGCanvas`, `VGRenderer`, `VGOffscreen`), `Hosts` (the pixel-buffer host and its space), `Exporters`, `Profiling`, `Elements` |
+| `VectorGraphics-Bloc-Text` | 9 | The text half of the Bloc side: `Fonts` (`VGFontManager`), `Backend` (`VGFontCanvas`) and `Text` (the five `VGAe…` classes that answer Alexandrie's text selectors) |
+| `VectorGraphics-Bloc-FontEngine` | 2 | `VGFontEngine`, tag `Installation`: one send that poses this project's fonts in Bloc, and one that gives the image back |
+| `VectorGraphics-Vulkan` | 40 | The device path: `Backend`, `Tiles`, `Kernels`, `Blur`, `Budget`, `Present` |
+| `VectorGraphics-Documentation` | 4 | This project declared to ArchDoc: `VGDocumentation`, `VGFontRouteMap`, and `VGFontRouteRecording` with `VGFontHandOff`, the recorded order of the font route. In the `documentation` group alone |
 | `VectorGraphics-Conformance` | 8 | The corpus every backend is compared against: the cases, the ported Alexandrie corpus, the `Form` comparison. No `TestCase` |
-| `VectorGraphics-Benchmarks` | 4 | The frame harness: the drawing kit, the stage benchmark and the device benchmark. No `TestCase` |
+| `VectorGraphics-Benchmarks` | 17 | The frame harness: `Frames` (the drawing kit, the stage and device benchmarks, the record census and comparison), `Tiles` (the interior-question budget and census), `Strokes` and `Present`. No `TestCase`; its gates live in `VectorGraphics-Vulkan-Tests` |
 
 ## Which package may name which
 
@@ -185,7 +198,7 @@ FontFamily                    registry of available families; class-side Availab
 `Int16PointArray` (subclass of `DoubleByteArray`) stores signed 16-bit x/y glyph coordinates
 efficiently.
 
-### The canvas (`VectorGraphics-Canvas`, `-Canvas-Raster`, `-Canvas-Fonts`)
+### The canvas (`VectorGraphics-Canvas`, `-Canvas-Geometry`, `-Canvas-Raster`, `-Canvas-Fonts`)
 
 `VGCairoImageSurface` and `VGCairoContext` answer the selectors of `AeCairoImageSurface` and
 `AeCairoContext`. A surface owns a `VGDisplayList` and every context drawing on it records
@@ -194,16 +207,21 @@ there, so that two contexts on one surface draw in the order their calls were ma
 `VGSoftwareBackend`, in `VectorGraphics-Canvas-Raster`, rasterises it with the engine above, while
 `VGVulkanBackend` fills it on the device. `VectorGraphics-Canvas-Fonts` holds a face at a size,
 its glyph atlas and the extents text is measured by; it is a leaf, so a font can be scaled with no
-renderer loaded. `VGCairoReferenceScanner`, in the `Reflection` tag, is how the architecture tests
-read what a package really names. The class names keep the `VGCairo` prefix: they are the Cairo
+renderer loaded, and `VectorGraphics-Canvas-Geometry` holds the path and the matrix, which depend on
+nothing at all. `VGCairoReferenceScanner`, in `VectorGraphics-Reflection`, is how the architecture
+tests read what a package really names. The class names keep the `VGCairo` prefix: they are the Cairo
 selectors this layer stands in for, and renaming them would break every caller.
 `CANVAS-SPLIT-PLAN.md` holds the split of November 2026, and each package comment holds its own
 tags and entry points.
 
-### The Bloc backend (`VectorGraphics-Bloc`)
+### The Bloc backend (`VectorGraphics-Bloc`, `-Bloc-Text`, `-Bloc-FontEngine`)
 
 `VGCanvas` is an `AeCanvas` overriding the six methods that build a backend object; `VGRenderer` is
 a `BARenderer`, named through `BlHostRenderer preferableClass: VGRenderer`.
+The text half sits in `VectorGraphics-Bloc-Text`, and `VectorGraphics-Bloc` names it rather than the
+reverse: `VGCanvas` is a `VGFontCanvas`, which is the `AeCanvas` subclass that knows how a glyph is
+drawn, and `VGAeCanvas` is its sibling for a real Alexandrie font. `VGFontManager` is there too, and
+`VGFontEngine`, in `VectorGraphics-Bloc-FontEngine`, is the one send that poses it.
 Bloc measures a paragraph during layout, before any frame exists, and the canvas that answers
 those measurements is `VGOffscreen instance textMeasurer`.
 `doc/USAGE.md` shows all three levels of use.
