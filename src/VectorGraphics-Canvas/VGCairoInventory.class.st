@@ -51,12 +51,12 @@ VGCairoInventory class >> contextSelectors [
 
 	^ #( #annulusSectorCenter:from:to:innerRadius:outerRadius: #antialias: #appendGlyphsPath:
 	     #arcCenter:radius:startAngle:endAngle:cw: #arcCenter:radius:startAngle:sweep:
-	     #arcCenterX:centerY:radius:startAngle:endAngle: #autoRelease #circleCenterX:y:radius:
+	     #arcCenterX:centerY:radius:startAngle:endAngle:	     #arcNegativeCenterX:centerY:radius:startAngle:endAngle: #autoRelease #circleCenterX:y:radius:
 	     #circleSectorCenter:from:to:radius: #clearColor: #clearTransparent #clip
 	     #clipPreservingPath #closePath #currentPointInUserSpace #currentTarget #curveVia:via:to:
 	     #curveViaX:y:viaX:y:toX:y: #ellipseWidth:height: #externallyFree #fill #fillPreservingPath
 	     #fillPreservingPath: #fontExtents #fontSize: #getGlyphExtentsOf:size:into: #lineFrom:to:
-	     #lineTo: #lineToX:y: #maskGroupWith: #maskSurface:x:y: #matrix #matrix: #moveTo: #paint
+	     #lineTo: #lineToX:y: #maskGroupWith: #maskSurface:x:y: #matrix #matrix: #moveTo: #moveToX:y: #paint
 	     #paintGroupWith: #paintGroupWith:alpha: #paintWithAlpha:
 	     #quadraticCurveFromCurrentPoint:via:to: #rectangle: #rectangleTo:
 	     #rectangleX:y:width:height: #restoreStateAfter: #rotateByRadians: #rotateByRadians:center:
@@ -243,7 +243,7 @@ VGCairoInventory class >> selectorUnitTable [
 		                #currentPointInUserSpace
 		                #arcCenter:radius:startAngle:endAngle:cw:
 		                #arcCenter:radius:startAngle:sweep:
-		                #arcCenterX:centerY:radius:startAngle:endAngle: #circleCenterX:y:radius:
+		                #arcCenterX:centerY:radius:startAngle:endAngle:			      #arcNegativeCenterX:centerY:radius:startAngle:endAngle:			      #circleCenterX:y:radius:
 		                #circleSectorCenter:from:to:radius: #closePath #curveVia:via:to:
 		                #curveViaX:y:viaX:y:toX:y: #ellipseWidth:height: #fill #fillPreservingPath
 		                #fillPreservingPath: #lineFrom:to: #lineTo: #lineToX:y: #moveTo: #paint
