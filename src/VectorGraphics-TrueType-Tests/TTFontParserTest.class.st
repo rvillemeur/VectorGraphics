@@ -311,6 +311,43 @@ TTFontParserTest >> testCmapSubtableDescriptionsStateThePlatformEncodingPreferen
 		equals: descriptions asArray
 ]
 
+{ #category : 'tests - cmap' }
+TTFontParserTest >> testCmapSubtableDirectoryYieldsThePlatformEncodingAndOffsetOfEachSubtable [
+	"The one walk of the subtable directory: the platform, the encoding and the offset the
+	 font wrote for each subtable, in the order they stand in the table. Both the parse and
+	 the view of this table read the directory through it, so it must not move the parser's
+	 own position: the walk is asked twice and answers the same thing, and the parse that
+	 follows still finds the preferred subtable."
+
+	| bytes entry parser walked |
+	bytes := ByteArray new: 40.
+	self putUShort: 0 at: 1 in: bytes. "cmap version"
+	self putUShort: 2 at: 3 in: bytes. "two subtables"
+	self putUShort: 3 at: 5 in: bytes. "platform 3: Windows"
+	self putUShort: 10 at: 7 in: bytes. "encoding 10: Unicode, every plane"
+	self putULong: 20 at: 9 in: bytes. "its subtable, at byte 21"
+	self putUShort: 3 at: 13 in: bytes. "platform 3: Windows"
+	self putUShort: 3 at: 15 in: bytes. "encoding 3: a Chinese code page"
+	self putULong: 28 at: 17 in: bytes. "its subtable, at byte 29"
+	self putUShort: 6 at: 21 in: bytes. "format 6"
+	self putUShort: 0 at: 29 in: bytes. "format 0"
+	entry := TTFontTableDirEntry onBytes: bytes.
+	parser := TTCmapTableParser on: entry.
+	walked := OrderedCollection new.
+	parser subtableDirectoryDo: [ :platformId :encodingId :offset |
+		walked add: { platformId. encodingId. offset } ].
+	self assert: walked asArray equals: {
+			{ 3. 10. 20 }.
+			{ 3. 3. 28 } }.
+	walked := OrderedCollection new.
+	parser subtableDirectoryDo: [ :platformId :encodingId :offset |
+		walked add: { platformId. encodingId. offset } ].
+	self assert: walked asArray equals: {
+			{ 3. 10. 20 }.
+			{ 3. 3. 28 } }.
+	self assert: parser process format equals: TTCmapTableParser trimmedTableFormat
+]
+
 { #category : 'tests - glyf' }
 TTFontParserTest >> testCompositeGlyphWithoutXYValuesRaisesAnError [
 	"A composite glyph whose ARGS_ARE_XY_VALUES bit (2) is clear matches points instead of

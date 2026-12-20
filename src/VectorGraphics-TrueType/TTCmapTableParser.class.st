@@ -288,56 +288,67 @@ TTCmapTableParser >> process [
 	 format this parser does not know answers nothing, so the next one is tried: a font whose
 	 preferred map is in format 12 and whose second map is in format 4 is read by the second.
 	 Nil means the font maps no Unicode code point we can read, and the caller rejects the font
-	 on that."
+	 on that.
+	 Each rank is held as the read it would make, rather than as the three numbers that read
+	 needs, so that no subtable is parsed before its turn comes."
 
-	| initialOffset subtableCount subtablesByPreference |
+	| initialOffset readsByPreference |
 	initialOffset := entry offset.
-	entry skip: 2. "skip table version"
-	subtableCount := entry nextUShort.
-	subtablesByPreference := Dictionary new.
-	subtableCount timesRepeat: [
-		| platformId encodingId offset preference |
-		platformId := entry nextUShort.
-		encodingId := entry nextUShort.
-		offset := entry nextULong.
-		preference := self preferenceOfPlatform: platformId encoding: encodingId.
-		preference ifNotNil: [
-			subtablesByPreference
+	readsByPreference := Dictionary new.
+	self subtableDirectoryDo: [ :platformId :encodingId :offset |
+		(self preferenceOfPlatform: platformId encoding: encodingId) ifNotNil: [ :preference |
+			readsByPreference
 				at: preference
-				ifAbsentPut: [ { offset. platformId. encodingId } ] ] ].
-	subtablesByPreference keys asSortedCollection do: [ :each |
-		| subtable |
-		subtable := subtablesByPreference at: each.
-		(self
-			 mapOfSubtableAt: initialOffset + subtable first
-			 platform: subtable second
-			 encoding: subtable third) ifNotNil: [ :map | ^ map ] ].
+				ifAbsentPut: [
+					[ self
+						  mapOfSubtableAt: initialOffset + offset
+						  platform: platformId
+						  encoding: encodingId ] ] ] ].
+	readsByPreference keys asSortedCollection do: [ :preference |
+		(readsByPreference at: preference) value ifNotNil: [ :map | ^ map ] ].
 	^ nil
 ]
 
-{ #category : 'accessing' }
+{ #category : 'inspecting' }
 TTCmapTableParser >> subtableDescriptions [
 	"One Array per subtable of the table this parser reads: the platform, the encoding, the
 	 rank of that pair in #subtablePreferences or nil when the pair is no Unicode map, and the
 	 format word of the subtable itself. The ranks are asked of #preferenceOfPlatform:encoding:
 	 rather than restated, so a reader of this list cannot be told an order the parser does not
-	 follow. Every read goes through a copy of the directory entry, because reading moves the
-	 entry's position and this answers a question without changing anything."
+	 follow. The directory is walked by #subtableDirectoryDo:, which reads a copy, so answering
+	 this question changes nothing."
 
-	| directory initialOffset subtableCount descriptions |
-	directory := entry copy.
-	initialOffset := directory offset.
-	directory skip: 2. "skip table version"
-	subtableCount := directory nextUShort.
+	| initialOffset descriptions |
+	initialOffset := entry offset.
 	descriptions := OrderedCollection new.
-	subtableCount timesRepeat: [
-		| platformId encodingId |
-		platformId := directory nextUShort.
-		encodingId := directory nextUShort.
+	self subtableDirectoryDo: [ :platformId :encodingId :offset |
 		descriptions add: {
 				platformId.
 				encodingId.
 				(self preferenceOfPlatform: platformId encoding: encodingId).
-				(self formatWordAt: initialOffset + directory nextULong) } ].
+				(self formatWordAt: initialOffset + offset) } ].
 	^ descriptions
+]
+
+{ #category : 'parsing' }
+TTCmapTableParser >> subtableDirectoryDo: aBlock [
+	"Walk the subtable directory, evaluating the block with the platform id, the encoding id
+	 and the offset of each subtable, in the order the font wrote them. The offset counts from
+	 the start of the table, so a caller adds the entry's own offset to it. The layout of the
+	 directory — the version word, the count and the three fields of an entry — is written here
+	 alone, because both the parse and the view of this table read it. The walk goes through a
+	 copy of the directory entry, so asking it does not move the parser's position."
+
+	| directory subtableCount |
+	directory := entry copy.
+	directory skip: 2. "skip table version"
+	subtableCount := directory nextUShort.
+	subtableCount timesRepeat: [
+		| platformId encodingId |
+		platformId := directory nextUShort.
+		encodingId := directory nextUShort.
+		aBlock
+			value: platformId
+			value: encodingId
+			value: directory nextULong ]
 ]
