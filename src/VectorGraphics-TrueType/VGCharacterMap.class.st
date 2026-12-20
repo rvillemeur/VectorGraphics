@@ -5,7 +5,7 @@ I replace the bare `Array` the cmap parser used to answer. The array is still ho
 
 `TTCmapTableParser >> process` builds me, because it is the one object that knows all three facts of the subtable at once: `parseFormat` dispatched on the format word, and `process` chose the platform and encoding pair. I am never changed afterwards.
 
-What a reader asks me: `glyphIdAt:` and `mapsCodePoint:` for one code point; `mappedCodePoints`, `mappedCount`, `lowestMappedCodePoint` and `highestMappedCodePoint` for the coverage; `runs` for the same coverage as the contiguous runs a format 12 subtable actually stores; and `formatName`, `platformName` and `encodingName`, which ask `TTCmapTableParser` for its own constants rather than restating the numbers.
+What a reader asks me: `glyphIdAt:` and `mapsCodePoint:` for one code point; `runs` for the coverage as the contiguous stretches a format 12 subtable actually stores, each one a `VGCharacterMapRun`; `mappedCodePoints`, `mappedCount`, `lowestMappedCodePoint` and `highestMappedCodePoint` for the same coverage read out of those runs, which is the one scan of the slots; and `formatName`, `platformName` and `encodingName`, which ask `TTCmapTableParser` for the word beside each number rather than restating them.
 
 `TrueTypeExamples class >> characterMapOfAFormatTwelveFont` builds one from the font carried at `resources/fonts/DroidSansJapanese.ttf`, and my two inspector tabs are what make that example legible.
 "
@@ -90,14 +90,13 @@ VGCharacterMap >> highestCodePoint [
 	^ mapping size - 1
 ]
 
-{ #category : 'querying' }
+{ #category : 'accessing' }
 VGCharacterMap >> highestMappedCodePoint [
 	"The last code point the font covers, or nil when it covers none. Lower than
-	 highestCodePoint whenever the slots end in a stretch the font does not cover."
+	 highestCodePoint whenever the slots end in a stretch the font does not cover, which is where
+	 the last run ends."
 
-	self highestCodePoint to: 0 by: -1 do: [ :codePoint |
-		(self mapsCodePoint: codePoint) ifTrue: [ ^ codePoint ] ].
-	^ nil
+	^ self runs ifEmpty: [ nil ] ifNotEmpty: [ :runs | runs last to ]
 ]
 
 { #category : 'inspecting' }
@@ -146,36 +145,35 @@ VGCharacterMap >> inspectorSummary: aBuilder [
 		  yourself
 ]
 
-{ #category : 'querying' }
+{ #category : 'accessing' }
 VGCharacterMap >> lowestMappedCodePoint [
 	"The first code point the font covers, or nil when it covers none. A font of one script
-	 starts high: DroidSansJapanese.ttf starts at U+203E and holds no Latin at all."
+	 starts high: DroidSansJapanese.ttf starts at U+203E and holds no Latin at all. The runs
+	 ascend, so the first of them starts where the coverage does."
 
-	^ (0 to: self highestCodePoint)
-		  detect: [ :codePoint | self mapsCodePoint: codePoint ]
-		  ifNone: [ nil ]
+	^ self runs ifEmpty: [ nil ] ifNotEmpty: [ :runs | runs first from ]
 ]
 
-{ #category : 'querying' }
+{ #category : 'accessing' }
 VGCharacterMap >> mappedCodePoints [
 	"Every code point the font covers, ascending. The caller that asks for them is building
 	 something per code point, so the slots holding zero are left out here rather than tested
-	 again at the far end."
+	 again at the far end. The runs already say which stretches are covered, so the coverage is
+	 read out of them rather than found by a scan of its own."
 
 	| codePoints |
 	codePoints := OrderedCollection new.
-	0 to: self highestCodePoint do: [ :codePoint |
-		(self mapsCodePoint: codePoint) ifTrue: [ codePoints add: codePoint ] ].
+	self runs do: [ :run | codePoints addAll: run codePoints ].
 	^ codePoints asArray
 ]
 
-{ #category : 'querying' }
+{ #category : 'accessing' }
 VGCharacterMap >> mappedCount [
 	"How many code points the font covers. Always at most slotCount, and far less for a font of
-	 one script, whose map reaches high and covers little."
+	 one script, whose map reaches high and covers little. A run covers every code point of its
+	 span, so the count is the spans added up."
 
-	^ (0 to: self highestCodePoint) count: [ :codePoint |
-		  self mapsCodePoint: codePoint ]
+	^ self runs inject: 0 into: [ :count :run | count + run codePointCount ]
 ]
 
 { #category : 'querying' }
@@ -239,12 +237,14 @@ VGCharacterMap >> runFrom: aCodePoint to: anotherCodePoint [
 		  glyphIdOfFirst: (self glyphIdAt: aCodePoint)
 ]
 
-{ #category : 'querying' }
+{ #category : 'accessing' }
 VGCharacterMap >> runs [
-	"The coverage as runs: one Array of first code point, last code point and the glyph of the
-	 first, per stretch where the code points follow one another and their glyphs do too. This is
-	 the shape a format 12 subtable stores on disk, so reading it back out of the slots says what
-	 the font really declared, and a map of six thousand code points reads as a few dozen rows."
+	"The coverage as runs: one VGCharacterMapRun per stretch where the code points follow one
+	 another and their glyphs do too. This is the shape a format 12 subtable stores on disk, so
+	 reading it back out of the slots says what the font really declared, and a map of six
+	 thousand code points reads as a few dozen rows. It is also the one scan of the slots:
+	 mappedCodePoints, mappedCount, lowestMappedCodePoint and highestMappedCodePoint all read
+	 their answer out of these runs."
 
 	| runs start previousGlyph |
 	runs := OrderedCollection new.
