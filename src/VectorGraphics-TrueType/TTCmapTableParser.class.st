@@ -27,11 +27,47 @@ TTCmapTableParser class >> byteEncodingFormat [
 ]
 
 { #category : 'constants' }
+TTCmapTableParser class >> encodingNames [
+	"The word for each encoding id these platforms carry, keyed by the id. What separates the
+	 two Unicode encodings is the reach each one promises: the Basic Multilingual Plane alone,
+	 or every plane."
+
+	^ Dictionary newFrom: { 
+			  self bmpEncodingId -> 'Unicode, basic multilingual plane'.
+			  self everyPlaneEncodingId -> 'Unicode, every plane'.
+			  self prcEncodingId -> 'PRC' }
+]
+
+{ #category : 'constants' }
 TTCmapTableParser class >> everyPlaneEncodingId [
 	"The Windows encoding of Unicode over every plane. It reaches the code points above the
 	 Basic Multilingual Plane, which is why it is preferred over #bmpEncodingId."
 
 	^ 10
+]
+
+{ #category : 'constants' }
+TTCmapTableParser class >> formatNames [
+	"The word for each subtable format this parser reads, keyed by the format word itself.
+	 The words sit beside the numbers they name, so a format added to #parseFormat is shown
+	 by its name as soon as it is named here, and a format absent from this table is one
+	 VGCharacterMap has no word for."
+
+	^ Dictionary newFrom: { 
+			  self byteEncodingFormat -> 'byte encoding'.
+			  self segmentMappingFormat -> 'segment mapping'.
+			  self trimmedTableFormat -> 'trimmed table'.
+			  self segmentedCoverageFormat -> 'segmented coverage' }
+]
+
+{ #category : 'constants' }
+TTCmapTableParser class >> platformNames [
+	"The word for each platform id this reader accepts, keyed by the id. A subtable of any
+	 other platform names no Unicode map and never reaches a character map at all."
+
+	^ Dictionary newFrom: { 
+			  self unicodePlatformId -> 'Unicode'.
+			  self windowsPlatformId -> 'Windows' }
 ]
 
 { #category : 'constants' }

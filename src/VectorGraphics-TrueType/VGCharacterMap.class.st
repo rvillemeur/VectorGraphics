@@ -46,18 +46,14 @@ VGCharacterMap >> encoding [
 	^ encoding
 ]
 
-{ #category : 'naming' }
+{ #category : 'accessing' }
 VGCharacterMap >> encodingName [
-	"The encoding id in words. The three ids are those TTCmapTableParser names, and the reach
-	 each one promises is what separates them: the Basic Multilingual Plane alone, or every
-	 plane."
+	"The encoding id in words, for the ids TTCmapTableParser names. An id it has no word for
+	 is shown as the number it is."
 
-	encoding = TTCmapTableParser bmpEncodingId ifTrue: [
-		^ 'Unicode, basic multilingual plane' ].
-	encoding = TTCmapTableParser everyPlaneEncodingId ifTrue: [
-		^ 'Unicode, every plane' ].
-	encoding = TTCmapTableParser prcEncodingId ifTrue: [ ^ 'PRC' ].
-	^ 'encoding ' , encoding printString
+	^ TTCmapTableParser encodingNames
+		  at: encoding
+		  ifAbsent: [ 'encoding ' , encoding printString ]
 ]
 
 { #category : 'accessing' }
@@ -67,17 +63,12 @@ VGCharacterMap >> format [
 	^ format
 ]
 
-{ #category : 'naming' }
+{ #category : 'accessing' }
 VGCharacterMap >> formatName [
-	"The format word in words. The numbers are asked of TTCmapTableParser, which is the object
-	 that dispatches on them, so this cannot name a format the parser does not read."
+	"The format word in words. The words are asked of TTCmapTableParser, which is the object
+	 that dispatches on the numbers, so this cannot name a format the parser does not read."
 
-	format = TTCmapTableParser byteEncodingFormat ifTrue: [ ^ 'byte encoding' ].
-	format = TTCmapTableParser segmentMappingFormat ifTrue: [ ^ 'segment mapping' ].
-	format = TTCmapTableParser trimmedTableFormat ifTrue: [ ^ 'trimmed table' ].
-	format = TTCmapTableParser segmentedCoverageFormat ifTrue: [
-		^ 'segmented coverage' ].
-	^ 'unknown'
+	^ TTCmapTableParser formatNames at: format ifAbsent: [ 'unknown' ]
 ]
 
 { #category : 'querying' }
@@ -201,14 +192,15 @@ VGCharacterMap >> platform [
 	^ platform
 ]
 
-{ #category : 'naming' }
+{ #category : 'accessing' }
 VGCharacterMap >> platformName [
-	"The platform id in words, for the two ids this reader accepts. A subtable of any other
-	 platform names no Unicode map and never reaches a map at all."
+	"The platform id in words, for the ids TTCmapTableParser accepts. A subtable of any other
+	 platform names no Unicode map and never reaches a map at all, so it is shown as the
+	 number it is."
 
-	platform = TTCmapTableParser unicodePlatformId ifTrue: [ ^ 'Unicode' ].
-	platform = TTCmapTableParser windowsPlatformId ifTrue: [ ^ 'Windows' ].
-	^ 'platform ' , platform printString
+	^ TTCmapTableParser platformNames
+		  at: platform
+		  ifAbsent: [ 'platform ' , platform printString ]
 ]
 
 { #category : 'printing' }

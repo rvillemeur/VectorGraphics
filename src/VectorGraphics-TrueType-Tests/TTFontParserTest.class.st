@@ -65,6 +65,45 @@ TTFontParserTest >> putUShort: value at: pos in: bytes [
 ]
 
 { #category : 'tests - cmap' }
+TTFontParserTest >> testCmapNameTablesNameEveryFormatPlatformAndEncodingTheParserKnows [
+	"The words a reader is shown for a subtable live beside the numbers they name. Each table
+	 names exactly the ids this parser knows: the four formats it dispatches on, the two
+	 platforms it accepts, and the three encodings those platforms carry. A number absent from
+	 a table is one VGCharacterMap has no word for, and shows as the number it is."
+
+	self
+		assert: TTCmapTableParser formatNames keys asSortedCollection asArray
+		equals: { 
+				TTCmapTableParser byteEncodingFormat.
+				TTCmapTableParser segmentMappingFormat.
+				TTCmapTableParser trimmedTableFormat.
+				TTCmapTableParser segmentedCoverageFormat } asSortedCollection asArray.
+	self
+		assert: TTCmapTableParser platformNames keys asSortedCollection asArray
+		equals: { 
+				TTCmapTableParser unicodePlatformId.
+				TTCmapTableParser windowsPlatformId } asSortedCollection asArray.
+	self
+		assert: TTCmapTableParser encodingNames keys asSortedCollection asArray
+		equals: { 
+				TTCmapTableParser bmpEncodingId.
+				TTCmapTableParser prcEncodingId.
+				TTCmapTableParser everyPlaneEncodingId } asSortedCollection asArray.
+	self
+		assert: (TTCmapTableParser formatNames
+				 at: TTCmapTableParser segmentedCoverageFormat)
+		equals: 'segmented coverage'.
+	self
+		assert: (TTCmapTableParser platformNames
+				 at: TTCmapTableParser windowsPlatformId)
+		equals: 'Windows'.
+	self
+		assert: (TTCmapTableParser encodingNames
+				 at: TTCmapTableParser everyPlaneEncodingId)
+		equals: 'Unicode, every plane'
+]
+
+{ #category : 'tests - cmap' }
 TTFontParserTest >> testCmapProcessAnswersAMapThatNamesItsSubtable [
 	"A character map read out of a font is not a bare array of slots: it knows which subtable it
 	 came from. The parser is the only object that knows all three facts at once — the format word
