@@ -71,10 +71,14 @@ VGCairoDrawingTest suite run.
 VGCairoDrawingTest run: #testAFillOutsideTheSurfaceTouchesNothing.
 ```
 
-Three things about the counts and the runs are worth knowing before trusting either.
+Four things about the counts and the runs are worth knowing before trusting either.
 
-- A package-level count double-counts an abstract `TestCase` with concrete subclasses
-  (`VGTiledFrameTestCase`), so ask a concrete class when the number matters.
+- The figure in the table is how many `TestCase` subclasses the package defines, not
+  `definedClasses size`: `VectorGraphics-TrueType-Tests` defines 37 classes of which 31 are tests,
+  and `-Vulkan-Tests` 36 of which 27. The rest are fixtures and the manifest.
+- A package-level count of *tests* double-counts an abstract `TestCase` with concrete subclasses
+  (`VGTiledFrameTestCase`), so ask a concrete class for `testSelectors size` when the number
+  matters. Asked that way the suite is 1324 tests over 112 concrete classes.
 - `VGBlocExamplesTest` and `VGVulkanExamplesTest` define no test of their own: they subclass
   `VGCairoExamplesTest` and override `exampleHolders`, so their tests are inherited and
   `testSelectors` answers zero for them.
