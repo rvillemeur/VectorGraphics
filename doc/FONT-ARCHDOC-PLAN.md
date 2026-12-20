@@ -313,27 +313,35 @@ Each unit is committed from the image through Iceberg at its green step. Documen
 are committed from the host shell *before* any image commit, because an image commit sweeps every
 untracked file in the checkout.
 
-## 11. The fonts this repository does not carry
+## 11. The font this repository carries, and the one it does not
 
-Two of the examples of the font route read a font that is neither in this repository nor certain to
-be installed on the machine running them. They are parked rather than deleted, and they re-arm by
-themselves on the day the file lands.
+Two of the examples of the font route read a font that was neither in this repository nor certain to
+be installed on the machine running them. One of the two files has since landed; the other has not.
 
-What is missing, and what to carry:
+Carried, since 2026-12-20:
+
+- `resources/fonts/DroidSansJapanese.ttf`, a font whose character map is of format 12, for
+  `TTCharacterMapReader`. It is Apache 2.0, so `resources/fonts/LICENSE-Apache-2.0.txt` travels
+  beside it, and `resources/fonts/README.md` records the version, the copyright, the digest, why
+  this font rather than another, and what reads it.
+
+Still missing, and still to carry:
 
 - An `.otf` file holding a `CFF ` table of Type 2 charstrings, for the twelve `TTCff…` classes and
   for the OpenType gates of the reader, of the metadata reader and of the scaled-font layer. The
   extension is not the rule: the one `.otf` installed on the machine this was written on,
   `Cantarell-VF.otf`, holds a `CFF2` table and no `CFF ` one, and `CFF2` is a different format this
   reader does not read.
-- A font whose character map is of format 12, for `TTCharacterMapReader`. `DroidSansJapanese.ttf`
-  is one.
 
-How the absence is stated, in one place each:
+How each absence is stated, in one place each:
 
 - `TrueTypeExamples class >> openTypeFontPath` asks for a `.otf` *holding a `CFF ` table*, by
   reading the table directory of each candidate. It answers nil when the machine has none.
-- An example that may answer nil carries `<needsAFontThisMachineMayLack: '<what to install>'>`
+- `TrueTypeExamples class >> repositoryFontPathNamed:` asks the other question: the file of that
+  name in `resources/fonts` of the checkout, found through `IceRepository registry` and never
+  through a path written in the source. It answers nil in an image that loaded this project from
+  Metacello, which is why carrying a font does not make the example unconditional.
+- An example that may answer nil carries `<needsAFixtureThisImageMayLack: '<what is missing>'>`
   beside its `<sampleInstance>`. The example gates read that pragma and tolerate nil for those
   methods alone; every other example still has to answer an object, twice, rebuilt. A pragma
   crosses no package edge, which is why the mechanism is a pragma: the two marked examples sit in
@@ -341,11 +349,21 @@ How the absence is stated, in one place each:
 - `TTInstalledFonts class >> noCffFontInstalledReason` holds the one sentence the three machine-font
   tests skip with: `'no installed font holds a CFF table; carry one in the repository to run this'`.
 - `VGFontArchitectureTest` pins nothing any more. It states that no example of the route raises and
-  that the marked example says which font it needs; the four whitelist methods it used to carry are
-  gone.
+  that the marked example says which fixture it needs; the four whitelist methods it used to carry
+  are gone.
 
-When the two files are carried in the repository, the examples read them instead of scanning the
-machine, the three skips become runs, and the pragmas come off. Nothing else has to change.
+What carrying the font bought, and what it could not. The format 12 example answers a map wherever
+a checkout is, instead of only on a machine with a Japanese font installed, and
+`TTFontParserTest >> testTheCarriedFormatTwelveFontMapsItsCodePoints` reads the file through
+`TTFontReader` and `TTCmapTableParser`: 65440 entries, 6619 of them mapped, U+3042 to glyph 26, and
+U+0041 to nothing, since the font holds no Latin. The two tests beside it build a format 12 subtable
+by hand, which states what the parser does with that shape; the new one states that the shape
+occurs. What this section promised and could not deliver is the pragma coming off: a Metacello load
+puts no file of the repository in the image, so the example stays nil-tolerant and the test skips
+there with `'There is no checkout of VectorGraphics in this image'`. The pragma was renamed to say
+that — `needsAFixtureThisImageMayLack:`, because what an image may lack is a checkout and not only
+an installed font. A checkout that has lost the file fails the test rather than skipping, which is
+what keeps a carried font carried.
 
 ### Why one side answers nil and the other raises
 

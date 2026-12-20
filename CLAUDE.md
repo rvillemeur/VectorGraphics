@@ -269,7 +269,11 @@ its `…Context:` gate. Then run the critics on what changed.
 
 ## Where the rest is written down
 
+`resources/fonts/` carries the font fixtures the suite and the examples read, each one with its
+licence beside it and its provenance in `resources/fonts/README.md`; `TrueTypeExamples class >>
+repositoryFontPathNamed:` is the only way they are reached, and an image that loaded this project
+from Metacello holds none of them.
+
 `README.md` holds every package and every group. `doc/USAGE.md` holds the three levels of
 use and the corpus. The unit specs and every measurement live in `VECTORCANVAS-PLAN.md` and
 `VECTORCANVAS-PRESENT-PLAN.md`, kept in the PharoVulkan working directory beside this checkout.
-out.
