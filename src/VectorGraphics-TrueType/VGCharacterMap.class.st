@@ -100,30 +100,30 @@ VGCharacterMap >> highestMappedCodePoint [
 	^ nil
 ]
 
-{ #category : 'inspector' }
+{ #category : 'inspecting' }
 VGCharacterMap >> inspectorRuns: aBuilder [
-
 	<inspectorPresentationOrder: 20 title: 'Runs'>
 	"One row per run of code points the font maps to consecutive glyphs — the shape a format 12
 	 subtable stores and the shape a reader of 6619 mapped code points can take in. The runs are
-	 asked of the mapping itself, so they hold whatever format the map came from."
+	 asked of the mapping itself, so they hold whatever format the map came from, and each row
+	 asks the run for its own facts rather than reading them out of slots."
 
 	^ aBuilder newTable
 		  addColumn: ((SpStringTableColumn
 				    title: 'From'
-				    evaluated: [ :each | (each at: 1) printStringBase: 16 nDigits: 4 ])
+				    evaluated: [ :each | each from printStringBase: 16 nDigits: 4 ])
 				   width: 110);
 		  addColumn: ((SpStringTableColumn
 				    title: 'To'
-				    evaluated: [ :each | (each at: 2) printStringBase: 16 nDigits: 4 ])
+				    evaluated: [ :each | each to printStringBase: 16 nDigits: 4 ])
 				   width: 110);
 		  addColumn: ((SpStringTableColumn
 				    title: 'Code points'
-				    evaluated: [ :each | ((each at: 2) - (each at: 1) + 1) printString ])
+				    evaluated: [ :each | each codePointCount printString ])
 				   width: 110);
 		  addColumn: (SpStringTableColumn
 				   title: 'Glyph of the first'
-				   evaluated: [ :each | (each at: 3) printString ]);
+				   evaluated: [ :each | each glyphIdOfFirst printString ]);
 		  items: self runs;
 		  yourself
 ]
@@ -230,14 +230,13 @@ VGCharacterMap >> reachesBeyondTheBasicMultilingualPlane [
 
 { #category : 'private' }
 VGCharacterMap >> runFrom: aCodePoint to: anotherCodePoint [
-	"One row of #runs: the first code point, the last, and the glyph the first is drawn with.
-	 The glyphs of a run follow one another, so the third element and the first are enough to
-	 say what every code point of the run maps to."
+	"The run over these code points, the first of them drawn by the glyph the mapping gives
+	 it. Every run the scan of #runs closes is built here."
 
-	^ {
-		  aCodePoint.
-		  anotherCodePoint.
-		  (self glyphIdAt: aCodePoint) }
+	^ VGCharacterMapRun
+		  from: aCodePoint
+		  to: anotherCodePoint
+		  glyphIdOfFirst: (self glyphIdAt: aCodePoint)
 ]
 
 { #category : 'querying' }

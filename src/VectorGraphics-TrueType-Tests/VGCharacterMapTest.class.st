@@ -97,10 +97,56 @@ VGCharacterMapTest >> testARunEndsWhereTheCodePointsOrTheGlyphsStopFollowingOneA
 
 	| map |
 	map := self mapOfSlots: #( 0 5 6 0 20 9 ).
-	self assert: map runs equals: {
-			{ 1. 2. 5 }.
-			{ 4. 4. 20 }.
-			{ 5. 5. 9 } }
+	self assert: map runs equals: { 
+			(VGCharacterMapRun from: 1 to: 2 glyphIdOfFirst: 5).
+			(VGCharacterMapRun from: 4 to: 4 glyphIdOfFirst: 20).
+			(VGCharacterMapRun from: 5 to: 5 glyphIdOfFirst: 9) }
+]
+
+{ #category : 'tests' }
+VGCharacterMapTest >> testARunStatesItsFactsAsTheTableAReaderIsShown [
+	"The facts a reader of one run is shown, which the run itself states so that a test reads
+	 the same figures the inspector tab does: the span in hexadecimal, how many code points it
+	 covers, and the glyph at each end of it."
+
+	| run facts |
+	run := VGCharacterMapRun from: 16r3042 to: 16r3044 glyphIdOfFirst: 26.
+	facts := run summaryFacts.
+	self assert: (facts collect: [ :each | each key ]) asArray equals: #( 
+			'First code point'
+			'Last code point'
+			'Code points'
+			'Glyph of the first'
+			'Glyph of the last' ).
+	self assert: (facts collect: [ :each | each value ]) asArray equals: #( 
+			'U+3042'
+			'U+3044'
+			'3'
+			'26'
+			'28' )
+]
+
+{ #category : 'tests' }
+VGCharacterMapTest >> testARunStatesItsSpanAndTheGlyphItsFirstCodePointIsDrawnBy [
+	"A run is the stretch a format 12 subtable stores, and it answers the three facts that
+	 shape holds: where it starts, where it ends, and the glyph its first code point is drawn
+	 by. The code points it covers and how many there are follow from the span, so a reader
+	 never computes them. Two runs of the same three facts are the same run, which is what lets
+	 a test state the runs of a map as a literal."
+
+	| map run |
+	map := self mapOfSlots: #( 0 5 6 7 0 ).
+	run := map runs first.
+	self assert: run from equals: 1.
+	self assert: run to equals: 3.
+	self assert: run glyphIdOfFirst equals: 5.
+	self assert: run codePointCount equals: 3.
+	self assert: run codePoints asArray equals: #( 1 2 3 ).
+	self assert: run equals: (VGCharacterMapRun from: 1 to: 3 glyphIdOfFirst: 5).
+	self deny: run = (VGCharacterMapRun from: 1 to: 3 glyphIdOfFirst: 6).
+	self
+		assert: run hash
+		equals: (VGCharacterMapRun from: 1 to: 3 glyphIdOfFirst: 5) hash
 ]
 
 { #category : 'tests' }

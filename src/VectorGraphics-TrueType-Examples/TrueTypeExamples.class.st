@@ -565,6 +565,25 @@ TrueTypeExamples class >> loadFontFrom: aPathString [
 	^ TTFontReader readTTFFrom: bytes
 ]
 
+{ #category : 'examples - fonts' }
+TrueTypeExamples class >> longestRunOfAFormatTwelveFont [
+	"One click: the widest run of the character map of DroidSansJapanese.ttf, carried at
+	 resources/fonts of this repository. Its map is one format 12 subtable, whose 6619 mapped
+	 code points read back as 4040 runs; the widest of them covers the katakana from U+30A1 to
+	 U+30F6, 86 code points drawn by the glyphs 112 to 197, which is what one group of a format
+	 12 table stores.
+	 A reader whose image loaded this project from Metacello has no file of the
+	 repository and gets nil, which is the answer and not a failure.
+	 TrueTypeExamples longestRunOfAFormatTwelveFont inspect"
+
+	<sampleInstance>
+	<needsAFixtureThisImageMayLack: 'DroidSansJapanese.ttf, carried at resources/fonts of a VectorGraphics checkout'>
+	| characterMap |
+	characterMap := self characterMapOfAFormatTwelveFont.
+	characterMap ifNil: [ ^ nil ].
+	^ characterMap runs detectMax: [ :each | each codePointCount ]
+]
+
 { #category : 'examples' }
 TrueTypeExamples class >> newContourFromAbsolutePoints: anArrayOfPairs [
 	"Build one contour of a glyph. Every control point flag is left clear, so each segment is a
