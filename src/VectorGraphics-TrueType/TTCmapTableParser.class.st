@@ -144,6 +144,45 @@ TTCmapTableParser >> formatWordAt: anOffset [
 	^ subtable nextUShort
 ]
 
+{ #category : 'parsing' }
+TTCmapTableParser >> glyphOfFormatFourSegment: segment at: codePoint glyphArrayBase: anOffset [
+	"The glyph one code point of one segment is drawn by. A segment whose offset is zero maps by
+	 its delta alone. A segment with an offset reads the glyph two bytes per code point into its
+	 glyph array, and a glyph of zero there is a hole in the segment: it stays zero rather than
+	 taking the delta, which would make a hole point at a glyph the font never meant."
+
+	| glyph |
+	segment last = 0 ifTrue: [ ^ codePoint + segment third ].
+	entry offset: codePoint - segment first - 1 * 2 + anOffset.
+	glyph := entry nextUShort.
+	glyph = 0 ifTrue: [ ^ 0 ].
+	^ glyph + segment third
+]
+
+{ #category : 'parsing' }
+TTCmapTableParser >> glyphsOfFormatFourSegments: segments rangeOffsetBase: base [
+	"The mapping the segments state, one slot per code point from zero to the highest code point
+	 any segment ends at. A segment holds its own glyph array base, the position its offset is
+	 counted from plus the offset itself, so a code point is read with no index arithmetic."
+
+	| characterMap |
+	characterMap := Array
+		                new: (segments inject: 0 into: [ :highest :segment |
+					                 highest max: segment second ]) + 1
+		                withAll: 0.
+	segments withIndexDo: [ :segment :segmentIndex |
+		| glyphArrayBase |
+		glyphArrayBase := base + segmentIndex + segmentIndex + segment last.
+		segment first to: segment second do: [ :codePoint |
+			characterMap
+				at: codePoint + 1
+				put: (self
+						 glyphOfFormatFourSegment: segment
+						 at: codePoint
+						 glyphArrayBase: glyphArrayBase) ] ].
+	^ characterMap
+]
+
 { #category : 'inspector' }
 TTCmapTableParser >> inspectorSubtables: aBuilder [
 
@@ -213,34 +252,14 @@ TTCmapTableParser >> parseFormat [
 TTCmapTableParser >> parseFormatFour [
 	"The subtable of format 4, segment mapping to delta values, read from just past its format
 	 word: the segments of the basic multilingual plane, each with an end code, a start code, a
-	 delta and an offset into the glyph array that follows. A segment of offset zero maps by
-	 delta alone; one of offset greater than zero reads its glyph from that array, and a glyph
-	 of zero there stays zero rather than taking the delta."
+	 delta and an offset into the glyph array that follows. The three steps are read in the order
+	 the format stores them, and the second answers where the offsets lie, which the third needs."
 
-	| segCount segments offset entryCount characterMap |
+	| segments rangeOffsetBase |
 	entry skip: 4. "length and language"
-	segCount := entry nextUShort // 2.
-	entry skip: 6. "searchRange, entrySelector, rangeShift"
-	segments := (1 to: segCount) collect: [ :each | Array new: 4 ].
-	1 to: segCount do: [ :i | (segments at: i) at: 2 put: entry nextUShort ]. "endCount"
-	entry skip: 2. "reservedPad"
-	1 to: segCount do: [ :i | (segments at: i) at: 1 put: entry nextUShort ]. "startCount"
-	1 to: segCount do: [ :i | (segments at: i) at: 3 put: entry nextShort ]. "idDelta"
-	offset := entry offset.
-	1 to: segCount do: [ :i | (segments at: i) at: 4 put: entry nextUShort ]. "idRangeOffset"
-	entryCount := segments inject: 0 into: [ :max :seg | max max: seg second ].
-	characterMap := Array new: entryCount + 1 withAll: 0.
-	segments withIndexDo: [ :seg :si |
-		| code |
-		seg first to: seg second do: [ :i |
-			seg last > 0
-				ifTrue: [
-					entry offset: i - seg first - 1 * 2 + seg last + si + si + offset.
-					code := entry nextUShort.
-					code > 0 ifTrue: [ code := code + seg third ] ]
-				ifFalse: [ code := i + seg third ].
-			characterMap at: i + 1 put: code ] ].
-	^ characterMap
+	segments := self readFormatFourSegmentCodes.
+	rangeOffsetBase := self readFormatFourRangeOffsetsInto: segments.
+	^ self glyphsOfFormatFourSegments: segments rangeOffsetBase: rangeOffsetBase
 ]
 
 { #category : 'parsing' }
@@ -343,6 +362,38 @@ TTCmapTableParser >> process [
 	readsByPreference keys asSortedCollection do: [ :preference |
 		(readsByPreference at: preference) value ifNotNil: [ :map | ^ map ] ].
 	^ nil
+]
+
+{ #category : 'parsing' }
+TTCmapTableParser >> readFormatFourRangeOffsetsInto: segments [
+	"Read the offset of each segment into the glyph array, and answer where that array of offsets
+	 itself begins. A format 4 offset is counted from the position of the very offset it is read
+	 from, so the glyph arithmetic cannot be done without this answer."
+
+	| base |
+	base := entry offset.
+	segments do: [ :segment | segment at: 4 put: entry nextUShort ].
+	^ base
+]
+
+{ #category : 'parsing' }
+TTCmapTableParser >> readFormatFourSegmentCodes [
+	"The segments of a format 4 subtable, read from just past its language field: the end code,
+	 the start code and the delta of each, held in the four parallel arrays the format stores and
+	 read in the order it stores them, with the reserved pad between the end codes and the start
+	 codes. The fourth field of each segment, its offset into the glyph array, is left unset here
+	 and read by readFormatFourRangeOffsetsInto:, because where that array lies is itself part of
+	 the glyph arithmetic."
+
+	| segmentCount segments |
+	segmentCount := entry nextUShort // 2.
+	entry skip: 6. "searchRange, entrySelector, rangeShift"
+	segments := (1 to: segmentCount) collect: [ :each | Array new: 4 ].
+	segments do: [ :segment | segment at: 2 put: entry nextUShort ]. "end code"
+	entry skip: 2. "reservedPad"
+	segments do: [ :segment | segment at: 1 put: entry nextUShort ]. "start code"
+	segments do: [ :segment | segment at: 3 put: entry nextShort ]. "delta"
+	^ segments
 ]
 
 { #category : 'inspecting' }

@@ -239,6 +239,80 @@ TTFontParserTest >> testCmapProcessIgnoresAFormatTwelveSubtableOfNoGroup [
 ]
 
 { #category : 'tests - cmap' }
+TTFontParserTest >> testCmapProcessReadsAFormatFourSegmentThroughItsGlyphArray [
+	"A segment of format 4 whose idRangeOffset is greater than zero reads its glyph out of the
+	 array that follows the offsets, at a position the offset itself states. A glyph of zero
+	 there maps to nothing and keeps glyph zero, rather than taking the segment's delta: a font
+	 states a hole in a segment that way."
+
+	| bytes entry cmap |
+	bytes := ByteArray new: 42.
+	self putUShort: 0 at: 1 in: bytes. "cmap version"
+	self putUShort: 1 at: 3 in: bytes. "one subtable"
+	self putUShort: 3 at: 5 in: bytes. "Windows platform"
+	self putUShort: 1 at: 7 in: bytes. "basic multilingual plane"
+	self putULong: 12 at: 9 in: bytes. "the subtable begins at byte 13"
+	self putUShort: 4 at: 13 in: bytes. "format 4: segment mapping"
+	self putUShort: 30 at: 15 in: bytes. "length, which the reader does not use"
+	self putUShort: 0 at: 17 in: bytes. "language"
+	self putUShort: 2 at: 19 in: bytes. "twice the segment count: one segment"
+	self putUShort: 0 at: 21 in: bytes. "searchRange, which the reader skips"
+	self putUShort: 0 at: 23 in: bytes. "entrySelector, which the reader skips"
+	self putUShort: 0 at: 25 in: bytes. "rangeShift, which the reader skips"
+	self putUShort: 72 at: 27 in: bytes. "the segment ends at $H"
+	self putUShort: 0 at: 29 in: bytes. "reservedPad"
+	self putUShort: 70 at: 31 in: bytes. "the segment starts at $F"
+	self putShort: 100 at: 33 in: bytes. "the delta, added to a glyph the array holds"
+	self putUShort: 2 at: 35 in: bytes. "the glyph array begins right after this offset"
+	self putUShort: 7 at: 37 in: bytes. "$F is drawn by glyph 7, and so by 107"
+	self putUShort: 0 at: 39 in: bytes. "$G is a hole in the segment"
+	self putUShort: 9 at: 41 in: bytes. "$H is drawn by glyph 9, and so by 109"
+	entry := TTFontTableDirEntry onBytes: bytes.
+	cmap := (TTCmapTableParser on: entry) process.
+	self assert: (cmap glyphIdAt: 70) equals: 107.
+	self assert: (cmap glyphIdAt: 71) equals: 0.
+	self assert: (cmap glyphIdAt: 72) equals: 109
+]
+
+{ #category : 'tests - cmap' }
+TTFontParserTest >> testCmapProcessReadsAFormatFourSubtableSegmentByDelta [
+	"A format 4 subtable whose every segment has an idRangeOffset of zero maps a code point by
+	 adding the segment's delta to it. The delta is signed, so a segment may map downwards, and a
+	 code point no segment covers stays glyph zero."
+
+	| bytes entry cmap |
+	bytes := ByteArray new: 44.
+	self putUShort: 0 at: 1 in: bytes. "cmap version"
+	self putUShort: 1 at: 3 in: bytes. "one subtable"
+	self putUShort: 3 at: 5 in: bytes. "Windows platform"
+	self putUShort: 1 at: 7 in: bytes. "basic multilingual plane"
+	self putULong: 12 at: 9 in: bytes. "the subtable begins at byte 13"
+	self putUShort: 4 at: 13 in: bytes. "format 4: segment mapping"
+	self putUShort: 32 at: 15 in: bytes. "length, which the reader does not use"
+	self putUShort: 0 at: 17 in: bytes. "language"
+	self putUShort: 4 at: 19 in: bytes. "twice the segment count: two segments"
+	self putUShort: 0 at: 21 in: bytes. "searchRange, which the reader skips"
+	self putUShort: 0 at: 23 in: bytes. "entrySelector, which the reader skips"
+	self putUShort: 0 at: 25 in: bytes. "rangeShift, which the reader skips"
+	self putUShort: 66 at: 27 in: bytes. "segment 1 ends at $B"
+	self putUShort: 90 at: 29 in: bytes. "segment 2 ends at $Z"
+	self putUShort: 0 at: 31 in: bytes. "reservedPad"
+	self putUShort: 65 at: 33 in: bytes. "segment 1 starts at $A"
+	self putUShort: 90 at: 35 in: bytes. "segment 2 starts at $Z"
+	self putShort: -20 at: 37 in: bytes. "segment 1 maps downwards"
+	self putShort: 10 at: 39 in: bytes. "segment 2 maps upwards"
+	self putUShort: 0 at: 41 in: bytes. "segment 1 maps by its delta alone"
+	self putUShort: 0 at: 43 in: bytes. "segment 2 maps by its delta alone"
+	entry := TTFontTableDirEntry onBytes: bytes.
+	cmap := (TTCmapTableParser on: entry) process.
+	self assert: cmap format equals: TTCmapTableParser segmentMappingFormat.
+	self assert: (cmap glyphIdAt: 65) equals: 45.
+	self assert: (cmap glyphIdAt: 66) equals: 46.
+	self assert: (cmap glyphIdAt: 90) equals: 100.
+	self assert: (cmap glyphIdAt: 67) equals: 0
+]
+
+{ #category : 'tests - cmap' }
 TTFontParserTest >> testCmapProcessReadsAFormatTwelveSubtableGroupByGroup [
 	"Format 12, segmented coverage: a count of groups, then one group per run of code points
 	 giving its first code point, its last, and the glyph of the first — the glyphs of a run
