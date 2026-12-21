@@ -143,12 +143,9 @@ VGCairoTextTest >> newTextSurface [
 
 { #category : 'fixtures' }
 VGCairoTextTest >> openTypeFontFileThisImageReaches [
-	"The OpenType font this layer reads into a face, or nil when this image reaches none. The file
-	 is the one the examples of this layer show, so which font it is and the judgement of what is
-	 readable live in one place. Since the repository carries SourceSerif4-Regular.otf the answer
-	 is that file wherever a checkout is; in an image that loaded this project from Metacello it is
-	 a font of the machine, where the extension alone is not the question, because a .otf holding
-	 CFF2 carries no outlines this reader reads."
+	"The OpenType font this layer reads into a face, or nil when this image reaches none. It is
+	 the file the examples of this layer show, so which font it is and the judgement of what is
+	 readable live in one place, VGScaledFontExamples class >> openTypeFontFile."
 
 	^ VGScaledFontExamples openTypeFontFile
 ]

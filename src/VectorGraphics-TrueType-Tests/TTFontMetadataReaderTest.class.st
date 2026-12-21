@@ -16,9 +16,7 @@ Class {
 { #category : 'fixtures' }
 TTFontMetadataReaderTest >> openTypeFontFileThisImageReaches [
 	"The font whose charstrings this reader can read that this image can reach, or nil when it
-	 can reach none. The repository carries one, so the answer is the carried file wherever a
-	 checkout is; a Metacello image falls back on the machine's own fonts, where the extension
-	 alone is not the question: a .otf holding CFF2 is a font this reader refuses."
+	 can reach none. TTReachableFonts is the one door of the test packages onto that question."
 
 	^ TTReachableFonts openTypeFontFile
 ]

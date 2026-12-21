@@ -146,16 +146,17 @@ TrueTypeExamples class >> cffGlyphRecordNotYetDrawn [
 	^ TTCffGlyph onTable: self cffTableOfATwoGlyphFont index: 2
 ]
 
-{ #category : 'examples - cff' }
+{ #category : 'examples - glyphs' }
 TrueTypeExamples class >> cffGlyphSource [
 	"The glyph source of a real OpenType font, whose outlines are charstrings in a CFF table
 	 rather than points in glyf. The same factory reads it, so a face cannot tell the two
 	 formats apart, and the Glyphs tab says of every glyph whether its charstring has been
 	 interpreted yet: opening the font interprets none of them. The font is the one this
 	 repository carries, SourceSerif4-Regular.otf, 1464 glyphs.
-	 Answers nil in an image that has no checkout and no installed font carrying a CFF table of
-	 Type 2 charstrings. The .otf files of a distribution can all be CFF2, a format this reader
-	 does not read.
+
+	 Answers nil in an image that reaches no such font; openTypeFontPath says which font that is
+	 and when there is none.
+
 	 TrueTypeExamples cffGlyphSource inspect"
 
 	<sampleInstance>

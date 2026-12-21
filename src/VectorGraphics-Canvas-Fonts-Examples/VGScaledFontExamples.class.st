@@ -142,13 +142,11 @@ VGScaledFontExamples class >> glyphMaskOfOneLetter [
 
 { #category : 'fixtures' }
 VGScaledFontExamples class >> openTypeFontFile [
-	"The .otf file this layer reads into a face, or nil when this image reaches none. Which font
-	 that is, is TrueTypeExamples class >> openTypeFontPath's decision for the whole project: the
-	 file this repository carries wherever a checkout is, and a scan of the machine's own fonts in
-	 an image that loaded this project from Metacello. This layer keeps one question of its own,
-	 whether a face is built from the file, because a machine's .otf can hold its outlines in CFF2,
-	 a format the reader does not read, and such a file made the example raise on the missing
-	 table instead of showing a face."
+	"The .otf file this layer reads into a face, or nil when this image reaches none. Which file
+	 that is, is TrueTypeExamples class >> openTypeFontPath's decision for the whole project.
+	 This layer keeps one question of its own, whether a face is built from the file, because a
+	 machine's .otf can hold its outlines in CFF2, a format the reader does not read, and such a
+	 file made the example raise on the missing table instead of showing a face."
 
 	| path |
 	path := TrueTypeExamples openTypeFontPath ifNil: [ ^ nil ].
