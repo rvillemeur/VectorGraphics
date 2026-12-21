@@ -26,17 +26,24 @@ VGFontEngine class >> inspectorRoute: aBuilder [
 	 is asked of isInstalled rather than restated here, so the row cannot disagree with the
 	 two below it. Nothing of upstream is asked: AeFontManager globalInstance would build a
 	 whole FreeType manager at the moment a reader opens an inspector, so the manager posed is
-	 read from VGFontManager's own slot, which is where install wrote it."
+	 read from VGFontManager's own slot, which is where install wrote it. A row is a
+	 VGFontRouteFact rather than an Association, so that opening it opens what is posed."
 
 	^ aBuilder newTable
 		  items: {
-				  ('Installed' -> self isInstalled).
-				  ('Renderer' -> BlHostRenderer preferableClass).
-				  ('Manager' -> VGFontManager installedInstance).
-				  ('Renderer before' -> previousRenderer).
-				  ('Manager before' -> previousManager) };
+				  (VGFontRouteFact label: 'Installed' value: self isInstalled).
+				  (VGFontRouteFact
+					   label: 'Renderer'
+					   value: BlHostRenderer preferableClass).
+				  (VGFontRouteFact
+					   label: 'Manager'
+					   value: VGFontManager installedInstance).
+				  (VGFontRouteFact
+					   label: 'Renderer before'
+					   value: previousRenderer).
+				  (VGFontRouteFact label: 'Manager before' value: previousManager) };
 		  addColumn:
-			  (SpStringTableColumn title: 'Property' evaluated: [ :each | each key ]);
+			  (SpStringTableColumn title: 'Property' evaluated: [ :each | each label ]);
 		  addColumn: (SpStringTableColumn
 				   title: 'Value'
 				   evaluated: [ :each | each value printString ]);

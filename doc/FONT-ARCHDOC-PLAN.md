@@ -601,3 +601,51 @@ next run does not pay again.
 
 A survivor in a view is not a gap worth closing by assertion: the fault it describes is a label a
 reader would notice at once. The view tests hold what the tabs state, and that is where this stops.
+
+## 14. What a row of the two font-route tabs opens
+
+A reader asked what the Route tab and the Hand-offs tab do when a row is clicked, and found that
+both opened the row rather than the thing the row is about. The Route tab opened an `Association`,
+which repeats the two columns and says nothing more. The Hand-offs tab opened a `VGFontHandOff`,
+whose four slots are the three figures already in the table plus the note, which is cut off at the
+column's width.
+
+The inspector decides the dive, and a view cannot change it. `StInspectorPresenter >> newInspectorFor:`
+instantiates `aModel defaultObjectInspectorClass on: aModel asInspectorModel`, and the model is
+`selectedItem` — the row object. A block installed with `whenActivatedDo:` is *added* to the
+activation holder rather than replacing the inspector's own, so a view cannot intercept it either.
+The only lever is the row object, and the only hook on the row object is `asInspectorModel`.
+
+So the rows answer for themselves where a reader should land.
+
+- `VGFontHandOff >> method` resolves the compiled method of a recorded crossing. The recording
+  carries a selector alone, because that is what a meta-link answers, so the class is read back
+  through `VGFontRouteRecording class >> classNameOfHandOff:`, which reads the declared pairs — they
+  name exactly one class per selector. A selector no declaration mentions answers nil, and so does a
+  declared class absent from the image, which is what an image holding no Bloc shows.
+- `VGFontHandOff >> asInspectorModel` answers the model of that method, and falls back on
+  `super asInspectorModel` when there is none, so the dive always reaches something.
+- `VGFontRouteFact`, in `VectorGraphics-Bloc-FontEngine`, is a label and a value, and answers
+  `value asInspectorModel`. The Route tab builds its five rows with it, so opening a row opens the
+  font manager that is posed, or the renderer class, or the boolean the state was asked for. The
+  class has no inspector view and cannot have one: inspecting it opens its value, so no tab of it
+  would ever be drawn.
+
+The note was the other half of the question. A Spec table activates per row, never per column, and
+`SpStringTableColumn` has no click of its own, so 'what the crossing is for' cannot be opened as a
+column. `inspectorHandOffs:` became a composite instead: the table, extracted into
+`handOffTableIn:`, above a `beNotEditable` text of 72 points that `whenSelectionChangedDo:` fills
+with the whole note of the selected row. Thirty-five of the forty-nine notes are longer than sixty
+characters, so the pane is what makes them readable. `SpPresenter >> newPresenterWith:` is broken in
+this image — its body passes the block to itself — so the composite is built with
+`aBuilder newPresenter` and an `SpBoxLayout newTopToBottom`.
+
+Two tests of the tab had to change, because the view no longer answers the table itself: they now
+reach it through `tableOfTheHandOffsTabOn:`, which detects the `SpTablePresenter` among the
+composite's presenters. No assertion of theirs was weakened.
+
+One trap met on the way, and not a defect of this project. `VGFontFace class >> default` keeps the
+parsed face in a metaclass slot for the life of the image, so a face parsed before section 12
+changed `TTCmapTableParser >> process` still held an `Array` where a `VGCharacterMap` now goes, and
+three examples of the font route failed with `Array >> #glyphIdAt:`. Clearing the slot fixed it. A
+cached parse outlives the code that made it.

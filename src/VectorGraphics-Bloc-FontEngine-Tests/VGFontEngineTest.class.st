@@ -106,6 +106,20 @@ VGFontEngineTest >> tearDown [
 ]
 
 { #category : 'tests' }
+VGFontEngineTest >> testARouteFactOfNothingPosedStillPrintsAndStillOpens [
+	"The degenerate row: before anything is posed the two remembered slots are nil, and a reader
+	 may open that row like any other. The fact prints its label with the nil beside it, and the
+	 dive lands on nil rather than raising."
+
+	| fact |
+	fact := VGFontRouteFact label: 'Manager before' value: nil.
+	self assert: fact label equals: 'Manager before'.
+	self assert: fact value equals: nil.
+	self assert: fact printString equals: 'Manager before: nil'.
+	self assert: fact asInspectorModel inspectedObject equals: nil
+]
+
+{ #category : 'tests' }
 VGFontEngineTest >> testASecondInstallationLeavesTheMemoryOfTheFirstAlone [
 	"Posing twice is a mistake a loader can make — two groups naming the package, a user
 	 sending install after the load. The second send must not remember the route the first
@@ -119,6 +133,27 @@ VGFontEngineTest >> testASecondInstallationLeavesTheMemoryOfTheFirstAlone [
 	VGFontEngine uninstall.
 
 	self assert: BlHostRenderer preferableClass identicalTo: rendererBefore
+]
+
+{ #category : 'tests' }
+VGFontEngineTest >> testDivingIntoARowOfTheRouteViewOpensWhatIsPosedAndNotTheRowItself [
+	"What a reader gets when a row of the Route tab is opened. The inspector dives into
+	 selectedItem asInspectorModel and a view cannot change that, so each row answers the model
+	 of its own value: the reader lands on the manager that is posed, or on the renderer class,
+	 not on a row object holding them."
+
+	| rows |
+	VGFontEngine install.
+	rows := (VGFontEngine inspectorRoute:
+		         (SpPresenterBuilder newApplication: SpApplication new)) items.
+	self
+		assert: (rows collect: [ :each | each label ]) asArray
+		equals: #( 'Installed' 'Renderer' 'Manager' 'Renderer before'
+			   'Manager before' ).
+	self assert: rows second asInspectorModel inspectedObject identicalTo: VGAeRenderer.
+	self
+		assert: rows third asInspectorModel inspectedObject
+		identicalTo: VGFontManager installedInstance
 ]
 
 { #category : 'tests' }
@@ -290,12 +325,11 @@ VGFontEngineTest >> testTheRouteViewNamesWhatIsPosedAndWhatWasThereBefore [
 	presenter := VGFontEngine inspectorRoute:
 		             (SpPresenterBuilder newApplication: SpApplication new).
 	rows := presenter items.
-
 	self
 		assert: (presenter columns collect: [ :each | each title ]) asArray
 		equals: #( 'Property' 'Value' ).
 	self
-		assert: (rows collect: [ :each | each key ]) asArray
+		assert: (rows collect: [ :each | each label ]) asArray
 		equals: #( 'Installed' 'Renderer' 'Manager' 'Renderer before'
 			   'Manager before' ).
 	self assert: rows first value equals: true.

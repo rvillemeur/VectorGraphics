@@ -36,6 +36,17 @@ Class {
 	#package : 'VectorGraphics-Documentation'
 }
 
+{ #category : 'declarations' }
+VGFontRouteRecording class >> classNameOfHandOff: aSelector [
+	"The name of the class the declared hand-off of this selector sits on, or nil when no
+	 declaration names it. The pairs name one class per selector, which is what lets a recorded
+	 hand-off, which carries a selector alone, be read back as a method."
+
+	^ (self declaredHandOffPairs
+		   detect: [ :each | each second = aSelector ]
+		   ifNone: [ nil ]) ifNotNil: [ :pair | pair first ]
+]
+
 { #category : 'recording' }
 VGFontRouteRecording class >> declaredHandOffMethods [
 	"The declared pairs resolved to the methods this image holds now. A pair that resolves
@@ -249,6 +260,29 @@ VGFontRouteRecording class >> routeOfATrace: aTrace [
 		  { each index. each depth. each phase } ]
 ]
 
+{ #category : 'inspector' }
+VGFontRouteRecording >> handOffTableIn: aBuilder [
+	"The table of the Hand-offs tab: one row per method crossed, in the order one real frame of
+	 text crossed them, the nesting shown by indenting the name, and the note saying what the
+	 crossing is for. The rows are the kept recording, so building this records nothing. A row
+	 dives into the method it names, which the hand-off itself decides."
+
+	^ aBuilder newTable
+		  addColumn: ((SpStringTableColumn
+				    title: 'Step'
+				    evaluated: [ :each | each order printString ])
+				   width: 44;
+				   yourself);
+		  addColumn: (SpStringTableColumn
+				   title: 'Hand-off'
+				   evaluated: [ :each | each indentedSelector ]);
+		  addColumn: (SpStringTableColumn
+				   title: 'What the crossing is for'
+				   evaluated: [ :each | each note ]);
+		  items: rows;
+		  yourself
+]
+
 { #category : 'accessing' }
 VGFontRouteRecording >> handOffs [
 	^ rows
@@ -257,21 +291,28 @@ VGFontRouteRecording >> handOffs [
 { #category : 'inspector' }
 VGFontRouteRecording >> inspectorHandOffs: aBuilder [
 	<inspectorPresentationOrder: 10 title: 'Hand-offs'>
-	"The order of the route: one row per method crossed, in the order one real frame of text
-	 crossed them, the nesting shown by indenting the name, and the note saying what the
-	 crossing is for. The rows are the kept recording, so opening this tab records nothing."
+	"The order of the route, read two ways. The table above holds one row per method crossed,
+	 and opening a row opens that method, because a hand-off answers the model of its own
+	 method. The text below holds the whole note of the selected row: most notes are longer
+	 than the column shows, and a Spec table activates per row and never per column, so the
+	 note needs a place of its own. The rows are the kept recording, so opening this tab
+	 records nothing."
 
-	^ aBuilder newTable
-		  addColumn: ((SpStringTableColumn
-				    title: 'Step'
-				    evaluated: [ :each | each order printString ]) width: 44; yourself);
-		  addColumn: (SpStringTableColumn
-				   title: 'Hand-off'
-				   evaluated: [ :each | each indentedSelector ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'What the crossing is for'
-				   evaluated: [ :each | each note ]);
-		  items: rows;
+	| table note |
+	table := self handOffTableIn: aBuilder.
+	note := aBuilder newText
+		        beNotEditable;
+		        text: '';
+		        yourself.
+	table whenSelectionChangedDo: [ :selection |
+		note text: (selection selectedItem
+				 ifNil: [ '' ]
+				 ifNotNil: [ :handOff | handOff note ifNil: [ '' ] ]) ].
+	^ aBuilder newPresenter
+		  layout: (SpBoxLayout newTopToBottom
+				   add: table;
+				   add: note height: 72;
+				   yourself);
 		  yourself
 ]
 

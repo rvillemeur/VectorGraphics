@@ -78,7 +78,7 @@ Four things about the counts and the runs are worth knowing before trusting eith
   and `-Vulkan-Tests` 36 of which 27. The rest are fixtures and the manifest.
 - A package-level count of *tests* double-counts an abstract `TestCase` with concrete subclasses
   (`VGTiledFrameTestCase`), so ask a concrete class for `testSelectors size` when the number
-  matters. Asked that way the suite is 1354 tests over 113 concrete classes.
+  matters. Asked that way the suite is 1359 tests over 113 concrete classes.
 - `VGBlocExamplesTest` and `VGVulkanExamplesTest` define no test of their own: they subclass
   `VGCairoExamplesTest` and override `exampleHolders`, so their tests are inherited and
   `testSelectors` answers zero for them.
@@ -109,7 +109,7 @@ packages and the counts are what `package definedClasses size` answers, so a man
 | `VectorGraphics-Reflection` | 2 | `VGCairoReferenceScanner`, tag `Reflection`: how the architecture tests read what a package really names. Depends on nothing |
 | `VectorGraphics-Bloc` | 9 | `Backend` (`VGCanvas`, `VGRenderer`, `VGOffscreen`), `Hosts` (the pixel-buffer host and its space), `Exporters`, `Profiling`, `Elements` |
 | `VectorGraphics-Bloc-Text` | 9 | The text half of the Bloc side: `Fonts` (`VGFontManager`), `Backend` (`VGFontCanvas`) and `Text` (the five `VGAe…` classes that answer Alexandrie's text selectors) |
-| `VectorGraphics-Bloc-FontEngine` | 2 | `VGFontEngine`, tag `Installation`: one send that poses this project's fonts in Bloc, and one that gives the image back |
+| `VectorGraphics-Bloc-FontEngine` | 3 | `VGFontEngine`, tag `Installation`: one send that poses this project's fonts in Bloc, and one that gives the image back, and `VGFontRouteFact`, a row of its Route tab |
 | `VectorGraphics-Vulkan` | 40 | The device path: `Backend`, `Tiles`, `Kernels`, `Blur`, `Budget`, `Present` |
 | `VectorGraphics-Documentation` | 4 | This project declared to ArchDoc: `VGDocumentation`, `VGFontRouteMap`, and `VGFontRouteRecording` with `VGFontHandOff`, the recorded order of the font route. In the `documentation` group alone |
 | `VectorGraphics-Conformance` | 8 | The corpus every backend is compared against: the cases, the ported Alexandrie corpus, the `Form` comparison. No `TestCase` |

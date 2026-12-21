@@ -32,6 +32,18 @@ VGFontHandOff class >> order: anInteger depth: anotherInteger selector: aSelecto
 		  note: aString
 ]
 
+{ #category : 'inspector' }
+VGFontHandOff >> asInspectorModel [
+	"Where a reader lands when this row of the Hand-offs tab is opened. The inspector dives into
+	 selectedItem asInspectorModel and a view cannot override that, so the row says for itself
+	 that the method is the thing worth reading. A hand-off whose method is absent from the image
+	 opens itself, so the dive always reaches something."
+
+	^ self method
+		  ifNil: [ super asInspectorModel ]
+		  ifNotNil: [ :aMethod | aMethod asInspectorModel ]
+]
+
 { #category : 'accessing' }
 VGFontHandOff >> depth [
 	^ depth
@@ -43,6 +55,21 @@ VGFontHandOff >> indentedSelector [
 	 as the shape of the route and not as a flat list."
 
 	^ (String new: depth * 2 withAll: Character space) , selector
+]
+
+{ #category : 'accessing' }
+VGFontHandOff >> method [
+	"The compiled method this hand-off was recorded on, or nil when no declaration names the
+	 selector, and nil as well when the class a declaration names is absent from the image — the
+	 Bloc half of the route is absent from an image that holds no Bloc. The recording keeps a
+	 selector alone, since that is what a meta-link answers, so the class is read back from the
+	 declared pairs, which name exactly one class per selector."
+
+	| className |
+	className := VGFontRouteRecording classNameOfHandOff: selector.
+	className ifNil: [ ^ nil ].
+	^ (Smalltalk at: className ifAbsent: [ nil ]) ifNotNil: [ :methodClass |
+		  methodClass compiledMethodAt: selector ifAbsent: [ nil ] ]
 ]
 
 { #category : 'accessing' }

@@ -49,6 +49,16 @@ VGFontEngineExamples class >> openWindowWithTextDrawnByTheInstalledEngine [
 ]
 
 { #category : 'examples' }
+VGFontEngineExamples class >> routeFactOfTheStateOfTheRoute [
+	"One row of the Route tab, on its own. Opening it does not show the row: it shows what the
+	 row is about, which is the whole reason the row exists. This one is about the state, so
+	 that the example names nothing outside what this package may name."
+
+	<sampleInstance>
+	^ VGFontRouteFact label: 'Installed' value: VGFontEngine isInstalled
+]
+
+{ #category : 'examples' }
 VGFontEngineExamples class >> textSceneInTheDefaultFamily [
 	"The scene the window shows: two sizes of one line, in whichever family the installation
 	 posed as the image's default. The family is read from FontFamily rather than written

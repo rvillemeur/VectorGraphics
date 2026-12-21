@@ -31,6 +31,68 @@ VGFontRouteRecordingTest >> isTabOffered: aClass [
 	^ context isActive
 ]
 
+{ #category : 'running' }
+VGFontRouteRecordingTest >> presenterOfTheHandOffsTabOn: anObject [
+	"The Hand-offs tab built the way the inspector builds it, through a context and the presenter
+	 builder, which is what Pharo 13 and later require of a view."
+
+	| context |
+	context := StInspectionContext new
+		           inspectedObject: anObject;
+		           methodSelector: #inspectorHandOffs:;
+		           yourself.
+	^ context basicNewInspectionPresenter:
+		  (SpPresenterBuilder newApplication: SpApplication new)
+]
+
+{ #category : 'running' }
+VGFontRouteRecordingTest >> tableOfTheHandOffsTabOn: anObject [
+	"The table inside the Hand-offs tab. The tab is a table above a note text, so the rows are
+	 one presenter down from the tab itself."
+
+	^ (self presenterOfTheHandOffsTabOn: anObject) presenters detect: [ :each |
+		  each isKindOf: SpTablePresenter ]
+]
+
+{ #category : 'tests' }
+VGFontRouteRecordingTest >> testAHandOffNamesTheCompiledMethodItWasRecordedOn [
+	"A recorded hand-off carries a selector alone, because that is what a meta-link answers. The
+	 class is read back from the declared pairs, which name exactly one class per selector, so a
+	 reader can open the method the route crossed. A selector no declaration mentions answers
+	 nil, so a recording made by another version shows nothing rather than a wrong method. The
+	 classes are named here by symbol: this package may not name the Bloc half of the route."
+
+	| handOffs |
+	handOffs := VGFontRouteRecording fromFixture handOffs.
+	self assert: handOffs first method methodClass name equals: #VGFontManager.
+	self
+		assert: handOffs first method selector
+		equals: #detectFamilyName:slant:weight:stretch:ifNone:.
+	self assert: handOffs last method methodClass name equals: #VGFontFace.
+	self assert: handOffs last method selector equals: #outlineOfGlyphAt:.
+	self
+		assert: (VGFontHandOff order: 1 depth: 0 selector: #zork note: nil) method
+		equals: nil
+]
+
+{ #category : 'tests' }
+VGFontRouteRecordingTest >> testDivingIntoAHandOffOpensTheMethodItNames [
+	"What a reader gets when a row of the Hand-offs tab is opened. The inspector dives into
+	 selectedItem asInspectorModel and a view cannot change that, so the hand-off answers the
+	 model of its own method: the reader lands on the code the route crossed, not on the row
+	 object. A hand-off naming no method of this image opens itself, so the dive always reaches
+	 something."
+
+	| handOff orphan |
+	handOff := VGFontRouteRecording fromFixture handOffs first.
+	self
+		assert: handOff asInspectorModel inspectedObject
+		identicalTo: handOff method.
+	self assert: handOff method methodClass name equals: #VGFontManager.
+	orphan := VGFontHandOff order: 1 depth: 0 selector: #zork note: nil.
+	self assert: orphan asInspectorModel inspectedObject identicalTo: orphan
+]
+
 { #category : 'tests' }
 VGFontRouteRecordingTest >> testEveryDeclaredHandOffCarriesANoteSayingWhatTheCrossingIs [
 	"A method name alone says where the route goes, not what happens there. Each declared
@@ -81,22 +143,17 @@ VGFontRouteRecordingTest >> testTheEngineOffersTheHandOffsTabBesideItsRouteTab [
 	 The second is an extension installed by the documentation package, so the engine package
 	 depends on nothing new."
 
-	| context presenter rows |
+	| table rows |
 	self
 		assert: (VGFontEngine class >> #inspectorHandOffs:) protocol name
 		equals: #'*VectorGraphics-Documentation'.
-	context := StInspectionContext new
-		           inspectedObject: VGFontEngine;
-		           methodSelector: #inspectorHandOffs:;
-		           yourself.
-	presenter := context basicNewInspectionPresenter:
-		             (SpPresenterBuilder newApplication: SpApplication new).
-	rows := presenter items.
+	table := self tableOfTheHandOffsTabOn: VGFontEngine.
+	rows := table items.
 	self assert: rows size equals: VGFontRouteRecording recordedRoute size.
 	self
 		assert: (rows collect: [ :each | each selector ]) asArray
 		equals: (VGFontRouteRecording recordedRoute collect: [ :each | each third ])
-			asArray
+				asArray
 ]
 
 { #category : 'tests' }
@@ -139,20 +196,33 @@ VGFontRouteRecordingTest >> testTheHandOffsTabListsTheWholeRouteWithItsNotes [
 	 indenting the name, and the note of the crossing beside it. A column block only runs
 	 per drawn row, so it is sent the item here."
 
-	| recording context presenter rows |
+	| recording table rows |
 	recording := VGFontRouteRecording fromFixture.
-	context := StInspectionContext new
-		           inspectedObject: recording;
-		           methodSelector: #inspectorHandOffs:;
-		           yourself.
-	presenter := context basicNewInspectionPresenter:
-		             (SpPresenterBuilder newApplication: SpApplication new).
-	rows := presenter items.
+	table := self tableOfTheHandOffsTabOn: recording.
+	rows := table items.
 	self assert: rows size equals: recording handOffs size.
-	self assert: ((presenter columns second evaluation value: rows last)
+	self assert: ((table columns second evaluation value: rows last)
 			 includesSubstring: 'outlineOfGlyphAt:').
-	self assert: ((presenter columns third evaluation value: rows first)
+	self assert: ((table columns third evaluation value: rows first)
 			 includesSubstring: 'family')
+]
+
+{ #category : 'tests' }
+VGFontRouteRecordingTest >> testTheHandOffsTabShowsTheWholeNoteOfTheSelectedRowUnderTheTable [
+	"Thirty-five of the forty-nine notes are longer than sixty characters, so the column cuts
+	 them. The tab therefore holds a table above and a text below, and selecting a row writes
+	 that row's whole note into the text. A Spec table activates per row and never per column,
+	 so this is the only way the note can be read in full."
+
+	| presenter table note |
+	presenter := self presenterOfTheHandOffsTabOn: VGFontRouteRecording fromFixture.
+	table := presenter presenters detect: [ :each | each isKindOf: SpTablePresenter ].
+	note := presenter presenters detect: [ :each | each isKindOf: SpTextPresenter ].
+	self deny: note isEditable.
+	self assert: note text equals: ''.
+	table selectIndex: 1.
+	self assert: note text equals: table items first note.
+	self assert: (note text includesSubstring: 'Bloc asks for a family by name')
 ]
 
 { #category : 'tests' }
