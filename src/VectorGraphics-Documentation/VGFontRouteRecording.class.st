@@ -30,7 +30,7 @@ Class {
 	#name : 'VGFontRouteRecording',
 	#superclass : 'Object',
 	#instVars : [
-		'rows'
+		'handOffs'
 	],
 	#category : 'VectorGraphics-Documentation',
 	#package : 'VectorGraphics-Documentation'
@@ -268,6 +268,25 @@ VGFontRouteRecording class >> routeOfATrace: aTrace [
 ]
 
 { #category : 'inspector' }
+VGFontRouteRecording >> handOffNoteIn: aBuilder for: aTable [
+	"The note pane of the Hand-offs tab: a text that is not editable, holding the whole note of
+	 the row selected in the table above it. Most notes are longer than the column shows, and a
+	 Spec table activates per row and never per column, so the note needs a place of its own. A
+	 row with no note, and no row at all, both read as empty."
+
+	| note |
+	note := aBuilder newText
+		        beNotEditable;
+		        text: '';
+		        yourself.
+	aTable whenSelectionChangedDo: [ :selection |
+		note text: (selection selectedItem
+				 ifNil: [ '' ]
+				 ifNotNil: [ :handOff | handOff note ifNil: [ '' ] ]) ].
+	^ note
+]
+
+{ #category : 'inspector' }
 VGFontRouteRecording >> handOffTableIn: aBuilder [
 	"The table of the Hand-offs tab: one row per method crossed, in the order one real frame of
 	 text crossed them, the nesting shown by indenting the name, and the note saying what the
@@ -286,13 +305,13 @@ VGFontRouteRecording >> handOffTableIn: aBuilder [
 		  addColumn: (SpStringTableColumn
 				   title: 'What the crossing is for'
 				   evaluated: [ :each | each note ]);
-		  items: rows;
+		  items: handOffs;
 		  yourself
 ]
 
 { #category : 'accessing' }
 VGFontRouteRecording >> handOffs [
-	^ rows
+	^ handOffs
 ]
 
 { #category : 'inspector' }
@@ -300,25 +319,15 @@ VGFontRouteRecording >> inspectorHandOffs: aBuilder [
 	<inspectorPresentationOrder: 10 title: 'Hand-offs'>
 	"The order of the route, read two ways. The table above holds one row per method crossed,
 	 and opening a row opens that method, because a hand-off answers the model of its own
-	 method. The text below holds the whole note of the selected row: most notes are longer
-	 than the column shows, and a Spec table activates per row and never per column, so the
-	 note needs a place of its own. The rows are the kept recording, so opening this tab
-	 records nothing."
+	 method. The text below holds the whole note of the selected row. The rows are the kept
+	 recording, so opening this tab records nothing."
 
-	| table note |
+	| table |
 	table := self handOffTableIn: aBuilder.
-	note := aBuilder newText
-		        beNotEditable;
-		        text: '';
-		        yourself.
-	table whenSelectionChangedDo: [ :selection |
-		note text: (selection selectedItem
-				 ifNil: [ '' ]
-				 ifNotNil: [ :handOff | handOff note ifNil: [ '' ] ]) ].
 	^ aBuilder newPresenter
 		  layout: (SpBoxLayout newTopToBottom
 				   add: table;
-				   add: note height: 72;
+				   add: (self handOffNoteIn: aBuilder for: table) height: 72;
 				   yourself);
 		  yourself
 ]
@@ -327,14 +336,14 @@ VGFontRouteRecording >> inspectorHandOffs: aBuilder [
 VGFontRouteRecording >> inspectorHandOffsContext: aContext [
 	"Nothing to show when nothing was recorded."
 
-	aContext active: rows notEmpty
+	aContext active: handOffs notEmpty
 ]
 
 { #category : 'printing' }
 VGFontRouteRecording >> printOn: aStream [
 	aStream
 		nextPutAll: 'font route of ';
-		print: rows size;
+		print: handOffs size;
 		nextPutAll: ' hand-offs'
 ]
 
@@ -343,11 +352,11 @@ VGFontRouteRecording >> route [
 	"My hand-offs as the rows the fixture is written in, so a recording and the fixture are
 	 compared as like for like."
 
-	^ rows collect: [ :each |
+	^ handOffs collect: [ :each |
 		  { each order. each depth. each selector } ]
 ]
 
 { #category : 'initialization' }
 VGFontRouteRecording >> setHandOffs: aCollection [
-	rows := aCollection asArray
+	handOffs := aCollection asArray
 ]

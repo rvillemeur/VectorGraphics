@@ -260,12 +260,13 @@ and each is stated here with the artefact that holds it.
   of them, each the order, the depth and the selector. No receiver `printString` is kept: a
   printString is a picture of an object at a moment, and a fixture of printStrings goes stale
   without the route having changed at all.
-- **Sixteen declared hand-off methods**, one per layer crossing, in
-  `VGFontRouteRecording class >> declaredHandOffPairs`, held as pairs of a class name and a
-  selector because installing a meta-link recompiles the method it is installed on. A note per
-  method, in `handOffNotes`, says what the crossing is for; the notes are keyed by selector and not
-  repeated on each row, since the same method is crossed once per glyph and a note repeated twelve
-  times is a note that can disagree with itself.
+- **Sixteen declared hand-off crossings**, one per layer, in
+  `VGFontRouteRecording class >> declaredHandOffs`: a class name, a selector and the note saying
+  what the crossing is for. The class is a name and not a compiled method because installing a
+  meta-link recompiles the method it is installed on, and the note is kept once per method rather
+  than once per row, since the same method is crossed once per glyph and a note repeated twelve
+  times is a note that can disagree with itself. `declaredHandOffPairs`, `handOffNotes` and
+  `declarationOfHandOff:` are derived from that one list; the review of section 16 says why.
 - **A new *Hand-offs* tab** on `VGFontEngine class`, beside the *Route* tab, which keeps its five
   installation rows unchanged. The *Route* tab states what installing poses; the new one states the
   order a run really went in. `VGFontHandOff` carries a row, so the tab reads
@@ -619,10 +620,10 @@ The only lever is the row object, and the only hook on the row object is `asInsp
 So the rows answer for themselves where a reader should land.
 
 - `VGFontHandOff >> method` resolves the compiled method of a recorded crossing. The recording
-  carries a selector alone, because that is what a meta-link answers, so the class is read back
-  through `VGFontRouteRecording class >> classNameOfHandOff:`, which reads the declared pairs — they
-  name exactly one class per selector. A selector no declaration mentions answers nil, and so does a
-  declared class absent from the image, which is what an image holding no Bloc shows.
+  carries a selector alone, because that is what a meta-link answers, so the hand-off is given the
+  name of its class when the recording builds it, read from the declaration of that selector. A
+  selector no declaration mentions answers nil, and so does a declared class absent from the image,
+  which is what an image holding no Bloc shows. Section 16 covers the move of that lookup.
 - `VGFontHandOff >> asInspectorModel` answers the model of that method, and falls back on
   `super asInspectorModel` when there is none, so the dive always reaches something.
 - `VGFontRouteFact`, in `VectorGraphics-Bloc-FontEngine`, is a label and a value, and answers
@@ -716,3 +717,56 @@ of the engine is where a reader sees that neither half was left behind.
 Two of the five sites are test methods, which the standing rule says not to touch while refactoring.
 They were changed anyway, and said so before the work started: they are leak sites of the same
 defect, not tests pinning an implementation detail.
+
+## 16. The design review of the two font-route tabs
+
+Four points of the review of 2026-12-21 were carried out, in this order, with the suite re-run after
+each. Two were refused on the day and are recorded here with the reason.
+
+**One declaration per crossing.** The class of a crossing and the note saying what it is for lived
+in two class-side lists keyed by the same selector, `declaredHandOffPairs` and `handOffNotes`, so a
+crossing added to one of them read as a selector no class resolved, or as a row with no note — and
+`VGFontRouteRecordingTest >> testEveryDeclaredHandOffCarriesANoteSayingWhatTheCrossingIs` existed
+because they could disagree. `declaredHandOffs` now holds the three facts together. The two
+original methods became one-line derivations of it, so their six senders, four of them tests, did
+not move.
+
+**A hand-off knows which class it was recorded on.** `VGFontHandOff >> method` asked
+`VGFontRouteRecording class >> classNameOfHandOff:` on every send: a method working on another
+object's declaration table to answer a question about itself. The recording now reads the
+declaration once, in `fromRoute:`, and gives the hand-off both its note and the name of its class;
+`classNameOfHandOff:` is gone, replaced by `declarationOfHandOff:`, which answers class, selector
+and note together — the lookup `fromRoute:` was doing twice.
+
+Two details of that move are worth keeping. The name is `methodClassName`, not `className`, because
+`Object` answers its own `className` and a method of that name would hide the selector Pharo's own
+tools send; this is the project's standing rule about reflection selectors, met on the instance side
+this time. And it is set beside the creation message rather than in it, because a hand-off holds
+five facts and a message of five keywords trips `ReExcessiveArgumentsRule`, whose threshold is
+`numArgs >= 5`. No test changed: both tests that name a hand-off's method already take it from
+`VGFontRouteRecording fromFixture`, and the hand-offs they build by hand are the undeclared case,
+which still answers nil.
+
+**The instance variable says what it holds.** `VGFontRouteRecording` kept its hand-offs in a
+variable called `rows`, the word the view uses, while the accessor, the tests and the class comment
+all say hand-offs. Renamed with Pharo's own refactoring.
+
+**The note pane is extracted.** `inspectorHandOffs:` built the table through `handOffTableIn:` but
+assembled the note pane inline. `handOffNoteIn:for:` is its sibling, and the view is now the
+assembly of two parts and nothing else.
+
+**Refused: hand-off equality in place of the positional triples.** The fixture is forty-nine literal
+`#( order depth selector )` rows, `fromRoute:` reads them by `first`, `second` and `third`, and
+`route` rebuilds them so that `VGFontRouteRecordingGateTest` can compare a live recording with the
+fixture. Giving `VGFontHandOff` `=` and `hash` would remove `route`, but the fixture stays a literal
+either way and the gate's comparison is clear as it stands. Equality on a documentation object buys
+nothing today.
+
+**Refused for now: a row object for the other thirty-seven views.** Thirty-eight views of this
+project build `->` property rows, and all of them dive into an `Association` rather than into the
+thing the row is about. `VGFontRouteFact` fixes one, and it sits in
+`VectorGraphics-Bloc-FontEngine`, which `VectorGraphics-Bloc-Text` may not name, so
+`VGFontManager class >> inspectorInstallation:` and `VGFontManager >> inspectorState:` cannot use
+it. Moving the class to `VectorGraphics-Bloc-Text` adds no dependency edge — the edge already runs
+that way — but a row object for every view in the project would be an abstraction built for a
+hypothetical need. The decision waits on a reader who asks for it.
