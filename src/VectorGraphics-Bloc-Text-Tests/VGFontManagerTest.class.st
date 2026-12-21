@@ -134,10 +134,10 @@ VGFontManagerTest >> testAManagerLeftOverFromAnotherSessionRebuildsItselfBeforeA
 	rows := (manager inspectorState:
 		         (SpPresenterBuilder newApplication: SpApplication new)) items.
 	self
-		assert: (rows detect: [ :each | each key = 'Files met' ]) value
+		assert: (rows detect: [ :each | each label = 'Files met' ]) value
 		equals: 0.
 	self
-		assert: (rows detect: [ :each | each key = 'Faces kept' ]) value
+		assert: (rows detect: [ :each | each label = 'Faces kept' ]) value
 		equals: 0.
 	self assert: manager faceByEntryCache isEmpty
 ]
@@ -230,6 +230,27 @@ VGFontManagerTest >> testAskingForTheFaceOfARejectedFileSaysWhichFileAndWhy [
 	self assert: (error messageText includesSubstring: 'readme.txt').
 	self assert: (error messageText includesSubstring: 'notAnSfntFont').
 	self assert: manager faceByEntryCache isEmpty
+]
+
+{ #category : 'tests' }
+VGFontManagerTest >> testDivingIntoARowOfTheStateViewOpensWhatTheRowIsAbout [
+	"The same fact for the State view: a reader who opens the 'Default face' row wants the face,
+	 and a reader who opens 'Faces kept' wants the number. A row of an Association opens the
+	 Association, so every row answers the model of its own value instead."
+
+	| manager rows faceRow |
+	manager := VGFontManager withDefaultFaces.
+	rows := (manager inspectorState:
+		         (SpPresenterBuilder newApplication: SpApplication new)) items.
+	self assert: (rows first label) equals: 'Session'.
+	faceRow := rows detect: [ :each | each label = 'Default face' ].
+	self
+		assert: faceRow asInspectorModel inspectedObject
+		identicalTo: manager defaultFace.
+	self
+		assert: (rows detect: [ :each | each label = 'Faces kept' ])
+			asInspectorModel inspectedObject
+		equals: manager faceByEntryCache size
 ]
 
 { #category : 'tests' }
@@ -413,9 +434,9 @@ VGFontManagerTest >> testTheStateViewCountsTheFamiliesTheCatalogueHolds [
 	rows := (manager inspectorState:
 		         (SpPresenterBuilder newApplication: SpApplication new)) items.
 	self
-		assert: (rows detect: [ :each | each key = 'Families registered' ]) value
+		assert: (rows detect: [ :each | each label = 'Families registered' ]) value
 		equals: 2.
 	self
-		assert: (rows detect: [ :each | each key = 'Entries registered' ]) value
+		assert: (rows detect: [ :each | each label = 'Entries registered' ]) value
 		equals: 6
 ]

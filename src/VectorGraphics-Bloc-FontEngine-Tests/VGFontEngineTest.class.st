@@ -106,20 +106,6 @@ VGFontEngineTest >> tearDown [
 ]
 
 { #category : 'tests' }
-VGFontEngineTest >> testARouteFactOfNothingPosedStillPrintsAndStillOpens [
-	"The degenerate row: before anything is posed the two remembered slots are nil, and a reader
-	 may open that row like any other. The fact prints its label with the nil beside it, and the
-	 dive lands on nil rather than raising."
-
-	| fact |
-	fact := VGFontRouteFact label: 'Manager before' value: nil.
-	self assert: fact label equals: 'Manager before'.
-	self assert: fact value equals: nil.
-	self assert: fact printString equals: 'Manager before: nil'.
-	self assert: fact asInspectorModel inspectedObject equals: nil
-]
-
-{ #category : 'tests' }
 VGFontEngineTest >> testASecondInstallationLeavesTheMemoryOfTheFirstAlone [
 	"Posing twice is a mistake a loader can make — two groups naming the package, a user
 	 sending install after the load. The second send must not remember the route the first

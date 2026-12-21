@@ -32,7 +32,9 @@ Class {
 VGFontRouteMap class >> components [
 	"The font route in six parts, in the order a reader meets them: a font file is read, a size
 	 and a set of options make a scaled font of it, that font rasterises glyphs into a cache and
-	 answers measurements from them, and two seats in Bloc hand the result to a canvas."
+	 answers measurements from them, and two seats in Bloc hand the result to a canvas. A
+	 seventh part holds what the views of those classes are built from, which is not a stage of
+	 the route but is defined in its packages, and this map claims every class of them."
 
 	^ {
 		#( 'The face'
@@ -55,7 +57,11 @@ VGFontRouteMap class >> components [
 			'what Bloc asks for its faces, and the canvas whose fonts are ours' ) .
 		#( 'The Cairo route'
 			#( #VGAeCanvas #VGAeOffscreen #VGAeRenderer #VGAeTextContext #VGAeTextFont )
-			'the route where Cairo still draws every pixel and only the fonts are ours' ) }
+			'the route where Cairo still draws every pixel and only the fonts are ours' ) .
+		#( 'What the views are built from'
+			#( #VGInspectorRow )
+			'one row of a property table: a label and the thing it is about, which opens the
+			 thing and not the row' ) }
 ]
 
 { #category : 'declaring' }

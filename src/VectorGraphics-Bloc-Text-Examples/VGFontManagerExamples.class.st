@@ -92,6 +92,19 @@ VGFontManagerExamples class >> refusalOfAMachineHoldingNoPreferredFamily [
 ]
 
 { #category : 'examples' }
+VGFontManagerExamples class >> rowOfTheManagerThatIsPosed [
+	<sampleInstance>
+	"One row of a property table, the kind both views of the font manager are built from: the
+	 label a reader reads and the thing the label is about. This one is about the manager this
+	 project has posed, which is nil in an image where nothing was posed — a row says that as
+	 readily as it says anything else. Opening it opens the manager, not the row."
+
+	^ VGInspectorRow
+		  label: 'Installed manager'
+		  value: VGFontManager installedInstance
+]
+
+{ #category : 'examples' }
 VGFontManagerExamples class >> sharedManagerOfTheMachineFonts [
 	<sampleInstance>
 	<answersASharedObject>

@@ -27,21 +27,21 @@ VGFontEngine class >> inspectorRoute: aBuilder [
 	 two below it. Nothing of upstream is asked: AeFontManager globalInstance would build a
 	 whole FreeType manager at the moment a reader opens an inspector, so the manager posed is
 	 read from VGFontManager's own slot, which is where install wrote it. A row is a
-	 VGFontRouteFact rather than an Association, so that opening it opens what is posed."
+	 VGInspectorRow rather than an Association, so that opening it opens what is posed."
 
 	^ aBuilder newTable
 		  items: {
-				  (VGFontRouteFact label: 'Installed' value: self isInstalled).
-				  (VGFontRouteFact
+				  (VGInspectorRow label: 'Installed' value: self isInstalled).
+				  (VGInspectorRow
 					   label: 'Renderer'
 					   value: BlHostRenderer preferableClass).
-				  (VGFontRouteFact
+				  (VGInspectorRow
 					   label: 'Manager'
 					   value: VGFontManager installedInstance).
-				  (VGFontRouteFact
+				  (VGInspectorRow
 					   label: 'Renderer before'
 					   value: previousRenderer).
-				  (VGFontRouteFact label: 'Manager before' value: previousManager) };
+				  (VGInspectorRow label: 'Manager before' value: previousManager) };
 		  addColumn:
 			  (SpStringTableColumn title: 'Property' evaluated: [ :each | each label ]);
 		  addColumn: (SpStringTableColumn

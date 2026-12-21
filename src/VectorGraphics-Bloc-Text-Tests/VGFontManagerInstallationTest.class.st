@@ -96,6 +96,28 @@ VGFontManagerInstallationTest >> testAnImageThatInstalledNothingLeavesUpstreamsO
 ]
 
 { #category : 'tests' }
+VGFontManagerInstallationTest >> testDivingIntoARowOfTheInstallationViewOpensWhatTheRowIsAbout [
+	"What a reader gets when a row of the Installation view is opened. The inspector dives into
+	 selectedItem asInspectorModel and a view cannot change that, so a row of an Association
+	 opens the Association, which tells a reader nothing he cannot already see. Each row answers
+	 the model of its own value instead: the manager that is posed, or the boolean the question
+	 was asked of."
+
+	| rows |
+	VGFontManager installGlobally.
+	rows := (VGFontManager inspectorInstallation:
+		         (SpPresenterBuilder newApplication: SpApplication new)) items.
+	self
+		assert: (rows collect: [ :each | each label ]) asArray
+		equals: #( 'Installed manager' 'Upstream slot holds it'
+			   'Default faces scanned' ).
+	self
+		assert: rows first asInspectorModel inspectedObject
+		identicalTo: VGFontManager installedInstance.
+	self assert: rows second asInspectorModel inspectedObject equals: true
+]
+
+{ #category : 'tests' }
 VGFontManagerInstallationTest >> testForgettingTheDefaultFacesMakesTheNextReaderMeetTheMachineAgain [
 	"The one door onto a machine whose fonts changed while this image ran. Forgetting is the
 	 whole mechanism: the next reader builds a manager, which scans."
@@ -174,13 +196,13 @@ VGFontManagerInstallationTest >> testTheInstallationViewNamesWhatIsPosedAndAsksU
 	rowsBefore := (VGFontManager inspectorInstallation: builder value) items.
 	self
 		assert:
-		(rowsBefore detect: [ :each | each key = 'Installed manager' ]) value
+		(rowsBefore detect: [ :each | each label = 'Installed manager' ]) value
 		equals: nil.
 	VGFontManager installGlobally.
 	rowsAfter := (VGFontManager inspectorInstallation: builder value) items.
 	self
 		assert:
-		(rowsAfter detect: [ :each | each key = 'Installed manager' ]) value
+		(rowsAfter detect: [ :each | each label = 'Installed manager' ]) value
 		identicalTo: VGFontManager installedInstance.
 	self assert:
 		((AeFontManager class slotNamed: #globalInstance) read: AeFontManager)

@@ -133,16 +133,23 @@ VGFontManager class >> inspectorInstallation: aBuilder [
 	 route again.
 	 The third row is the cache of unit 3.11, asked through #hasDefaultFaces so that reading it
 	 builds nothing: a manager of the machine's fonts costs a scan of every font installed,
-	 116 ms here, and a reader who opens this view has not asked for one."
+	 116 ms here, and a reader who opens this view has not asked for one.
+	 A row is a VGInspectorRow rather than an Association, so that opening the first row opens
+	 the posed manager itself."
 
 	^ aBuilder newTable
 		  items: {
-				  ('Installed manager' -> self installedInstance).
-				  ('Upstream slot holds it'
-				   -> (self managerUpstreamHolds == self installedInstance)).
-				  ('Default faces scanned' -> self hasDefaultFaces) };
+				  (VGInspectorRow
+					   label: 'Installed manager'
+					   value: self installedInstance).
+				  (VGInspectorRow
+					   label: 'Upstream slot holds it'
+					   value: self managerUpstreamHolds == self installedInstance).
+				  (VGInspectorRow
+					   label: 'Default faces scanned'
+					   value: self hasDefaultFaces) };
 		  addColumn:
-			  (SpStringTableColumn title: 'Property' evaluated: [ :each | each key ]);
+			  (SpStringTableColumn title: 'Property' evaluated: [ :each | each label ]);
 		  addColumn: (SpStringTableColumn
 				   title: 'Value'
 				   evaluated: [ :each | each value printString ]);
@@ -522,26 +529,41 @@ VGFontManager >> inspectorState: aBuilder [
 	 it would answer now, rebuilt, rather than what it held then. The row beside the session
 	 says which rebuilding that is: a manager built from the machine's fonts meets them again,
 	 one filled by hand comes back empty, and a reader looking at an empty table wants to know
-	 which of the two he has."
+	 which of the two he has.
+	 A row is a VGInspectorRow rather than an Association, so that opening the default-face row
+	 opens the face and not a row object holding it."
 
 	| cache |
 	cache := self faceByEntryCache.
 	^ aBuilder newTable
 		  items: {
-				  ('Session' -> session).
-				  ('Rebuilds from default directories'
-				   -> self rebuildsFromDefaultDirectories).
-				  ('FreeType library' -> self freetypeLibrary).
-				  ('Face cache' -> cache class).
-				  ('Faces kept' -> cache size).
-				  ('Families registered' -> self entriesByFamilyName size).
-				  ('Files met' -> self catalogue entries size).
-				  ('Entries registered' -> self faceEntries size).
-				  ('Files rejected' -> self rejectedFiles size).
-				  ('Default face' -> self defaultFace).
-				  ('Default code face' -> self defaultCodeFace) };
+				  (VGInspectorRow label: 'Session' value: session).
+				  (VGInspectorRow
+					   label: 'Rebuilds from default directories'
+					   value: self rebuildsFromDefaultDirectories).
+				  (VGInspectorRow
+					   label: 'FreeType library'
+					   value: self freetypeLibrary).
+				  (VGInspectorRow label: 'Face cache' value: cache class).
+				  (VGInspectorRow label: 'Faces kept' value: cache size).
+				  (VGInspectorRow
+					   label: 'Families registered'
+					   value: self entriesByFamilyName size).
+				  (VGInspectorRow
+					   label: 'Files met'
+					   value: self catalogue entries size).
+				  (VGInspectorRow
+					   label: 'Entries registered'
+					   value: self faceEntries size).
+				  (VGInspectorRow
+					   label: 'Files rejected'
+					   value: self rejectedFiles size).
+				  (VGInspectorRow label: 'Default face' value: self defaultFace).
+				  (VGInspectorRow
+					   label: 'Default code face'
+					   value: self defaultCodeFace) };
 		  addColumn:
-			  (SpStringTableColumn title: 'Property' evaluated: [ :each | each key ]);
+			  (SpStringTableColumn title: 'Property' evaluated: [ :each | each label ]);
 		  addColumn: (SpStringTableColumn
 				   title: 'Value'
 				   evaluated: [ :each | each value printString ]);

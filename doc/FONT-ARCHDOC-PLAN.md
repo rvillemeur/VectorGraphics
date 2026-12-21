@@ -762,11 +762,36 @@ fixture. Giving `VGFontHandOff` `=` and `hash` would remove `route`, but the fix
 either way and the gate's comparison is clear as it stands. Equality on a documentation object buys
 nothing today.
 
-**Refused for now: a row object for the other thirty-seven views.** Thirty-eight views of this
-project build `->` property rows, and all of them dive into an `Association` rather than into the
-thing the row is about. `VGFontRouteFact` fixes one, and it sits in
-`VectorGraphics-Bloc-FontEngine`, which `VectorGraphics-Bloc-Text` may not name, so
-`VGFontManager class >> inspectorInstallation:` and `VGFontManager >> inspectorState:` cannot use
-it. Moving the class to `VectorGraphics-Bloc-Text` adds no dependency edge — the edge already runs
-that way — but a row object for every view in the project would be an abstraction built for a
-hypothetical need. The decision waits on a reader who asks for it.
+**Carried out after all: the row object serves the font manager's views too.** Thirty-eight views
+of this project build `->` property rows, and all of them dive into an `Association` rather than
+into the thing the row is about. `VGFontRouteFact` fixed one. On the reader's word it is now
+`VGInspectorRow`, in `VectorGraphics-Bloc-Text`, and `VGFontManager class >>
+inspectorInstallation:` and `VGFontManager >> inspectorState:` build their rows with it as well: the
+'Installed manager' row opens the manager, and the 'Default face' row the face. The move adds no
+dependency edge, since `VectorGraphics-Bloc-FontEngine` already names `VectorGraphics-Bloc-Text`.
+The name changed with the package, because a class called `VGFontRouteFact` in a table about a
+manager's faces reads as something it is not.
+
+Four consequences, each of them the project's own gates speaking.
+
+- The example moved as well: an example in `VectorGraphics-Bloc-FontEngine-Examples` may name only
+  `VectorGraphics-Bloc-FontEngine` and `VectorGraphics-TrueType`, so
+  `routeFactOfTheStateOfTheRoute` is gone and `VGFontManagerExamples class >>
+  rowOfTheManagerThatIsPosed` stands in its place.
+- The tests of the row itself moved beside the class, into `VGInspectorRowTest` in
+  `VectorGraphics-Bloc-Text-Tests`: that a row prints as its label and its value, that opening it
+  opens the value, and the degenerate row whose value is nil.
+- `VGFontRouteMap class >> components` claims every class of the font packages, so the map gained a
+  seventh part, *What the views are built from*. It is not a stage of the route and says so.
+- Three tests that read a row by `key` now read it by `label`: two of `VGFontManagerTest`, one of
+  `VGFontManagerInstallationTest`. The two new tests that state the dive were written first and
+  failed with `Message not understood: Association >> #label`.
+
+The remaining thirty-six views of the project still build `Association` rows. A row object reaching
+every one of them is still an abstraction nobody has asked for.
+
+Two notes on what a row shows. Opening a row whose value is a boolean or a count lands on `true` or
+on `7`, which is a dive worth little; a conditional that kept such a row on itself would be a test
+on type, the smell this review exists to remove, so none was written. And the value column prints
+through `printString`, so a row about a class shows `VGAeRenderer` and a row about nothing shows
+`nil`.
