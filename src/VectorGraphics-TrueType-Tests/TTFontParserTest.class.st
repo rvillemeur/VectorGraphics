@@ -915,3 +915,36 @@ TTFontParserTest >> testTheCarriedFormatTwelveFontMapsItsCodePoints [
 	self assert: (map glyphIdAt: 16r0041) equals: 0.
 	self deny: map reachesBeyondTheBasicMultilingualPlane
 ]
+
+{ #category : 'tests - cmap' }
+TTFontParserTest >> testTheSubtablesViewOfTheCmapParserNamesThePreferenceAndFormatOfEachSubtable [
+	"The tab a reader opens on the parser must say what the parser decided and why. Two subtables
+	 of one Windows platform: the Unicode one, which is of the best preference and a format the
+	 reader reads, and a Chinese code page, which is of no preference at all. The column blocks
+	 only run per drawn row, so each one is sent the row by hand."
+
+	| bytes entry presenter rows |
+	bytes := ByteArray new: 40.
+	self putUShort: 0 at: 1 in: bytes. "cmap version"
+	self putUShort: 2 at: 3 in: bytes. "two subtables"
+	self putUShort: 3 at: 5 in: bytes. "platform 3: Windows"
+	self putUShort: 10 at: 7 in: bytes. "encoding 10: Unicode, every plane"
+	self putULong: 20 at: 9 in: bytes. "its subtable, at byte 21"
+	self putUShort: 3 at: 13 in: bytes. "platform 3: Windows"
+	self putUShort: 3 at: 15 in: bytes. "encoding 3: a Chinese code page"
+	self putULong: 28 at: 17 in: bytes. "its subtable, at byte 29"
+	self putUShort: 12 at: 21 in: bytes. "format 12"
+	self putUShort: 0 at: 29 in: bytes. "format 0"
+	entry := TTFontTableDirEntry onBytes: bytes.
+	presenter := (StInspectionContext new
+		              inspectedObject: (TTCmapTableParser on: entry);
+		              methodSelector: #inspectorSubtables:;
+		              yourself) basicNewInspectionPresenter:
+		             (SpPresenterBuilder newApplication: SpApplication new).
+	rows := presenter items asArray collect: [ :item |
+		        presenter columns collect: [ :column |
+			        column evaluation value: item ] ].
+	self assert: rows equals: {
+			{ '3'. '10'. '1'. '12' }.
+			{ '3'. '3'. 'not Unicode'. '0' } }
+]

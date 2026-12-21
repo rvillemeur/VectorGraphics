@@ -30,6 +30,27 @@ VGTrueTypeExamplesTest >> allExampleMethods [
 			  method hasPragmaNamed: #sampleInstance ] ]
 ]
 
+{ #category : 'fixtures' }
+VGTrueTypeExamplesTest >> answerOfExample: aMethod [
+	"What this example answers, or nil when it answers nil or raises. Raising is a failure of
+	 testEveryExampleRunsAndAnswersSomething and not of the gate asking this, which is why the
+	 error is swallowed here: two gates reporting one broken example say the same thing twice."
+
+	^ [ aMethod methodClass instanceSide perform: aMethod selector ]
+		  on: Error
+		  do: [ :error | nil ]
+]
+
+{ #category : 'fixtures' }
+VGTrueTypeExamplesTest >> classHasAView: aClass [
+	"Whether a reader opening an instance of this class is shown a tab of this project's own.
+	 Asked of the pragma rather than of a list, so a view written tomorrow counts by itself."
+
+	^ aClass methods anySatisfy: [ :each |
+		  each pragmas anySatisfy: [ :pragma |
+			  pragma selector beginsWith: 'inspectorPresentationOrder' ] ]
+]
+
 { #category : 'accessing' }
 VGTrueTypeExamplesTest >> defaultTimeLimit [
 	"Every example is built twice over by the gates below, and one that reads a .ttf file spends
@@ -111,6 +132,28 @@ VGTrueTypeExamplesTest >> testAnExampleThatOpensAWindowIsNamedForItAndNoGateRuns
 	self
 		assert: self exampleMethods size + self windowExampleMethods size
 		equals: self allExampleMethods size
+]
+
+{ #category : 'tests' }
+VGTrueTypeExamplesTest >> testEveryClassOfTheReaderWithAViewHasAnExampleAnsweringIt [
+	"A view is read by a person, and a person reaches it by inspecting an object. A class that
+	 builds a tab and that no example answers is a tab nobody opens without writing code first,
+	 which is the state TTCmapTableParser, TTFontCatalogueEntry and TTFontMetadata were in. Holding
+	 the two together is what makes the click real: the class with the view, and one example whose
+	 answer is an instance of it. An example that answers nil for want of a fixture counts for
+	 nothing here, so a class reached only by such an example still fails."
+
+	| viewed answered |
+	viewed := ((Smalltalk packageOrganizer packageNamed: 'VectorGraphics-TrueType')
+		           definedClasses select: [ :each | self classHasAView: each ])
+		          collect: [ :each | each name ].
+	answered := (self allExampleMethods collect: [ :each |
+		             (self answerOfExample: each) ifNotNil: [ :object |
+			             object class name ] ]) asSet.
+	self
+		assert:
+			(viewed reject: [ :each | answered includes: each ]) asSortedCollection asArray
+		equals: #(  )
 ]
 
 { #category : 'tests' }

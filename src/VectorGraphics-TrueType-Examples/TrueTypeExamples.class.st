@@ -241,6 +241,24 @@ TrueTypeExamples class >> characterMapOfAFormatTwelveFont [
 	^ (TTCmapTableParser on: (directory at: 'cmap')) process
 ]
 
+{ #category : 'examples - reading' }
+TrueTypeExamples class >> characterMapTableOfATrueTypeFont [
+	"The cmap table of a real font, as the parser sees it before it reads a map out of it.
+	 Inspect it and read the Subtables tab: one row per subtable, each with the platform, the
+	 encoding and the format in words, and the rank that decides which one the parser reads. A
+	 font of this machine carries several, which is the whole reason the preference exists.
+	 Answers nil on a machine with no .ttf file installed.
+	 TrueTypeExamples characterMapTableOfATrueTypeFont inspect"
+
+	<sampleInstance>
+	| path tables |
+	path := self trueTypeFontPath.
+	path ifNil: [ ^ nil ].
+	tables := path asFileReference binaryReadStreamDo: [ :stream |
+		          TTFontReader buildTableDirectory: stream contents offset: 0 ].
+	^ TTCmapTableParser on: (tables at: 'cmap')
+]
+
 { #category : 'examples - catalogue' }
 TrueTypeExamples class >> characterMapsOfTheInstalledFonts [
 	"One click: the character map every font of this machine carries, as a count per platform
@@ -362,6 +380,21 @@ TrueTypeExamples class >> firstInstalledTrueTypeFile [
 		  file basename asLowercase endsWith: '.ttf' ]
 ]
 
+{ #category : 'examples - fonts' }
+TrueTypeExamples class >> fontCatalogueEntryOfThisMachine [
+	"One file of the catalogue, as the catalogue holds it: the source it was met in, the family
+	 name it answers to and the metadata read from it. Inspect it and read the Source tab for where
+	 the bytes come from, and the Shaping tab for the HarfBuzz font a face of it would be shaped
+	 with. This is the whole catalogue's row, so what a registry matches on is what is shown here.
+	 Answers nil on a machine whose font directories hold no face this project draws.
+	 TrueTypeExamples fontCatalogueEntryOfThisMachine inspect"
+
+	<sampleInstance>
+	^ self catalogueOfTheInstalledFonts drawableEntries
+		  ifEmpty: [ nil ]
+		  ifNotEmpty: [ :entries | entries first ]
+]
+
 { #category : 'examples' }
 TrueTypeExamples class >> fontFaceOfThisMachine [
 	"One click: the plain face of the family the examples draw with, as a family holds it —
@@ -414,6 +447,22 @@ TrueTypeExamples class >> fontMetadata [
 	info at: 'lineGap'     put: font lineGap.
 	info at: 'bounds'      put: font bounds.
 	^ info
+]
+
+{ #category : 'examples - fonts' }
+TrueTypeExamples class >> fontMetadataOfATrueTypeFont [
+	"What a face says about itself, read without parsing one glyph: the family, the style, the
+	 weight and width classes, the slant, and the length of every table the file carries. Inspect
+	 it and read the Identity tab for the facts a face is matched on, and the Tables tab for which
+	 of them this reader actually read.
+	 Answers nil on a machine with no .ttf file installed.
+	 TrueTypeExamples fontMetadataOfATrueTypeFont inspect"
+
+	<sampleInstance>
+	| path |
+	path := self trueTypeFontPath.
+	path ifNil: [ ^ nil ].
+	^ TTFontMetadataReader readStream: path asFileReference binaryReadStream
 ]
 
 { #category : 'examples' }
