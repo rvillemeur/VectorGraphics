@@ -37,14 +37,14 @@ Class {
 }
 
 { #category : 'declarations' }
-VGFontRouteRecording class >> classNameOfHandOff: aSelector [
-	"The name of the class the declared crossing of this selector sits on, or nil when no
-	 declaration names it. The declarations name one class per selector, which is what lets a
-	 recorded hand-off, which carries a selector alone, be read back as a method."
+VGFontRouteRecording class >> declarationOfHandOff: aSelector [
+	"The declared crossing of this selector — class, selector and note — or nil when no
+	 declaration names it. One lookup answers both the class a recorded hand-off sits on and
+	 the note it carries, which a recording needs together."
 
-	^ (self declaredHandOffs
-		   detect: [ :each | each second = aSelector ]
-		   ifNone: [ nil ]) ifNotNil: [ :each | each first ]
+	^ self declaredHandOffs
+		  detect: [ :each | each second = aSelector ]
+		  ifNone: [ nil ]
 ]
 
 { #category : 'recording' }
@@ -147,14 +147,22 @@ VGFontRouteRecording class >> fromLiveRecordingOf: aBlock [
 VGFontRouteRecording class >> fromRoute: aCollection [
 	"A recording over rows of order, depth and selector, whichever they came from: the
 	 fixture or a live run. One route is read one way only, which is what lets the gate
-	 compare the two."
+	 compare the two.
+	 The declaration of each selector is read once and gives the hand-off both its note and the
+	 class it sits on, so that the hand-off can answer its own method without asking this class
+	 again. A row whose selector is undeclared becomes a hand-off with neither."
 
 	^ self new setHandOffs: (aCollection collect: [ :each |
-			   VGFontHandOff
-				   order: each first
-				   depth: each second
-				   selector: each third
-				   note: (self noteFor: each third) ])
+			   | declaration handOff |
+			   declaration := self declarationOfHandOff: each third.
+			   handOff := VGFontHandOff
+				              order: each first
+				              depth: each second
+				              selector: each third
+				              note: (declaration ifNotNil: [ :one | one third ]).
+			   handOff methodClassName:
+					   (declaration ifNotNil: [ :one | one first ]).
+			   handOff ])
 ]
 
 { #category : 'declaring' }

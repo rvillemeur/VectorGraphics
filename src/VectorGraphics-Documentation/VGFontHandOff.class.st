@@ -17,7 +17,8 @@ Class {
 		'order',
 		'depth',
 		'selector',
-		'note'
+		'note',
+		'methodClassName'
 	],
 	#category : 'VectorGraphics-Documentation',
 	#package : 'VectorGraphics-Documentation'
@@ -59,17 +60,36 @@ VGFontHandOff >> indentedSelector [
 
 { #category : 'accessing' }
 VGFontHandOff >> method [
-	"The compiled method this hand-off was recorded on, or nil when no declaration names the
-	 selector, and nil as well when the class a declaration names is absent from the image — the
-	 Bloc half of the route is absent from an image that holds no Bloc. The recording keeps a
-	 selector alone, since that is what a meta-link answers, so the class is read back from the
-	 declared pairs, which name exactly one class per selector."
+	"The compiled method this hand-off was recorded on, or nil when the recording names no
+	 class for the selector, and nil as well when that class is absent from the image — the
+	 Bloc half of the route is absent from an image that holds no Bloc."
 
-	| className |
-	className := VGFontRouteRecording classNameOfHandOff: selector.
-	className ifNil: [ ^ nil ].
-	^ (Smalltalk at: className ifAbsent: [ nil ]) ifNotNil: [ :methodClass |
+	methodClassName ifNil: [ ^ nil ].
+	^ (Smalltalk at: methodClassName ifAbsent: [ nil ]) ifNotNil: [ :methodClass |
 		  methodClass compiledMethodAt: selector ifAbsent: [ nil ] ]
+]
+
+{ #category : 'accessing' }
+VGFontHandOff >> methodClassName [
+	"The name of the class the crossed method sits on, or nil when no declaration names this
+	 selector. Not #className: Object answers that of itself, and a method of that name here
+	 would hide it."
+
+	^ methodClassName
+]
+
+{ #category : 'initialization' }
+VGFontHandOff >> methodClassName: aSymbol [
+	"The name of the class the crossed method sits on, which the recording reads from the
+	 declaration of this selector. It is set beside the creation message rather than in it,
+	 because a hand-off holds five facts and a message of five keywords is one more than this
+	 project's own critics allow. A hand-off built without it answers nil for its method, which
+	 is what an undeclared crossing answers anyway.
+
+	 Named #methodClassName and not #className, because Object answers its own #className and a
+	 method of that name on an object hides the selector Pharo's own tools send."
+
+	methodClassName := aSymbol
 ]
 
 { #category : 'accessing' }
