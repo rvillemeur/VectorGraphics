@@ -140,18 +140,20 @@ VGScaledFontExamples class >> glyphMaskOfOneLetter [
 	^ font atlas masks values detect: [ :each | each notNil ]
 ]
 
-{ #category : 'fixture' }
+{ #category : 'fixtures' }
 VGScaledFontExamples class >> openTypeFontFile [
-	"The first installed .otf file this layer can read into a face, or nil when the machine has
-	 none. The extension alone is not the rule: a .otf can hold its outlines in CFF2, a format
-	 the reader does not read, and such a file made the example raise on the missing table
-	 instead of showing a face. This package may not name the reader's table classes, so
-	 building the face is how the question is asked, and where the platform keeps its fonts is
-	 asked of the catalogue."
+	"The .otf file this layer reads into a face, or nil when this image reaches none. Which font
+	 that is, is TrueTypeExamples class >> openTypeFontPath's decision for the whole project: the
+	 file this repository carries wherever a checkout is, and a scan of the machine's own fonts in
+	 an image that loaded this project from Metacello. This layer keeps one question of its own,
+	 whether a face is built from the file, because a machine's .otf can hold its outlines in CFF2,
+	 a format the reader does not read, and such a file made the example raise on the missing
+	 table instead of showing a face."
 
-	^ TTFontCatalogue firstFontFileSuchThat: [ :file |
-		  (file basename asLowercase endsWith: '.otf') and: [
-			  self canReadAFaceOf: file ] ]
+	| path |
+	path := TrueTypeExamples openTypeFontPath ifNil: [ ^ nil ].
+	path := path asFileReference.
+	^ (self canReadAFaceOf: path) ifTrue: [ path ]
 ]
 
 { #category : 'examples' }

@@ -134,15 +134,20 @@ VGArchitectureTest class >> allowedDependencies [
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Geometry'
 				    'VectorGraphics-Canvas-Raster' 'VectorGraphics-Conformance'
 				    'VectorGraphics-Reflection' ).
-			  "The font examples of the canvas name the font catalogue of the reader, which is where
-			   this project states where a platform keeps its fonts. Scanning a directory list of
-			   their own made these examples examples of one machine: a single Linux font directory
-			   exists on that platform alone, so the face, the scaled font and the atlas showed
-			   nothing on macOS and on Windows."
+			  "The font examples of the canvas ask the reader's own examples which OpenType font to
+			   read, and name no other package of the reader since 2026-12-21.
+			   TrueTypeExamples class >> openTypeFontPath is where this project decides that: the
+			   file the repository carries wherever a checkout is, and a scan of the machine's own
+			   fonts elsewhere, asked of the font catalogue, which is where this project states
+			   where a platform keeps its fonts. A directory list of their own had made these
+			   examples examples of one machine, and a scan of their own left this layer reading a
+			   machine font while the reader read the carried file. An examples package naming
+			   another is the shape VectorGraphics-Bloc-Text-Examples already has."
 			  'VectorGraphics-Canvas-Fonts-Examples'
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
 				    'VectorGraphics-Canvas-Geometry'
-				    'VectorGraphics-Conformance' 'VectorGraphics-TrueType' ).
+				    'VectorGraphics-Conformance'
+				    'VectorGraphics-TrueType-Examples' ).
 			  "The font tests of the canvas name the font reader and its fixtures since the
 			   glyph source of review point 4: the flags of a composite glyph record are
 			   TTGlyfGlyphSource's constants now, and VGFontBytesFixture, which builds a font
@@ -1377,7 +1382,10 @@ VGArchitectureTest >> testTheCanvasExampleAndTestGroupsNameNoBlocClass [
 	 layer, so asking for them fetches Bloc and wants PharoVulkan, which a user of the canvas
 	 wants neither of. Most of these groups bring the font reader, because the canvas's font
 	 layer names it, and the conformance corpus, because the examples open it and the gate reads
-	 it. The font tests group also brings the font reader's own test and examples packages, and
+	 it. The font examples group brings the reader's example package since 2026-12-21, because
+	 TrueTypeExamples is where this project decides which OpenType font an example reads, and the
+	 canvas tests group brings it through them. The font tests group also brings the font
+	 reader's own test package, and
 	 through them the rasteriser tests, since VGFontBytesFixture moved to
 	 VectorGraphics-TrueType-Tests with the glyph source: the face tests that reject a font
 	 missing a table read that fixture. The geometry tests group brings the font reader through
@@ -1408,7 +1416,8 @@ VGArchitectureTest >> testTheCanvasExampleAndTestGroupsNameNoBlocClass [
 				               'VectorGraphics-Canvas-Raster-Tests'
 				               'VectorGraphics-Canvas-Tests' 'VectorGraphics-Conformance'
 				               'VectorGraphics-Paths' 'VectorGraphics-Reflection'
-				               'VectorGraphics-Reflection-Examples' 'VectorGraphics-TrueType' ).
+				               'VectorGraphics-Reflection-Examples' 'VectorGraphics-TrueType'
+				               'VectorGraphics-TrueType-Examples' ).
 			            'canvas-raster-examples'
 			            -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
 				               'VectorGraphics-Canvas-Geometry'
@@ -1427,7 +1436,8 @@ VGArchitectureTest >> testTheCanvasExampleAndTestGroupsNameNoBlocClass [
 				               'VectorGraphics-Canvas-Fonts-Examples'
 				               'VectorGraphics-Canvas-Geometry' 'VectorGraphics-Canvas-Raster'
 				               'VectorGraphics-Conformance' 'VectorGraphics-Paths'
-				               'VectorGraphics-TrueType' ).
+				               'VectorGraphics-TrueType'
+				               'VectorGraphics-TrueType-Examples' ).
 			            'canvas-fonts-tests'
 			            -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
 				               'VectorGraphics-Canvas-Fonts-Examples'

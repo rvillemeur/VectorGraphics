@@ -44,17 +44,6 @@ VGCairoTextTest class >> oneStepOfTheFixedPointGrid [
 ]
 
 { #category : 'helpers' }
-VGCairoTextTest >> anInstalledOpenTypeFontFile [
-	"The first installed OpenType font this layer can read into a face, or nil when this machine
-	 has none. A gate built on a real font says nothing on a machine that has no such font, and
-	 the extension alone is not the question: a .otf holding CFF2 carries no outlines this
-	 reader reads. The file is the one the examples of this layer show, so the scan and the
-	 judgement of what is readable live in one place."
-
-	^ VGScaledFontExamples openTypeFontFile
-]
-
-{ #category : 'helpers' }
 VGCairoTextTest >> fixtureFontBytes [
 	"Source Sans Pro regular, embedded in Alexandrie, as raw TrueType bytes. The test package
 	 is allowed to name an Ae class; the engine is not, and never sees anything but the bytes."
@@ -150,6 +139,18 @@ VGCairoTextTest >> newTextSurface [
 	"Wide enough for the fixture string at size 30, which advances eighty-nine pixels."
 
 	^ VGCairoImageSurface extent: 128 @ 48
+]
+
+{ #category : 'fixtures' }
+VGCairoTextTest >> openTypeFontFileThisImageReaches [
+	"The OpenType font this layer reads into a face, or nil when this image reaches none. The file
+	 is the one the examples of this layer show, so which font it is and the judgement of what is
+	 readable live in one place. Since the repository carries SourceSerif4-Regular.otf the answer
+	 is that file wherever a checkout is; in an image that loaded this project from Metacello it is
+	 a font of the machine, where the extension alone is not the question, because a .otf holding
+	 CFF2 carries no outlines this reader reads."
+
+	^ VGScaledFontExamples openTypeFontFile
 ]
 
 { #category : 'tests' }
@@ -636,14 +637,15 @@ VGCairoTextTest >> testATextVerbWithNoFontDrawsThroughTheDefaultFace [
 	self assert: withNoFont data asArray equals: withTheDefault data asArray
 ]
 
-{ #category : 'tests' }
-VGCairoTextTest >> testAnInstalledOpenTypeFontDrawsItsGlyphs [
+{ #category : 'tests - fonts' }
+VGCairoTextTest >> testAnOpenTypeFontThisImageReachesDrawsItsGlyphs [
 	"A gate on a real file: a face is built from an OpenType font nobody wrote for this suite,
-	 and the glyph of the letter a holds contours. The fixtures say what the reader does with
-	 a table of our own; this says it holds for the fonts of this machine."
+	 and the glyph of the letter a holds contours. The fixtures say what the reader does with a
+	 table of our own; this says it holds for a whole font, which is the carried
+	 SourceSerif4-Regular.otf wherever a checkout is and a font of the machine elsewhere."
 
 	| file face outline |
-	file := self anInstalledOpenTypeFontFile.
+	file := self openTypeFontFileThisImageReaches.
 	file ifNil: [ ^ self skip: TTReachableFonts noCffFontReachableReason ].
 	face := VGFontFace newForBytes: file binaryReadStream upToEnd.
 	outline := face outlineOfGlyphAt: (face glyphIndexForCodePoint: $a codePoint).
@@ -1074,6 +1076,19 @@ VGCairoTextTest >> testTheLifetimeRowsAskTheClassWhatRunItsLibraryBelongsTo [
 	self deny: (valueOf value: 'Library of this image run').
 	VGAlexandrieFontLifetime freeTypeLibrary.
 	self assert: (valueOf value: 'Library of this image run')
+]
+
+{ #category : 'tests - fonts' }
+VGCairoTextTest >> testTheOpenTypeFontOfThisLayerIsTheOneTheReaderReaches [
+	"Both halves of the font route must read the same OpenType file. The reader's examples prefer
+	 the one this repository carries, and this layer scanned the machine instead, so on a machine
+	 whose .otf files are all CFF2 the Cairo text gate stood down while the reader's gates ran on
+	 the carried font. Nil on both sides is a correct answer in an image that reaches no such font
+	 at all."
+
+	self
+		assert: VGScaledFontExamples openTypeFontFile
+		equals: TTReachableFonts openTypeFontFile
 ]
 
 { #category : 'tests - font lifetime' }

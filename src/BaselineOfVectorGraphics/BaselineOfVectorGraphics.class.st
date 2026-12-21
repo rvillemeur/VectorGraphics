@@ -94,7 +94,8 @@ BaselineOfVectorGraphics >> declareBackendPackagesOn: spec [
 			spec requires:
 					#( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
 					   'VectorGraphics-Canvas-Geometry'
-					   'VectorGraphics-Conformance' 'VectorGraphics-TrueType' ) ];
+					   'VectorGraphics-Conformance'
+					   'VectorGraphics-TrueType-Examples' ) ];
 		package: 'VectorGraphics-Canvas-Fonts-Tests'
 		with: [
 			spec requires:
