@@ -560,3 +560,44 @@ a reader.
 `VectorGraphics-TrueType-Tests` 371, `VGArchitectureTest` 79, `VectorGraphics-Text-Tests` 23,
 `VectorGraphics-Canvas-Fonts-Tests` 48. The package holds 47 classes and the whole suite 1353 tests
 over 113 concrete classes.
+
+### The mutation analysis of the three classes, and the trap in it
+
+MuTalk was run over `TTCmapFormatFourSegment` and `VGCharacterMap` against `TTFontParserTest` and
+`VGCharacterMapTest`. The honest figure is **74, over 723 mutants, with 182 alive and no test
+excluded**. Of the survivors, 143 are in the three inspector views and 19 in `summaryFacts`, which
+is the prose of a tab rather than behaviour; of the 20 left, two were real and are now pinned:
+
+- `VGCharacterMap class >> codePointLabelOf:` survived `digits size < 3`, because no test labelled a
+  code point of three digits — the one case where the padding does work on both sides of the string.
+  `testACodePointIsLabelledInHexadecimalOfAtLeastFourDigits` now asserts `U+02FF` as well.
+- `VGCharacterMap >> runs` survived increasing and decreasing the `0` its scan starts from, because
+  every fixture of that class left slot one empty, so a scan beginning at one covered them all.
+  `testAMapThatCoversCodePointZeroCountsItAmongItsRuns` maps U+0000 and holds the runs, the mapped
+  code points, the count and both ends to it.
+
+The remaining eighteen are equivalent mutants: `OrderedCollection new` to a subclass, `start := nil`
+nullified where it is already nil, `ifEmpty: [ nil ]` to `ifEmpty: nil`, `String` to `ByteString` or
+`WideString`, and `digits size < 5`, which answers the same string for every code point.
+
+**Two traps cost most of the session, and both are about believing a score.** Write them down so the
+next run does not pay again.
+
+- **MuTalk's default test filter excludes any test that takes longer than 3 ms.** The default is
+  `MTCompositeTestFilter` over `MTRedTestFilter` and `MTTimeTestFilter`, and the time filter's
+  default is three milliseconds. `testAMapReachingAboveTheBasicMultilingualPlaneSaysSo` builds two
+  arrays of 65537 slots, so it was dropped, and every mutant of the plane boundary was reported
+  alive although the test kills it. Pass the filter explicitly:
+  `testFilter: (MTCompositeTestFilter new filters: { MTRedTestFilter new. MTTimeTestFilter new maxDuration: 30 seconds })`,
+  and read `generalResult excludedTests size` — it must be 0 — before reading the score.
+- **Do not fork a mutation run at a low priority.** The first run, forked at priority 40, crashed the
+  image outright, and the run after it reported survivors in `printOn:` and `codePointCount` that a
+  hand-installed mutant kills in one send. Run the analysis in the foreground, and keep
+  `classesToMutate` and `methodsToMutate` small enough that it finishes there.
+- `TTCmapTableParser` was left out of the analysis. Mutating the offset arithmetic of a table reader
+  makes it seek and allocate on nonsense figures while the tests read real fonts of the machine,
+  which is the shape of the crash that opened the session. It needs a run of its own, in an image
+  nothing else is using, and `TTFontParserTest` cut down to the byte-fixture tests that read no file.
+
+A survivor in a view is not a gap worth closing by assertion: the fault it describes is a label a
+reader would notice at once. The view tests hold what the tabs state, and that is where this stops.
