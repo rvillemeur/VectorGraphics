@@ -78,7 +78,7 @@ Four things about the counts and the runs are worth knowing before trusting eith
   and `-Vulkan-Tests` 36 of which 27. The rest are fixtures and the manifest.
 - A package-level count of *tests* double-counts an abstract `TestCase` with concrete subclasses
   (`VGTiledFrameTestCase`), so ask a concrete class for `testSelectors size` when the number
-  matters. Asked that way the suite is 1340 tests over 113 concrete classes.
+  matters. Asked that way the suite is 1353 tests over 113 concrete classes.
 - `VGBlocExamplesTest` and `VGVulkanExamplesTest` define no test of their own: they subclass
   `VGCairoExamplesTest` and override `exampleHolders`, so their tests are inherited and
   `testSelectors` answers zero for them.

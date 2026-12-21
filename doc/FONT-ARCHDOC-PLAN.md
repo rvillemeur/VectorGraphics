@@ -493,3 +493,70 @@ One test changed in the whole review, and only in what it compares:
 `testARunEndsWhereTheCodePointsOrTheGlyphsStopFollowingOneAnother` now compares
 `VGCharacterMapRun` objects rather than Arrays of three. `VGCharacterMapTest` holds twelve tests,
 and the reader's suite 355.
+
+## 13. The second review of 2026-12-21, after the carried `.otf`
+
+The font-fixture work of section 11 was reviewed the same way once its tests were green. Five points
+were diagnosed, two were taken, and three were declined under the rule of three. The declined ones
+are written down so the question is not reopened without a new reason.
+
+### What was taken
+
+- **One story, told in one place.** The three facts of the OpenType fixture — the carried file comes
+  first, a Metacello image falls back on a scan of the machine, and a `.otf` holding `CFF2` is
+  refused — were written out in seven comments and in `resources/fonts/README.md`. Six of the seven
+  were on methods that only delegate, so a retelling could drift from the method that decides.
+  `TrueTypeExamples class >> openTypeFontPath` keeps the whole story, because it is the decision, and
+  each of the others now names it in a line and says only what is its own: `TTReachableFonts`, that
+  a gate needs a font of Type 2 charstrings and skips without one; `VGScaledFontExamples`, that it
+  also asks whether a face is built, which is the question `CFF2` answers no to; the two test
+  fixtures, which door they go through. Comments only, no behaviour.
+- **A format 4 segment became an object.** `TTCmapTableParser` read the segments of a format 4
+  subtable into `Array`s of four slots and then asked them for `segment first`, `segment second`,
+  `segment third` and `segment last` — the start code, the end code, the delta and the range offset,
+  named nowhere. `TTCmapFormatFourSegment`, in the `Reading` tag, holds the four under their own
+  names and answers `codePoints`, `codePointCount` and `mapsByDeltaAlone`, which is the one question
+  the glyph arithmetic asks and is a range offset of zero.
+
+  Two things followed from the object that the diagnosis had not asked for. The glyph array base no
+  longer travels as a keyword through three methods: `readFormatFourGlyphArrayPositionsInto:`
+  computes it from the slot the offset was read from, `glyphPositionOf:` does the
+  two-bytes-per-code-point arithmetic on the segment, and `parseFormatFour` is two sends. And the
+  two critics this section's first review declined — the length and the cyclomatic complexity of
+  `parseFormatFour`, left then as "its own task" — are gone, with `run_critics` clean on the parser.
+
+  The parse throws the segments away, so `formatFourSegments` and `formatFourSegmentsAt:` are how a
+  reader sees them; the first walks the subtable directory, answers no segment for a table carrying
+  none, and leaves the parser where it was.
+  `TrueTypeExamples class >> widestFormatFourSegmentOfATrueTypeFont` and
+  `TTCmapFormatFourSegment >> inspectorSegment:` are the example and the view of the new class, both
+  under test. The two characterisation tests of the format, which pin the bytes of a subtable
+  mapping by delta and of one mapping through a glyph array, passed unchanged throughout.
+
+### The defect the review turned up
+
+`VGCharacterMapRun >> summaryFacts` labelled a code point with `printStringBase: 16 nDigits: 4`,
+whose answer is **cut** to the digits asked for rather than padded to them. U+1F600 therefore read as
+`U+F600`, and the format 12 map — the one format of this reader that reaches above the Basic
+Multilingual Plane — is exactly where such a code point comes from. The label is now
+`VGCharacterMap class >> codePointLabelOf:`, which pads to four digits and gives a longer code point
+the digits it needs; the run and the segment both use it. The failing test was written before the
+method, which is how the cut was seen at all: the old suite had never shown an astral code point to
+a reader.
+
+### Declined, and why
+
+- **`openTypeFontPath` answers a `String` while the doors around it answer a `FileReference`.** The
+  `…Path` selectors of `TrueTypeExamples class` all answer strings, and after the comment cut two
+  conversions are left, one per side of the route. Changing the family is wider than the gain.
+- **`repositoryFontPathNamed:` followed by an existence check, in five senders.** The two shapes are
+  deliberate: an example answers nil for either, while a test skips for "no checkout" and fails for
+  "the checkout has lost the file". Folding the existence check into the lookup would destroy that
+  distinction.
+- **Extracting the fixture locator out of `TrueTypeExamples class`.** The class does carry two
+  responsibilities, the examples and the project's font-fixture locator, but the locator has two
+  clients outside its own package. Wait for a third, then move it whole.
+
+`VectorGraphics-TrueType-Tests` 371, `VGArchitectureTest` 79, `VectorGraphics-Text-Tests` 23,
+`VectorGraphics-Canvas-Fonts-Tests` 48. The package holds 47 classes and the whole suite 1353 tests
+over 113 concrete classes.
