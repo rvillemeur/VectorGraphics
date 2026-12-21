@@ -23,6 +23,22 @@ Class {
 	#tag : 'Reading'
 }
 
+{ #category : 'printing' }
+VGCharacterMap class >> codePointLabelOf: aCodePoint [
+	"A code point as the Unicode standard writes it, which is how every tab and every printString
+	 of this reader shows one: U+ and hexadecimal, four digits at least. A code point above the
+	 Basic Multilingual Plane takes the digits it needs, which is why the padding is written here
+	 rather than left to printStringBase:nDigits:, whose answer is cut to the digits asked for."
+
+	| digits |
+	digits := aCodePoint printStringBase: 16.
+	^ 'U+'
+	  ,
+		  (digits size < 4
+			   ifTrue: [ (String new: 4 - digits size withAll: $0) , digits ]
+			   ifFalse: [ digits ])
+]
+
 { #category : 'instance creation' }
 VGCharacterMap class >> mapping: anArray format: aFormatWord platform: aPlatformId encoding: anEncodingId [
 	"The map an array of slots states, named by the subtable it was read from. The array holds

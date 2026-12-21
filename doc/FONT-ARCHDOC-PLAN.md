@@ -15,7 +15,7 @@ beside it.
 | Package | Classes | Part in the route |
 |---|---|---|
 | `VectorGraphics-Canvas-Fonts` | 12 | The font objects proper: face, scaled font, options, glyph, atlas, mask, extents. |
-| `VectorGraphics-TrueType` | 46 | Reads an sfnt file: tables, character map, glyph outlines, CFF charstrings, the catalogue of installed families. |
+| `VectorGraphics-TrueType` | 47 | Reads an sfnt file: tables, character map, glyph outlines, CFF charstrings, the catalogue of installed families. |
 | `VectorGraphics-Bloc-Text` | 8 | The Bloc and Alexandrie side: canvas, renderer, offscreen, text context, the Cairo adapter, the font manager. |
 | `VectorGraphics-Bloc-FontEngine` | 1 | `VGFontEngine`, which writes the two image slots and takes them back. |
 

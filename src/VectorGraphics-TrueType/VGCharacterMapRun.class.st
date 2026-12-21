@@ -125,14 +125,14 @@ VGCharacterMapRun >> setFrom: aCodePoint to: anotherCodePoint glyphIdOfFirst: aG
 	glyphIdOfFirst := aGlyphId
 ]
 
-{ #category : 'inspecting' }
+{ #category : 'accessing' }
 VGCharacterMapRun >> summaryFacts [
 	"The facts of the run, as the rows of the two-column table a reader is shown. Every figure
 	 is asked of the run itself, so a test reads the same figures the inspector tab does."
 
-	^ { 
-		  ('First code point' -> ('U+' , (from printStringBase: 16 nDigits: 4))).
-		  ('Last code point' -> ('U+' , (to printStringBase: 16 nDigits: 4))).
+	^ {
+		  ('First code point' -> (VGCharacterMap codePointLabelOf: from)).
+		  ('Last code point' -> (VGCharacterMap codePointLabelOf: to)).
 		  ('Code points' -> self codePointCount printString).
 		  ('Glyph of the first' -> glyphIdOfFirst printString).
 		  ('Glyph of the last' -> self glyphIdOfLast printString) }

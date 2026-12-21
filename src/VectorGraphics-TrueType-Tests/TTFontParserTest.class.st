@@ -18,6 +18,38 @@ Class {
 }
 
 { #category : 'fixtures' }
+TTFontParserTest >> bytesOfAFormatFourSubtableThroughAGlyphArray [
+	"A cmap table of one Windows subtable of format 4, holding one segment from $F to $H with a
+	 delta of 100 and a range offset of 2, whose glyph array states glyph 7 for $F, a hole for $G
+	 and glyph 9 for $H. testCmapProcessReadsAFormatFourSegmentThroughItsGlyphArray writes the
+	 same bytes out line by line, because what that test pins is the bytes themselves."
+
+	| bytes |
+	bytes := ByteArray new: 42.
+	self putUShort: 0 at: 1 in: bytes. "cmap version"
+	self putUShort: 1 at: 3 in: bytes. "one subtable"
+	self putUShort: 3 at: 5 in: bytes. "Windows platform"
+	self putUShort: 1 at: 7 in: bytes. "basic multilingual plane"
+	self putULong: 12 at: 9 in: bytes. "the subtable begins at byte 13"
+	self putUShort: 4 at: 13 in: bytes. "format 4: segment mapping"
+	self putUShort: 30 at: 15 in: bytes. "length, which the reader does not use"
+	self putUShort: 0 at: 17 in: bytes. "language"
+	self putUShort: 2 at: 19 in: bytes. "twice the segment count: one segment"
+	self putUShort: 0 at: 21 in: bytes. "searchRange, which the reader skips"
+	self putUShort: 0 at: 23 in: bytes. "entrySelector, which the reader skips"
+	self putUShort: 0 at: 25 in: bytes. "rangeShift, which the reader skips"
+	self putUShort: 72 at: 27 in: bytes. "the segment ends at $H"
+	self putUShort: 0 at: 29 in: bytes. "reservedPad"
+	self putUShort: 70 at: 31 in: bytes. "the segment starts at $F"
+	self putShort: 100 at: 33 in: bytes. "the delta"
+	self putUShort: 2 at: 35 in: bytes. "the glyph array begins right after this offset"
+	self putUShort: 7 at: 37 in: bytes. "$F is drawn by glyph 7"
+	self putUShort: 0 at: 39 in: bytes. "$G is a hole in the segment"
+	self putUShort: 9 at: 41 in: bytes. "$H is drawn by glyph 9"
+	^ bytes
+]
+
+{ #category : 'fixtures' }
 TTFontParserTest >> characterMapOfSlots: anArray [
 	"A VGCharacterMap over slots written by hand, named as the commonest subtable a desktop font
 	 carries: segment mapping, Windows, the Basic Multilingual Plane. The tests that build their
@@ -62,6 +94,62 @@ TTFontParserTest >> putUShort: value at: pos in: bytes [
 
 	bytes at: pos put: ((value bitShift: -8) bitAnd: 255).
 	bytes at: pos + 1 put: (value bitAnd: 255)
+]
+
+{ #category : 'tests - cmap' }
+TTFontParserTest >> testAFormatFourSegmentNamesItsCodesItsDeltaAndWhetherItMapsByDeltaAlone [
+	"The four fields a format 4 subtable stores per segment, under their own names, and the one
+	 question the glyph arithmetic asks of them: a range offset of zero means the segment maps a
+	 code point by its delta and reads no glyph array at all."
+
+	| byDelta throughTheArray |
+	byDelta := TTCmapFormatFourSegment new
+		           startCode: 65;
+		           endCode: 66;
+		           delta: -20;
+		           rangeOffset: 0;
+		           yourself.
+	throughTheArray := TTCmapFormatFourSegment new
+		                   startCode: 70;
+		                   endCode: 72;
+		                   delta: 100;
+		                   rangeOffset: 2;
+		                   yourself.
+	self assert: byDelta startCode equals: 65.
+	self assert: byDelta endCode equals: 66.
+	self assert: byDelta delta equals: -20.
+	self assert: byDelta rangeOffset equals: 0.
+	self assert: byDelta mapsByDeltaAlone.
+	self deny: throughTheArray mapsByDeltaAlone.
+	self assert: throughTheArray codePointCount equals: 3.
+	self
+		assert: (throughTheArray codePoints collect: [ :each | each ]) asArray
+		equals: #( 70 71 72 )
+]
+
+{ #category : 'tests - cmap' }
+TTFontParserTest >> testAFormatFourSegmentPrintsItsRangeAndHowItMaps [
+	"A segment is read in a list of hundreds, so it says its range and which of the two ways it
+	 maps. The code points are printed in hexadecimal, which is how a font's documentation and
+	 the Unicode standard write them."
+
+	self
+		assert: (TTCmapFormatFourSegment new
+				 startCode: 65;
+				 endCode: 90;
+				 delta: -20;
+				 rangeOffset: 0;
+				 yourself) printString
+		equals: 'U+0041..U+005A by delta -20'.
+	self
+		assert: (TTCmapFormatFourSegment new
+				 startCode: 16r3042;
+				 endCode: 16r3042;
+				 delta: 100;
+				 rangeOffset: 2;
+				 glyphArrayBase: 37;
+				 yourself) printString
+		equals: 'U+3042..U+3042 through its glyphs at 37'
 ]
 
 { #category : 'tests - cmap' }
@@ -914,6 +1002,87 @@ TTFontParserTest >> testTheCarriedFormatTwelveFontMapsItsCodePoints [
 	self assert: (map glyphIdAt: 16r3042) equals: 26.
 	self assert: (map glyphIdAt: 16r0041) equals: 0.
 	self deny: map reachesBeyondTheBasicMultilingualPlane
+]
+
+{ #category : 'tests - cmap' }
+TTFontParserTest >> testTheParserFindsTheFormatFourSubtableOfTheTableItself [
+	"A reader of the table asks for its format 4 segments without knowing where the subtable
+	 lies: the parser walks its own directory. A table carrying no format 4 subtable answers no
+	 segment rather than raising, and the walk leaves the parser where it found it, so a parse
+	 after the question reads the same map."
+
+	| bytes parser cmap ofAnotherFormat |
+	bytes := self bytesOfAFormatFourSubtableThroughAGlyphArray.
+	parser := TTCmapTableParser on: (TTFontTableDirEntry onBytes: bytes).
+	self
+		assert: (parser formatFourSegments collect: [ :each | each printString ])
+			asArray
+		equals: #( 'U+0046..U+0048 through its glyphs at 37' ).
+	cmap := parser process.
+	self assert: (cmap glyphIdAt: 70) equals: 107.
+	ofAnotherFormat := self bytesOfAFormatFourSubtableThroughAGlyphArray.
+	self putUShort: 6 at: 13 in: ofAnotherFormat. "format 6, not 4"
+	self
+		assert: (TTCmapTableParser on:
+				 (TTFontTableDirEntry onBytes: ofAnotherFormat)) formatFourSegments
+			asArray
+		equals: #(  )
+]
+
+{ #category : 'tests - cmap' }
+TTFontParserTest >> testTheSegmentViewStatesTheRangeTheCountAndHowTheSegmentMaps [
+	"The tab a reader opens on one segment of a format 4 subtable: its range in the notation of
+	 the standard, how many code points it covers, its delta, and where its glyphs lie — or that
+	 it keeps none, which is what a range offset of zero says. The figures are asked of the
+	 segment, so the tab cannot state a range the segment does not have."
+
+	| segment presenter rows |
+	segment := (TTCmapTableParser on:
+		            (TTFontTableDirEntry onBytes:
+			             self bytesOfAFormatFourSubtableThroughAGlyphArray))
+		           formatFourSegments first.
+	presenter := (StInspectionContext new
+		              inspectedObject: segment;
+		              methodSelector: #inspectorSegment:;
+		              yourself) basicNewInspectionPresenter:
+		             (SpPresenterBuilder newApplication: SpApplication new).
+	rows := Dictionary new.
+	presenter items do: [ :item | rows at: item key put: item value ].
+	self assert: (rows at: 'First code point') equals: 'U+0046'.
+	self assert: (rows at: 'Last code point') equals: 'U+0048'.
+	self assert: (rows at: 'Code points') equals: '3'.
+	self assert: (rows at: 'Delta') equals: '100'.
+	self assert: (rows at: 'Glyphs') equals: 'at 37, two bytes each'.
+	self
+		assert: ((TTCmapFormatFourSegment new
+				  startCode: 65;
+				  endCode: 90;
+				  delta: -20;
+				  rangeOffset: 0;
+				  yourself) summaryFacts detect: [ :each | each key = 'Glyphs' ])
+			value
+		equals: 'none of its own: it maps by its delta'
+]
+
+{ #category : 'tests - cmap' }
+TTFontParserTest >> testTheSegmentsOfAFormatFourSubtableCarryTheirCodesDeltaAndGlyphArrayBase [
+	"What the reader saw in a format 4 subtable, segment by segment, which is what the parse then
+	 does the glyph arithmetic from. The fixture states one segment from $F to $H with a delta of
+	 100 and a range offset of 2, and the glyph of its start code lies at byte 37: the slot the
+	 offset was read from, byte 35, plus the offset itself."
+
+	| entry segments |
+	entry := TTFontTableDirEntry onBytes:
+		         self bytesOfAFormatFourSubtableThroughAGlyphArray.
+	segments := (TTCmapTableParser on: entry) formatFourSegmentsAt: 13.
+	self assert: segments size equals: 1.
+	self assert: segments first startCode equals: 70.
+	self assert: segments first endCode equals: 72.
+	self assert: segments first delta equals: 100.
+	self assert: segments first rangeOffset equals: 2.
+	self deny: segments first mapsByDeltaAlone.
+	self assert: segments first glyphArrayBase equals: 37.
+	self assert: (segments first glyphPositionOf: 72) equals: 41
 ]
 
 { #category : 'tests - cmap' }

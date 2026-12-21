@@ -765,3 +765,30 @@ TrueTypeExamples class >> trueTypeFontPath [
 
 	^ self installedFontPathEndingWith: '.ttf'
 ]
+
+{ #category : 'examples - reading' }
+TrueTypeExamples class >> widestFormatFourSegmentOfATrueTypeFont [
+	"One click: the segment covering the most code points of the format 4 character map of a font
+	 installed on this machine. A format 4 subtable states the Basic Multilingual Plane as runs of
+	 code points, each with a delta or a glyph array of its own, and the widest run of a Latin
+	 font is usually the Latin block itself. Answers nil in an image with no installed TrueType
+	 font, and nil as well for a font whose only character map is of another format.
+
+	 TrueTypeExamples widestFormatFourSegmentOfATrueTypeFont inspect"
+
+	<sampleInstance>
+	<needsAFixtureThisImageMayLack: 'a TrueType font installed on this machine, carrying a character map of format 4'>
+	| path directory segments |
+	path := self trueTypeFontPath.
+	path ifNil: [ ^ nil ].
+	directory := TTFontReader
+		             buildTableDirectory:
+		             (path asFileReference binaryReadStreamDo: [ :stream |
+			              stream contents ])
+		             offset: 0.
+	segments := (TTCmapTableParser on: (directory at: 'cmap'))
+		            formatFourSegments.
+	^ segments
+		  ifEmpty: [ nil ]
+		  ifNotEmpty: [ segments detectMax: [ :each | each codePointCount ] ]
+]

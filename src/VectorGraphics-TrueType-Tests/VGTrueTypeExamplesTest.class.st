@@ -100,10 +100,11 @@ VGTrueTypeExamplesTest >> testAKeptPathThatNoLongerNamesAFileIsFoundAgain [
 { #category : 'tests' }
 VGTrueTypeExamplesTest >> testAnExampleThatNeedsAFixtureThisImageMayLackSaysWhichFixture [
 	"The pragma that lets an example answer nil is also the only place a reader is told what is
-	 missing, so an empty reason would make the gates silent for nothing. Three examples of the
-	 reader carry it today: the CFF glyph source, and the format 12 character map with the longest
-	 run of it. All three now read a font this repository carries, so what the image may lack is a
-	 checkout of it rather than an installed font."
+	 missing, so an empty reason would make the gates silent for nothing. Four examples of the
+	 reader carry it today: the CFF glyph source, the format 12 character map with the longest run
+	 of it, and the widest segment of a format 4 map. The first three read a font this repository
+	 carries, so what the image may lack is a checkout of it; the fourth reads a font of the
+	 machine, which an image may have none of."
 
 	| marked |
 	marked := self allExampleMethods select: [ :each | self mayAnswerNil: each ].
@@ -111,7 +112,8 @@ VGTrueTypeExamplesTest >> testAnExampleThatNeedsAFixtureThisImageMayLackSaysWhic
 		assert: (marked collect: [ :each | each selector ]) asSortedCollection asArray
 		equals:
 			#( #cffGlyphSource #characterMapOfAFormatTwelveFont
-			   #longestRunOfAFormatTwelveFont ).
+			   #longestRunOfAFormatTwelveFont
+			   #widestFormatFourSegmentOfATrueTypeFont ).
 	marked do: [ :each |
 		self
 			deny: (each pragmaAt: #needsAFixtureThisImageMayLack:) arguments first trimBoth isEmpty

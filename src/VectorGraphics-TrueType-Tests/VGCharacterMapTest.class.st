@@ -22,6 +22,18 @@ VGCharacterMapTest >> mapOfSlots: anArray [
 ]
 
 { #category : 'tests' }
+VGCharacterMapTest >> testACodePointIsLabelledInHexadecimalOfAtLeastFourDigits [
+	"How this reader writes a code point wherever one is shown to a reader: the way the Unicode
+	 standard writes it, four digits at least and more where the code point needs them, which a
+	 code point above the Basic Multilingual Plane does."
+
+	self assert: (VGCharacterMap codePointLabelOf: 65) equals: 'U+0041'.
+	self assert: (VGCharacterMap codePointLabelOf: 16r3042) equals: 'U+3042'.
+	self assert: (VGCharacterMap codePointLabelOf: 16r1F600) equals: 'U+1F600'.
+	self assert: (VGCharacterMap codePointLabelOf: 0) equals: 'U+0000'
+]
+
+{ #category : 'tests' }
 VGCharacterMapTest >> testACodePointIsReadFromTheSlotAfterIt [
 	"The mapping holds one slot per code point and code point zero is the first, so the glyph of
 	 a code point sits one slot further on. Every caller of this project asked that arithmetic of

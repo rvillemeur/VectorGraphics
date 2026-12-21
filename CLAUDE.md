@@ -100,7 +100,7 @@ packages and the counts are what `package definedClasses size` answers, so a man
 | `VectorGraphics` | 1 | The front page: the package comment and the Renraku rule configuration, no code |
 | `VectorGraphics-Engine` | 7 | The scan-line rasteriser, tag `Kernel`: the canvas and the three engines |
 | `VectorGraphics-Paths` | 15 | The SVG path commands, tag `Commands`, and the parser, tag `SVG` |
-| `VectorGraphics-TrueType` | 46 | Reading a `.ttf`: tags `Reading`, `Glyphs`, `Fonts` and `CFF`, the Type 2 charstring reader |
+| `VectorGraphics-TrueType` | 47 | Reading a `.ttf`: tags `Reading`, `Glyphs`, `Fonts` and `CFF`, the Type 2 charstring reader |
 | `VectorGraphics-Text` | 1 | The glue that draws a string with the engine: extension methods only |
 | `VectorGraphics-Canvas` | 42 | The canvas that replaces Cairo: `Surface`, `Context`, `Display list`, `Paint`, `Pattern`, `Compositing`, `Export`, `Inventory`, `Skeleton` |
 | `VectorGraphics-Canvas-Geometry` | 5 | What a path and a transform are, with no renderer: `VGCairoMatrix`, tag `Matrix`, and `VGPath`, `VGPathBuilder`, `VGSubPath`, tag `Path`. A leaf, so geometry can be built in an image holding nothing else |
