@@ -38,13 +38,13 @@ Class {
 
 { #category : 'declarations' }
 VGFontRouteRecording class >> classNameOfHandOff: aSelector [
-	"The name of the class the declared hand-off of this selector sits on, or nil when no
-	 declaration names it. The pairs name one class per selector, which is what lets a recorded
-	 hand-off, which carries a selector alone, be read back as a method."
+	"The name of the class the declared crossing of this selector sits on, or nil when no
+	 declaration names it. The declarations name one class per selector, which is what lets a
+	 recorded hand-off, which carries a selector alone, be read back as a method."
 
-	^ (self declaredHandOffPairs
+	^ (self declaredHandOffs
 		   detect: [ :each | each second = aSelector ]
-		   ifNone: [ nil ]) ifNotNil: [ :pair | pair first ]
+		   ifNone: [ nil ]) ifNotNil: [ :each | each first ]
 ]
 
 { #category : 'recording' }
@@ -65,31 +65,64 @@ VGFontRouteRecording class >> declaredHandOffMethods [
 
 { #category : 'declaring' }
 VGFontRouteRecording class >> declaredHandOffPairs [
-	"The methods this documentation records, one per crossing of a layer of the font route,
-	 as class name and selector pairs. They are named rather than searched for, because a
-	 search would quietly follow the route into whatever else it happened to reach; and
-	 they are pairs rather than compiled methods, because a method with a link on it is a
-	 recompiled copy, so the list is read afresh each time it is installed.
+	"The declared crossings as class name and selector pairs, which is what a reader asking
+	 which methods are recorded wants. Derived from #declaredHandOffs, so the pairs and the
+	 notes cannot disagree."
+
+	^ self declaredHandOffs collect: [ :each |
+		  {
+			  each first.
+			  each second } ]
+]
+
+{ #category : 'declaring' }
+VGFontRouteRecording class >> declaredHandOffs [
+	"The crossings this documentation records, one per layer of the font route: the class, the
+	 selector, and what the crossing is for. One list, because a class and a note kept in two
+	 lists keyed by the same selector are two lists that can disagree — a crossing added to one
+	 of them reads as a selector no class resolves, or as a row with no note.
+	 They are named rather than searched for, because a search would quietly follow the route
+	 into whatever else it happened to reach; and the class is a name rather than a compiled
+	 method, because a method with a link on it is a recompiled copy, so the list is read afresh
+	 each time it is installed. The note is kept once per method rather than once per recorded
+	 row, because the same method is crossed as many times as there are glyphs.
 	 The run crosses Bloc and Alexandrie, which this project may not edit. No production
 	 method is instrumented: the links are put on and taken off again by the recorder."
 
 	^ {
-		  #( VGFontManager detectFamilyName:slant:weight:stretch:ifNone: ).
-		  #( VGFontFace glyphIndexForCodePoint: ).
-		  #( VGFontFace outlineOfGlyphAt: ).
-		  #( VGScaledFont computeFontExtents ).
-		  #( VGScaledFont glyphsOf:size: ).
-		  #( VGScaledFont deviceContoursOfGlyphAt:underMatrix:at: ).
-		  #( VGScaledFont userSpaceContoursOfGlyphAt: ).
-		  #( VGGlyphAtlas maskForGlyph:phase:matrix:ifAbsentPut: ).
-		  #( VGAeTextFont poseOnAeContext: ).
-		  #( VGAeTextFont showGlyphs:size:onAeContext: ).
-		  #( VGAeTextFont cairoMaskForGlyph:atPhase:underMatrix:onAeContext: ).
-		  #( VGAeTextContext showGlyphs:size: ).
-		  #( VGAeTextContext getGlyphExtentsOf:size:into: ).
-		  #( AeCanvas drawGlyphs:font: ).
-		  #( BlTextElement aeDrawGeometryOn: ).
-		  #( BARenderer render: ) }
+		  { #VGFontManager. #detectFamilyName:slant:weight:stretch:ifNone:.
+		  'Bloc asks for a family by name, slant, weight and stretch; this project''s
+		   manager answers instead of FreeType''s' }.
+		  { #VGFontFace. #glyphIndexForCodePoint:.
+		  'a character becomes a glyph index, read from the cmap of the file' }.
+		  { #VGFontFace. #outlineOfGlyphAt:.
+		  'the contours of one glyph, read from the font file and cached on the face' }.
+		  { #VGScaledFont. #computeFontExtents.
+		  'the ascent, descent and height a line of this font needs' }.
+		  { #VGScaledFont. #glyphsOf:size:.
+		  'a run of glyphs is turned into the array a draw walks' }.
+		  { #VGScaledFont. #deviceContoursOfGlyphAt:underMatrix:at:.
+		  'the contours of a glyph placed by the matrix, in device space' }.
+		  { #VGScaledFont. #userSpaceContoursOfGlyphAt:.
+		  'the contours of a glyph at the font size, before any placing' }.
+		  { #VGGlyphAtlas. #maskForGlyph:phase:matrix:ifAbsentPut:.
+		  'the atlas answers a rasterised mask, or rasterises one for this phase' }.
+		  { #VGAeTextFont. #poseOnAeContext:.
+		  'this project''s font takes the seat Alexandrie keeps for a scaled font' }.
+		  { #VGAeTextFont. #showGlyphs:size:onAeContext:.
+		  'the glyphs of a run are drawn onto the Cairo context, one mask each' }.
+		  { #VGAeTextFont. #cairoMaskForGlyph:atPhase:underMatrix:onAeContext:.
+		  'one glyph becomes a Cairo surface the draw can blit' }.
+		  { #VGAeTextContext. #showGlyphs:size:.
+		  'Alexandrie''s text context hands the run to the posed font' }.
+		  { #VGAeTextContext. #getGlyphExtentsOf:size:into:.
+		  'the geometry of a laid out run, which Bloc measures a paragraph with' }.
+		  { #AeCanvas. #drawGlyphs:font:.
+		  'the canvas draws a run of glyphs with a font' }.
+		  { #BlTextElement. #aeDrawGeometryOn:.
+		  'a text element of the scene graph draws itself' }.
+		  { #BARenderer. #render:.
+		  'Bloc renders the space, which is where a frame of this route starts' } }
 ]
 
 { #category : 'instance creation' }
@@ -126,45 +159,11 @@ VGFontRouteRecording class >> fromRoute: aCollection [
 
 { #category : 'declaring' }
 VGFontRouteRecording class >> handOffNotes [
-	"One line per declared method, saying what the crossing is for. The note is kept once
-	 per method rather than once per recorded row, because the same method is crossed as
-	 many times as there are glyphs and a note repeated twelve times is a note that can
-	 disagree with itself."
+	"What each crossing is for, keyed by selector, for the row that shows it. Derived from
+	 #declaredHandOffs, so a crossing cannot be declared without its note."
 
-	^ Dictionary newFrom: {
-		  (#detectFamilyName:slant:weight:stretch:ifNone:
-		   -> 'Bloc asks for a family by name, slant, weight and stretch; this project''s
-		   manager answers instead of FreeType''s').
-		  (#glyphIndexForCodePoint:
-		   -> 'a character becomes a glyph index, read from the cmap of the file').
-		  (#outlineOfGlyphAt:
-		   -> 'the contours of one glyph, read from the font file and cached on the face').
-		  (#computeFontExtents
-		   -> 'the ascent, descent and height a line of this font needs').
-		  (#glyphsOf:size:
-		   -> 'a run of glyphs is turned into the array a draw walks').
-		  (#deviceContoursOfGlyphAt:underMatrix:at:
-		   -> 'the contours of a glyph placed by the matrix, in device space').
-		  (#userSpaceContoursOfGlyphAt:
-		   -> 'the contours of a glyph at the font size, before any placing').
-		  (#maskForGlyph:phase:matrix:ifAbsentPut:
-		   -> 'the atlas answers a rasterised mask, or rasterises one for this phase').
-		  (#poseOnAeContext:
-		   -> 'this project''s font takes the seat Alexandrie keeps for a scaled font').
-		  (#showGlyphs:size:onAeContext:
-		   -> 'the glyphs of a run are drawn onto the Cairo context, one mask each').
-		  (#cairoMaskForGlyph:atPhase:underMatrix:onAeContext:
-		   -> 'one glyph becomes a Cairo surface the draw can blit').
-		  (#showGlyphs:size:
-		   -> 'Alexandrie''s text context hands the run to the posed font').
-		  (#getGlyphExtentsOf:size:into:
-		   -> 'the geometry of a laid out run, which Bloc measures a paragraph with').
-		  (#drawGlyphs:font:
-		   -> 'the canvas draws a run of glyphs with a font').
-		  (#aeDrawGeometryOn:
-		   -> 'a text element of the scene graph draws itself').
-		  (#render:
-		   -> 'Bloc renders the space, which is where a frame of this route starts') }
+	^ Dictionary newFrom: (self declaredHandOffs collect: [ :each |
+			   each second -> each third ])
 ]
 
 { #category : 'declaring' }
