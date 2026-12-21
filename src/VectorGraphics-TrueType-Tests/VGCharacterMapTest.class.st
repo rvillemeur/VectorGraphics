@@ -25,9 +25,12 @@ VGCharacterMapTest >> mapOfSlots: anArray [
 VGCharacterMapTest >> testACodePointIsLabelledInHexadecimalOfAtLeastFourDigits [
 	"How this reader writes a code point wherever one is shown to a reader: the way the Unicode
 	 standard writes it, four digits at least and more where the code point needs them, which a
-	 code point above the Basic Multilingual Plane does."
+	 code point above the Basic Multilingual Plane does. The three-digit case is here because
+	 nothing else in the suite reaches it, and it is the one case where the padding does real
+	 work on both sides of the string."
 
 	self assert: (VGCharacterMap codePointLabelOf: 65) equals: 'U+0041'.
+	self assert: (VGCharacterMap codePointLabelOf: 16r2FF) equals: 'U+02FF'.
 	self assert: (VGCharacterMap codePointLabelOf: 16r3042) equals: 'U+3042'.
 	self assert: (VGCharacterMap codePointLabelOf: 16r1F600) equals: 'U+1F600'.
 	self assert: (VGCharacterMap codePointLabelOf: 0) equals: 'U+0000'
@@ -83,6 +86,21 @@ VGCharacterMapTest >> testAMapReachingAboveTheBasicMultilingualPlaneSaysSo [
 	near at: 16rFFFF + 1 put: 11.
 	self assert: (self mapOfSlots: far) reachesBeyondTheBasicMultilingualPlane.
 	self deny: (self mapOfSlots: near) reachesBeyondTheBasicMultilingualPlane
+]
+
+{ #category : 'tests' }
+VGCharacterMapTest >> testAMapThatCoversCodePointZeroCountsItAmongItsRuns [
+	"A font may map U+0000, and the scan of the slots starts there rather than at the first code
+	 point a desktop font happens to carry. Every other fixture of this class leaves slot one
+	 empty, so without this test a scan beginning at one would pass the whole suite."
+
+	| map |
+	map := self mapOfSlots: #( 7 8 0 ).
+	self assert: map runs equals: { (VGCharacterMapRun from: 0 to: 1 glyphIdOfFirst: 7) }.
+	self assert: map mappedCodePoints equals: #( 0 1 ).
+	self assert: map mappedCount equals: 2.
+	self assert: map lowestMappedCodePoint equals: 0.
+	self assert: map highestMappedCodePoint equals: 1
 ]
 
 { #category : 'tests' }
