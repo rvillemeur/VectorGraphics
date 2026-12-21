@@ -57,10 +57,13 @@ VGAeRendererTest >> setUp [
 { #category : 'running' }
 VGAeRendererTest >> tearDown [
 	"Both globals are put back by hand, because a test that installed either of them would
-	 otherwise decide how the rest of the image draws and finds its fonts."
+	 otherwise decide how the rest of the image draws and finds its fonts. The manager goes back
+	 through uninstallGloballyRestoring:, which forgets the one this project posed as well:
+	 ensureUpstreamHoldsMine reads that record at the next measurement and poses our manager
+	 again, beside whatever renderer is then in place."
 
 	BlHostRenderer preferableClass: previousRendererClass.
-	VGFontManager restoreUpstreamManager: previousFontManager.
+	VGFontManager uninstallGloballyRestoring: previousFontManager.
 	VGAeOffscreen resetInstance.
 	super tearDown
 ]
@@ -157,6 +160,22 @@ VGAeRendererTest >> testTheExportMethodsAreAStatedHoleOfThisRoute [
 		assertCollection: (VGRenderer class selectors reject: [ :each |
 				 VGAeRenderer class includesSelector: each ])
 		hasSameElements: self exportSelectorsWithNoOverrideYet
+]
+
+{ #category : 'tests' }
+VGAeRendererTest >> testTheHeadlessFrameExampleLeavesNoManagerOfOursPosedAnywhere [
+	"An example must leave the image as it found it, and this one poses a manager of ours to
+	 draw its frame. Putting back upstream's slot alone is not enough: VGFontManager keeps its
+	 own slot of what it posed, and ensureUpstreamHoldsMine acts on that slot at the next
+	 measurement, writing our manager back into upstream's while Bloc's own renderer is in
+	 place. A frame then resolves a face of ours and dies in AeCairoContext >> scaledFont:
+	 with VGFontFace doesNotUnderstand: #tfPointerAddress."
+
+	| upstreamBefore |
+	upstreamBefore := VGFontManager managerUpstreamHolds.
+	VGAeRendererExamples spaceWithTextDrawnIntoAPixelBuffer.
+	self assert: VGFontManager installedInstance equals: nil.
+	self assert: VGFontManager managerUpstreamHolds identicalTo: upstreamBefore
 ]
 
 { #category : 'tests' }

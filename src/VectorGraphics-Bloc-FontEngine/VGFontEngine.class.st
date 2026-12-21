@@ -109,14 +109,33 @@ VGFontEngine class >> uninstall [
 	"Give the image back the renderer and the manager that were in place when the route was
 	 posed, and forget them. Upstream's slot is written through VGFontManager's own writer
 	 rather than nilled, because an image that had already asked for a face held a manager
-	 there; ours goes to nil, which uninstallGlobally does on the way.
-	 Nothing was posed, nothing is given back: the two slots are then nil, and writing them
-	 would hand an image a renderer of nil."
+	 there; ours goes to nil on the way.
 
-	self isInstalled ifFalse: [ ^ self ].
-	VGFontManager uninstallGlobally.
-	VGFontManager restoreUpstreamManager: previousManager.
-	BlHostRenderer preferableClass: previousRenderer.
+	 Each half is given back on its own, because half a route is a state an image really gets
+	 into, and nothing else can take it out: a caller that poses a manager for the length of a
+	 frame and puts back only upstream's slot leaves ours recorded, and the next measurement
+	 poses it again beside a renderer of Bloc's own. Asking isInstalled here — an and of both
+	 halves — would refuse the one caller that can repair that image. isInstalled itself stays
+	 an and: the route is not posed in that state.
+
+	 A manager of ours recorded but no longer in upstream's slot is forgotten and nothing else
+	 is written, because the caller that left it there has already put back the manager that
+	 was in place, and ours is not what upstream should hold.
+
+	 Nothing of ours anywhere, nothing is given back: the two slots this class remembers an
+	 image by are then nil, and writing them would hand it a renderer of nil."
+
+	| managerIsPosed managerIsRecorded rendererIsOurs |
+	managerIsPosed := VGFontManager managerUpstreamHolds isKindOf: VGFontManager.
+	managerIsRecorded := VGFontManager installedInstance isNotNil.
+	rendererIsOurs := BlHostRenderer preferableClass == VGAeRenderer.
+	(managerIsPosed or: [ managerIsRecorded or: [ rendererIsOurs ] ]) ifFalse: [
+		^ self ].
+	managerIsPosed
+		ifTrue: [ VGFontManager uninstallGloballyRestoring: previousManager ]
+		ifFalse: [
+			managerIsRecorded ifTrue: [ VGFontManager forgetTheManagerIPosed ] ].
+	rendererIsOurs ifTrue: [ BlHostRenderer preferableClass: previousRenderer ].
 	previousRenderer := nil.
 	previousManager := nil.
 	VGAeOffscreen resetInstance.

@@ -339,6 +339,53 @@ VGFontEngineTest >> testTheRouteViewNamesWhatIsPosedAndWhatWasThereBefore [
 ]
 
 { #category : 'tests' }
+VGFontEngineTest >> testUninstallingForgetsAManagerRecordedButNoLongerInUpstreamsSlot [
+	"The other half-posed state, and the one an image is left in first: a manager of ours
+	 recorded in VGFontManager's own slot while upstream's slot holds a manager of its own,
+	 which is what a caller leaves behind when it puts back upstream's slot alone. Nothing is
+	 broken yet, and everything is about to be: ensureUpstreamHoldsMine reads that record at the
+	 next measurement and poses the manager again, this time beside a renderer of Bloc's own.
+	 So uninstall forgets the record too, and not only what is posed right now."
+
+	| upstreamBefore |
+	VGFontManager installGlobally.
+	upstreamBefore := VGFontManager restoreUpstreamManager: AeFontManager new.
+	upstreamBefore := VGFontManager managerUpstreamHolds.
+	self deny: VGFontEngine isInstalled.
+	self deny: VGFontManager installedInstance equals: nil.
+	VGFontEngine uninstall.
+	self assert: VGFontManager installedInstance equals: nil.
+	self assert: VGFontManager managerUpstreamHolds identicalTo: upstreamBefore
+]
+
+{ #category : 'tests' }
+VGFontEngineTest >> testUninstallingGivesBackAnImageWhereOnlyTheManagerHalfIsPosed [
+	"The state that broke an image: a manager of ours in upstream's slot with a renderer of
+	 Bloc's own, which is what an example or a test that poses the manager and puts back only
+	 upstream's slot leaves behind. Every measurement then resolves a face of ours and dies in
+	 AeCairoContext >> scaledFont: with VGFontFace doesNotUnderstand: #tfPointerAddress.
+	 Uninstall is the only door out of it, so it gives back the half that is ours and leaves the
+	 half that is not: the renderer here is Bloc's own and stays. isInstalled stays an and, since
+	 the route is not posed in this state and saying it is would be a lie."
+
+	| upstreamBefore rendererOfBlocsOwn |
+	upstreamBefore := VGFontManager managerUpstreamHolds.
+	rendererOfBlocsOwn := BlHostRenderer preferableClass.
+	self deny: rendererOfBlocsOwn identicalTo: VGAeRenderer.
+	VGFontManager installGlobally.
+	self deny: VGFontEngine isInstalled.
+	self
+		assert: VGFontManager managerUpstreamHolds
+		identicalTo: VGFontManager installedInstance.
+	VGFontEngine uninstall.
+	self assert: VGFontManager installedInstance equals: nil.
+	self assert: VGFontManager managerUpstreamHolds identicalTo: upstreamBefore.
+	self
+		assert: BlHostRenderer preferableClass
+		identicalTo: rendererOfBlocsOwn
+]
+
+{ #category : 'tests' }
 VGFontEngineTest >> testUninstallingGivesBackTheRendererAndTheManagerThatWereInPlace [
 	"The retreat is stated against what the image held, not against a route named in the
 	 code: an image already drawing through another renderer must find it again."

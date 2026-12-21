@@ -83,6 +83,20 @@ VGFontManager class >> forgetDefaultFaces [
 	sharedInstance := nil
 ]
 
+{ #category : 'installation' }
+VGFontManager class >> forgetTheManagerIPosed [
+	"Drop my record of the manager I posed, and touch upstream's slot not at all. The record is
+	 what ensureUpstreamHoldsMine acts on, so an image holding a manager of upstream's own while
+	 I still remember mine is one measurement away from a mixed route: a face of mine resolved
+	 for a canvas of Cairo's, which asks it for tfPointerAddress.
+
+	 Upstream's slot is left alone on purpose. A caller in that state has already put back the
+	 manager that was there, and writing it again would hand the image whatever this class
+	 remembered instead."
+
+	installedInstance := nil
+]
+
 { #category : 'testing' }
 VGFontManager class >> hasDefaultFaces [
 	"Whether the shared manager is built. Reads the slot rather than sending withDefaultFaces,
@@ -260,6 +274,23 @@ VGFontManager class >> uninstallGlobally [
 
 	installedInstance := nil.
 	AeFontManager globalInstance: nil
+]
+
+{ #category : 'installation' }
+VGFontManager class >> uninstallGloballyRestoring: aFontManagerOrNil [
+	"Stop being posed, and put back in upstream's slot whatever was there before: the two slots
+	 move together, which is the rule every caller that posed a manager for the length of a
+	 frame or a test got wrong.
+
+	 Restoring upstream's slot alone is not enough. The slot of mine, installedInstance, is my
+	 record of what I posed, and ensureUpstreamHoldsMine acts on that record alone: the next
+	 measurement writes my manager back into upstream's slot, while whatever renderer is now in
+	 place draws through it. With a renderer of Bloc's own that means a face of mine reaching
+	 AeCairoContext >> scaledFont:, which asks it for tfPointerAddress, a FreeType handle no
+	 face of mine has."
+
+	self forgetTheManagerIPosed.
+	self restoreUpstreamManager: aFontManagerOrNil
 ]
 
 { #category : 'instance creation' }

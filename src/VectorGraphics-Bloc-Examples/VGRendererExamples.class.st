@@ -80,7 +80,10 @@ VGRendererExamples class >> openWindowWithTextDrawnWithoutCairo [
 	 openWindowWithTextDrawnByCairo` because the same faces serve both.
 	 The window has to outlive this method, so the renderer and the font manager cannot be put
 	 back in an `ensure:`: a frame resolves its faces through `AeFontManager globalInstance`
-	 again on every repaint. They are put back when the window closes instead.
+	 again on every repaint. They are put back when the window closes instead, with
+	 `uninstallGloballyRestoring:`, which forgets the manager this project posed as well as
+	 putting back the one that was there: the record alone is enough for the next measurement to
+	 pose ours again, beside whatever renderer is then in place.
 	 The font directory Pharo ships is scanned on top of the manager's default faces, because
 	 that is where Cascadia Code is, which the scene names."
 
@@ -99,7 +102,7 @@ VGRendererExamples class >> openWindowWithTextDrawnWithoutCairo [
 	space root addChild: self textSceneInTwoSizes.
 	space addEventHandlerOn: BlSpaceClosedEvent doOnce: [ :event |
 		BlHostRenderer preferableClass: previousRenderer.
-		VGFontManager restoreUpstreamManager: previousManager.
+		VGFontManager uninstallGloballyRestoring: previousManager.
 		VGOffscreen resetInstance ].
 	space show.
 	^ space

@@ -14,6 +14,23 @@ Class {
 }
 
 { #category : 'examples' }
+VGFontEngineExamples class >> engineAfterTheRouteWasPosedAndGivenBackAgain [
+	<sampleInstance>
+	"The engine class again, after a full round trip: the route is posed and then given back in
+	 this method, so the Route tab reads as nothing installed, which is how the image was found.
+	 Giving it back is the part worth reading. Each half is returned on its own, and the manager
+	 this project posed is forgotten as well as unposed. A caller that puts back only the slot
+	 Bloc reads leaves this project's own record behind, and the next measurement poses the
+	 manager again beside whatever renderer is then in place; a face of ours then reaches a
+	 canvas of Cairo's, which asks it for a FreeType handle it has not got. The Route tab shows
+	 both halves, so a reader who opens this example sees that neither is left behind."
+
+	VGFontEngine install.
+	VGFontEngine uninstall.
+	^ VGFontEngine
+]
+
+{ #category : 'examples' }
 VGFontEngineExamples class >> engineWhoseTabsSayWhatTheRouteIsAndInWhichOrderItRuns [
 	<sampleInstance>
 	"The engine class itself, which is where both tabs of the font route live. The Route tab

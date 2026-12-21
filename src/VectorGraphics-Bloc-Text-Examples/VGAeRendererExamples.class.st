@@ -22,7 +22,10 @@ VGAeRendererExamples class >> openWindowWithTextDrawnByCairo [
 	 route. Click it and read the two lines; close the window and the image is as it was.
 	 The window has to outlive this method, so the renderer and the font manager cannot be put
 	 back in an `ensure:`: a frame resolves its faces through `AeFontManager globalInstance`
-	 again on every repaint. They are put back when the window closes instead.
+	 again on every repaint. They are put back when the window closes instead, with
+	 `uninstallGloballyRestoring:`, which forgets the manager this project posed as well as
+	 putting back the one that was there: the record alone is enough for the next measurement to
+	 pose ours again, beside whatever renderer is then in place.
 	 The font directory Pharo ships is scanned on top of the manager's default faces, because
 	 that is where Cascadia Code is, which the scene names."
 
@@ -41,7 +44,7 @@ VGAeRendererExamples class >> openWindowWithTextDrawnByCairo [
 	space root addChild: self textSceneInTwoSizes.
 	space addEventHandlerOn: BlSpaceClosedEvent doOnce: [ :event |
 		BlHostRenderer preferableClass: previousRenderer.
-		VGFontManager restoreUpstreamManager: previousManager.
+		VGFontManager uninstallGloballyRestoring: previousManager.
 		VGAeOffscreen resetInstance ].
 	space show.
 	^ space
@@ -70,7 +73,11 @@ VGAeRendererExamples class >> spaceWithTextDrawnIntoAPixelBuffer [
 	 Cairo rasterised every pixel and the glyphs came from our own scaled fonts. The Pixels tab
 	 of the inspector shows the frame that was drawn.
 	 The image's own choice of renderer and font manager are put back afterwards, because an
-	 example must leave the image it ran in as it found it."
+	 example must leave the image it ran in as it found it. The manager goes back through
+	 `uninstallGloballyRestoring:`, which forgets the one this project posed as well as putting
+	 back the one that was there: a record of ours left behind is read by
+	 `ensureUpstreamHoldsMine` at the next measurement, which poses our manager again beside a
+	 renderer of Bloc's own, and a face of ours then reaches `AeCairoContext >> scaledFont:`."
 
 	| previousRenderer previousManager space element |
 	previousRenderer := BlHostRenderer preferableClass.
@@ -95,7 +102,7 @@ VGAeRendererExamples class >> spaceWithTextDrawnIntoAPixelBuffer [
 		VGPixelBufferHost cleanUp.
 		VGAeOffscreen resetInstance.
 		BlHostRenderer preferableClass: previousRenderer.
-		VGFontManager restoreUpstreamManager: previousManager ]
+		VGFontManager uninstallGloballyRestoring: previousManager ]
 ]
 
 { #category : 'examples' }

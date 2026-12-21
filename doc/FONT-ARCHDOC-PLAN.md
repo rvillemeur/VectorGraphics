@@ -649,3 +649,70 @@ parsed face in a metaclass slot for the life of the image, so a face parsed befo
 changed `TTCmapTableParser >> process` still held an `Array` where a `VGCharacterMap` now goes, and
 three examples of the font route failed with `Array >> #glyphIdAt:`. Clearing the slot fixed it. A
 cached parse outlives the code that made it.
+
+## 15. Half a route, and why the image broke a measurement later
+
+A reader opened `VGFontEngineExamples class >> textSceneInTheDefaultFamily` and the Preview tab of
+the inspector raised. Four debuggers were waiting in the image, all with the same stack:
+`VGFontFace(Object) >> doesNotUnderstand: #tfPointerAddress`, sent from
+`AeCairoContext >> scaledFont:`, under `AeCanvas >> metricsFor:font:` and
+`BARenderer class >> offscreenMeasureTextParagraph:`. A face of this project had reached a canvas of
+Cairo's, which asks a face for its FreeType handle. No face of ours has one.
+
+The state the image was in says the rest. `BlHostRenderer preferableClass` was `BARenderer`, Bloc's
+own, while `AeFontManager globalInstance` held a `VGFontManager` and `VGFontManager
+installedInstance` held one as well. Half the route was ours and half was Bloc's, which is a state
+nothing in the project could repair: `VGFontEngine class >> uninstall` began by returning early
+unless `isInstalled` answered true, and `isInstalled` is an and of both halves.
+
+How the image got there was the actual defect, and it was in five callers. Each of them poses a
+manager for the length of a frame, a window or a test, and puts it back with
+`VGFontManager class >> restoreUpstreamManager:` alone:
+
+- `VGAeRendererExamples class >> spaceWithTextDrawnIntoAPixelBuffer`
+- `VGAeRendererExamples class >> openWindowWithTextDrawnByCairo`
+- `VGRendererExamples class >> openWindowWithTextDrawnWithoutCairo`
+- `VGAeRendererTest >> tearDown`
+- `VGRendererTest >> testTheWindowSceneDrawsTextOfTwoSizesInACatalogueFamily`
+
+`restoreUpstreamManager:` writes the slot Bloc reads and nothing else, so this project's own record,
+`installedInstance`, was left holding the manager that had just been unposed. That record is what
+`ensureUpstreamHoldsMine` acts on, and `VGAeCanvas >> prepareForSurface:`, `VGAeOffscreen >>
+ensureReady` and `VGFontManager class >> startUp:` all send it. The next measurement therefore
+posed our manager again, this time beside Bloc's renderer — and the measurement after that resolved
+a face of ours for a context of Cairo's.
+
+The leak was reproduced from a clean baseline before anything was changed, by running each suite in
+turn and printing the three globals after it. `VGFontEngineTest`, `VGFontManagerTest`,
+`VGFontManagerInstallationTest` and `VGFontRouteRecordingTest` all left the image as they found it;
+`VGFontRouteRecordingGateTest` left `installedInstance` holding a manager of ours, and
+`VGFontArchitectureTest` left it in upstream's slot too. All of them run
+`spaceWithTextDrawnIntoAPixelBuffer`, directly or as one of the examples of the font route.
+
+The fix is that the two slots move together.
+
+- `VGFontManager class >> forgetTheManagerIPosed` drops the record and touches upstream's slot not
+  at all, which is what a caller that has already put back the manager it found needs.
+- `VGFontManager class >> uninstallGloballyRestoring:` does both: forget the record, then write the
+  remembered manager back into upstream's slot. The five callers above now send this.
+- `restoreUpstreamManager:` is left as it is, because `poseFacesOfThisProject:during:` restores
+  upstream's slot while the engine is legitimately installed and must keep its record.
+- `VGFontEngine class >> uninstall` gives each half back on its own and returns early only when
+  neither half is ours, so it can take an image out of the broken state rather than refusing to act
+  on it. A manager recorded but no longer in upstream's slot is forgotten and nothing else is
+  written. `isInstalled` stays an and: the route is not posed in that state, and the Installation
+  view of `VGFontManager` already shows the two facts separately.
+
+Three tests state this. `VGFontEngineTest >>
+testUninstallingGivesBackAnImageWhereOnlyTheManagerHalfIsPosed` poses the manager half alone and
+asks for the image back. `VGFontEngineTest >>
+testUninstallingForgetsAManagerRecordedButNoLongerInUpstreamsSlot` covers the other half-posed
+shape, the one a leaking caller actually leaves: a record of ours with upstream's own manager in
+place. `VGAeRendererTest >> testTheHeadlessFrameExampleLeavesNoManagerOfOursPosedAnywhere` runs the
+example that leaked and asserts both slots afterwards. `VGFontEngineExamples class >>
+engineAfterTheRouteWasPosedAndGivenBackAgain` is the example of the round trip, and the Route tab
+of the engine is where a reader sees that neither half was left behind.
+
+Two of the five sites are test methods, which the standing rule says not to touch while refactoring.
+They were changed anyway, and said so before the work started: they are leak sites of the same
+defect, not tests pinning an implementation detail.

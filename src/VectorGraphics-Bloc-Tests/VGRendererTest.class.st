@@ -420,7 +420,7 @@ VGRendererTest >> testTheRendererNamesItself [
 	self deny: VGRenderer label equals: BARenderer label
 ]
 
-{ #category : 'tests - text' }
+{ #category : 'tests' }
 VGRendererTest >> testTheWindowSceneDrawsTextOfTwoSizesInACatalogueFamily [
 	"The sibling of the gate of unit 5.3, on the route where nothing of Cairo is used. The scene
 	 the window example shows is drawn here on a host with no window, because a real window
@@ -428,8 +428,12 @@ VGRendererTest >> testTheWindowSceneDrawsTextOfTwoSizesInACatalogueFamily [
 	 host lent, the scene names one family in two sizes, and the scaled fonts the frame resolved
 	 are faces of ours carrying that family at those two sizes.
 	 The font manager is this test's own business, since no other test of this class poses one:
-	 it is saved and written back by hand. The directory Pharo ships its fonts in is scanned on
-	 top of the manager's default faces, because that is where Cascadia Code is."
+	 it is saved and written back by hand, through uninstallGloballyRestoring:, which forgets
+	 the manager this project posed as well as putting back the one that was there. A record
+	 left behind is read by ensureUpstreamHoldsMine at the next measurement, which poses our
+	 manager again beside a renderer of Bloc's own.
+	 The directory Pharo ships its fonts in is scanned on top of the manager's default faces,
+	 because that is where Cascadia Code is."
 
 	| space scene drawn previousManager |
 	previousManager := VGFontManager managerUpstreamHolds.
@@ -461,7 +465,7 @@ VGRendererTest >> testTheWindowSceneDrawsTextOfTwoSizesInACatalogueFamily [
 		space close.
 		VGPixelBufferHost cleanUp.
 		VGOffscreen resetInstance.
-		VGFontManager restoreUpstreamManager: previousManager ]
+		VGFontManager uninstallGloballyRestoring: previousManager ]
 ]
 
 { #category : 'private' }
