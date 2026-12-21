@@ -65,11 +65,11 @@ What reads it:
   `TTFontMetadataReaderTest >> testAnOpenTypeFontThisImageReachesIsNamedAndNotRejected` ran only on
   a machine with such a font installed; they run wherever a checkout is.
 
-One gate still stands down with a checkout present:
-`VGCairoTextTest >> testAnInstalledOpenTypeFontDrawsItsGlyphs`, because the scaled-font layer asks
-its own question through `VGScaledFontExamples class >> openTypeFontFile`, and
-`VectorGraphics-Canvas-Fonts-Examples` may not name the reader's example package, which is where the
-checkout is found.
+- `VGScaledFontExamples class >> openTypeFontFile`, the scaled-font layer of the canvas, asks
+  `openTypeFontPath` the same question and keeps only its own: whether a face is built from the
+  file. That is why `VectorGraphics-Canvas-Fonts-Examples` names
+  `VectorGraphics-TrueType-Examples`. With it, `VGCairoTextTest >> testAnOpenTypeFontThisImageReachesDrawsItsGlyphs`
+  draws the letter a of this font instead of standing down.
 
 ## What is still missing
 

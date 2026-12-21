@@ -379,16 +379,25 @@ size, 241392 bytes, `OTTO` with a `CFF ` table and neither `glyf` nor `CFF2`. Th
 whole — 1464 glyphs, and the outline of glyph 5 has two contours — which
 `TTCffGlyphSourceTest >> testTheCarriedOpenTypeFontReadsItsCharstrings` now pins.
 
-Two gates that used to skip on a machine with no such font installed run wherever a checkout is:
-`TTFontReaderTest >> testAnOpenTypeFontThisImageReachesIsReadIntoADescription` and
-`TTFontMetadataReaderTest >> testAnOpenTypeFontThisImageReachesIsNamedAndNotRejected`. One still
-stands down: `VGCairoTextTest >> testAnInstalledOpenTypeFontDrawsItsGlyphs`, because the scaled-font
-layer asks the question itself, in `VGScaledFontExamples class >> openTypeFontFile`, and
-`VectorGraphics-Canvas-Fonts-Examples` may not name `VectorGraphics-TrueType-Examples`, which is
-where a checkout is found. Arming that one means either an edge between those two example packages,
-stated in `VGArchitectureTest class >> allowedDependencies` and in the baseline in the same commit,
-or a second copy of the checkout lookup, which is the one thing `repositoryFontPathNamed:` exists to
-prevent. The decision is the next one on this subject.
+Three gates that used to skip on a machine with no such font installed run wherever a checkout is:
+`TTFontReaderTest >> testAnOpenTypeFontThisImageReachesIsReadIntoADescription`,
+`TTFontMetadataReaderTest >> testAnOpenTypeFontThisImageReachesIsNamedAndNotRejected` and
+`VGCairoTextTest >> testAnOpenTypeFontThisImageReachesDrawsItsGlyphs`.
+
+The third needed a decision. The scaled-font layer of the canvas asked the question itself, in
+`VGScaledFontExamples class >> openTypeFontFile`, by scanning the machine, so it read a machine font
+while the reader read the carried one, and on a machine whose `.otf` files are all `CFF2` it read
+nothing at all. The two answers were a second copy of the checkout lookup, which is the one thing
+`repositoryFontPathNamed:` exists to prevent, or an edge from
+`VectorGraphics-Canvas-Fonts-Examples` to `VectorGraphics-TrueType-Examples`. The edge was chosen:
+`VGScaledFontExamples class >> openTypeFontFile` now sends `openTypeFontPath` and keeps only the
+question of its own layer, whether a face is built from the file, and an examples package naming
+another is the shape `VectorGraphics-Bloc-Text-Examples` already has. The edge to
+`VectorGraphics-TrueType` came off the same entry in exchange, because the catalogue is no longer
+named there: `VGArchitectureTest >> testEveryAllowedDependencyIsOneThePackageReallyMakes` said so.
+The red test that asked for all of it is
+`VGCairoTextTest >> testTheOpenTypeFontOfThisLayerIsTheOneTheReaderReaches`, which holds the two
+halves of the font route to the same file.
 
 The pragma still cannot come off either example: a Metacello load puts no file of the repository in
 the image, so `cffGlyphSource` stays nil-tolerant, and its reason now names the carried file as well
