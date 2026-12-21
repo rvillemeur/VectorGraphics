@@ -36,10 +36,13 @@ VGFrameProfileExamples class >> profileOfOneCard [
 
 { #category : 'examples' }
 VGFrameProfileExamples class >> sceneOfOneCard [
-	<sampleInstance>
 	"The element tree a profiled frame draws, laid out, with its text measured through this
-	 project's renderer. Nothing is drawn, so this is the cheap half of the example above."
+	 project's renderer. Nothing is drawn, so this is the cheap half of the example above.
+	 The root is a VGMeasuredScene, which is what makes the inspector Preview tab draw it: the
+	 tab goes through `asForm`, and a scene measured by this project cannot be drawn by the kit
+	 an image poses by default."
 
+	<sampleInstance>
 	| profile |
 	profile := VGFrameProfile new.
 	profile

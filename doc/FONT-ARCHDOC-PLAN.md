@@ -850,3 +850,59 @@ Two traps are worth writing down, because both cost a wrong answer first.
   the same memory on every access. `collect:` over one raises
   `AeCairoGlyphArray cannot have variable sized instances`, so `rows` collects by hand into an
   `OrderedCollection`, and the view test checks the dive by what it answers rather than by identity.
+
+## 18. Why the Preview tab of a profiled scene was empty
+
+A reader opened `VGFrameProfileExamples class >> sceneOfOneCard` and the inspector's Preview tab
+showed nothing. The scene draws: it draws through the kit that measured it, and the tab asked the
+other one.
+
+Bloc measures every text span during layout through `BlHostRenderer preferableClass`, and the span
+keeps the scaled font of the kit that measured it. The profile builds its scene inside
+`VGFrameProfile >> withRendererClass:during:`, which poses `VGRenderer`, so each label holds a
+`VGScaledFont` over a `VGFontFace`. Bloc's Preview tab is `BlElement >> inspectionPreview:`, which
+is `self asForm asMorph`, and `BlElement >> asForm` is
+`BlHostRenderer preferableClass newFormFrom: self`. In an image that never posed this project the
+posed kit is `BARenderer`, Alexandrie asks the face for its FreeType handle, and the morph dies on
+`Message not understood: VGFontFace >> #tfPointerAddress`. The same scene drawn with
+`VGRenderer newFormFrom:` answers a `120@100` form with 32768 pixel values, which is how the
+diagnosis was settled before anything was written.
+
+`VGFrameProfile >> withRendererClass:during:` already carried the general warning in its comment —
+"a span measured on one backend keeps that backend scaled font, which the other backend cannot
+draw" — and `VGFrameProfileTest` already held it for the two frames the profile times. What nobody
+had stated is that the scene is also handed to a reader, who draws it through an inspector tab
+rather than through a canvas.
+
+No test caught it on purpose. `VGCairoExamplesTest >> viewMethodsAReaderOpensOf:` says that on an
+object an example merely answers — a `Form`, a `BlElement` — the views of its own stack are no more
+this project's to gate than Pharo's are. The scene was a plain `BlElement`, so Bloc's Preview was
+outside the gate.
+
+The fix makes the scene this project's own object: `VGMeasuredScene`, a `BlElement` subclass in
+`VectorGraphics-Bloc`, tag `Elements`, beside `VGDrawnFrameElement`. It records the renderer class
+that measured it, and `asForm` poses `rendererClassForDrawing` — that class, or the posed one when
+nobody stamped it — for the length of the drawing, putting the posed class back afterwards, because
+it is global state of Bloc. `VGFrameProfile >> newSceneWithout:` builds its root as one, stamped
+with `BlHostRenderer preferableClass` at build time, which `withRendererClass:during:` has already
+set. Both frames are still timed by drawing on a canvas with `aeFullDrawOn:` and never through
+`asForm`, so no measurement moved.
+
+Making the scene ours also puts Bloc's own views inside the gate for that example. Asked now,
+`viewMethodsAReaderOpensOf:` on the scene answers `inspectorMeasurement:`, `inspectionPreview:`,
+`inspectionTree:`, `inspectionResizers:` and `inspectionUserData:`, so the bug the reader met is
+held by `VGBlocExamplesTest` from here on.
+
+Two notes on what the class may name. The Measurement view lists the measuring kit, the posed kit
+and the drawing kit, and its rows are plain associations rather than `VGInspectorRow`:
+`VGArchitectureTest >> testBlocStaysInsideItsAllowedDependencies` refused the first version with
+`'VGMeasuredScene >> inspectorMeasurement: -> VectorGraphics-Bloc-Text'`, and widening that entry
+would end the property it states, that `VectorGraphics-Bloc` names nothing of the cairo route since
+unit 3 of FONTS-LOAD-PLAN. The view asks `rendererClassForDrawing` for the third row rather than
+restating the rule, so the view and `asForm` cannot drift.
+
+The failing test written first is `VGFrameProfileTest >>
+testASceneDrawsItselfThroughBlocWhateverRendererTheImageHasPosed`, which errored with the message
+above. `VGMeasuredSceneTest`, in `VectorGraphics-Bloc-Tests`, states four facts from the class's own
+side: the drawing poses the measuring kit and puts the posed one back, a scene nobody stamped draws
+through the posed kit, a scene prints the kit that measured it, and the view fills every cell.

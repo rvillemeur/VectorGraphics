@@ -528,11 +528,15 @@ VGFrameProfile >> newSceneWithout: aSymbolOrNil [
 	 things that cost in a software rasteriser are all present — curved edges, a gradient read per
 	 pixel, a stroke outline, and glyphs through the atlas. Each of those four can be left out by
 	 name, which is how unit 3.13 prices it.
+	 The root is a VGMeasuredScene stamped with the renderer class that is posed while it is
+	 built, which is the kit measuring its text: a reader who opens it draws it through that kit
+	 and not through whichever one the image has posed.
 	 The layout is forced rather than settled by a space, because this tree is never attached to
 	 one: that is also what `BlElement >> aeAsForm` does with a detached element, so the critique
 	 Renraku raises here is the same one that method carries."
+
 	| root |
-	root := BlElement new
+	root := (VGMeasuredScene measuredBy: BlHostRenderer preferableClass)
 		        extent: extent;
 		        background: Color veryVeryLightGray;
 		        yourself.

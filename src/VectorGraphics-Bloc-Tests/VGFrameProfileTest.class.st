@@ -74,6 +74,25 @@ VGFrameProfileTest >> testAProfileThatHasNotRunNamesNoStage [
 ]
 
 { #category : 'tests' }
+VGFrameProfileTest >> testASceneDrawsItselfThroughBlocWhateverRendererTheImageHasPosed [
+	"Bloc's own Preview tab is `BlElement >> inspectionPreview:`, which is `self asForm asMorph`,
+	 and `asForm` draws through `BlHostRenderer preferableClass`. A reader opens the scene of an
+	 example in an image that never posed this project, so the scene has to draw itself through
+	 the renderer that measured its text rather than through whichever one is posed: Alexandrie
+	 drawing a VGFontFace fails with `tfPointerAddress` not understood, and the tab is empty."
+
+	| scene form previous |
+	scene := profile sceneForRendererClass: VGRenderer.
+	previous := BlHostRenderer preferableClass.
+	form := [
+	        BlHostRenderer preferableClass: BARenderer.
+	        scene asForm ] ensure: [
+		        BlHostRenderer preferableClass: previous ].
+	self assert: form extent equals: profile extent.
+	self assert: form bits asSet size > 1
+]
+
+{ #category : 'tests' }
 VGFrameProfileTest >> testASceneWithoutItsBorderCarriesNoStrokedCard [
 	"The variant unit 3.13 subtracts to price the stroke outlines of a frame: the same rounded
 	 rectangles and the same gradients, and no border on any of them."
