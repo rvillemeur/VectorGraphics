@@ -78,7 +78,7 @@ Four things about the counts and the runs are worth knowing before trusting eith
   and `-Vulkan-Tests` 36 of which 27. The rest are fixtures and the manifest.
 - A package-level count of *tests* double-counts an abstract `TestCase` with concrete subclasses
   (`VGTiledFrameTestCase`), so ask a concrete class for `testSelectors size` when the number
-  matters. Asked that way the suite is 1336 tests over 113 concrete classes.
+  matters. Asked that way the suite is 1340 tests over 113 concrete classes.
 - `VGBlocExamplesTest` and `VGVulkanExamplesTest` define no test of their own: they subclass
   `VGCairoExamplesTest` and override `exampleHolders`, so their tests are inherited and
   `testSelectors` answers zero for them.
@@ -100,7 +100,7 @@ packages and the counts are what `package definedClasses size` answers, so a man
 | `VectorGraphics` | 1 | The front page: the package comment and the Renraku rule configuration, no code |
 | `VectorGraphics-Engine` | 7 | The scan-line rasteriser, tag `Kernel`: the canvas and the three engines |
 | `VectorGraphics-Paths` | 15 | The SVG path commands, tag `Commands`, and the parser, tag `SVG` |
-| `VectorGraphics-TrueType` | 45 | Reading a `.ttf`: tags `Reading`, `Glyphs`, `Fonts` and `CFF`, the Type 2 charstring reader |
+| `VectorGraphics-TrueType` | 46 | Reading a `.ttf`: tags `Reading`, `Glyphs`, `Fonts` and `CFF`, the Type 2 charstring reader |
 | `VectorGraphics-Text` | 1 | The glue that draws a string with the engine: extension methods only |
 | `VectorGraphics-Canvas` | 42 | The canvas that replaces Cairo: `Surface`, `Context`, `Display list`, `Paint`, `Pattern`, `Compositing`, `Export`, `Inventory`, `Skeleton` |
 | `VectorGraphics-Canvas-Geometry` | 5 | What a path and a transform are, with no renderer: `VGCairoMatrix`, tag `Matrix`, and `VGPath`, `VGPathBuilder`, `VGSubPath`, tag `Path`. A leaf, so geometry can be built in an image holding nothing else |

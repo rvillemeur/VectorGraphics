@@ -15,7 +15,7 @@ beside it.
 | Package | Classes | Part in the route |
 |---|---|---|
 | `VectorGraphics-Canvas-Fonts` | 12 | The font objects proper: face, scaled font, options, glyph, atlas, mask, extents. |
-| `VectorGraphics-TrueType` | 47 | Reads an sfnt file: tables, character map, glyph outlines, CFF charstrings, the catalogue of installed families. |
+| `VectorGraphics-TrueType` | 46 | Reads an sfnt file: tables, character map, glyph outlines, CFF charstrings, the catalogue of installed families. |
 | `VectorGraphics-Bloc-Text` | 8 | The Bloc and Alexandrie side: canvas, renderer, offscreen, text context, the Cairo adapter, the font manager. |
 | `VectorGraphics-Bloc-FontEngine` | 1 | `VGFontEngine`, which writes the two image slots and takes them back. |
 
@@ -55,7 +55,7 @@ have no manifest.
 6. A lazily built holding is declared with its own kind, `<archCache: #one to: #Target>`, and drawn
    in a distinct edge style. The five are `VGScaledFont >> fontExtents`, `>> outlines`,
    `>> aeTextFont`, `VGFontFace >> outlines` and `VGAeTextFont >> cairoMaskAtlas`.
-7. `VectorGraphics-TrueType` is documented **whole**, 47 classes, with its own diagram, leaning on
+7. `VectorGraphics-TrueType` is documented **whole**, 46 classes, with its own diagram, leaning on
    the `ManifestVectorGraphicsTrueType` that already exists.
 8. The order of the hand-offs is **traced from a real run**. The trace is captured by **MetaLink**
    from the documentation package, on a declared list of methods, uninstalled in an `ensure:` block.
@@ -344,7 +344,7 @@ How each absence is stated, in one place each:
 - An example that may answer nil carries `<needsAFixtureThisImageMayLack: '<what is missing>'>`
   beside its `<sampleInstance>`. The example gates read that pragma and tolerate nil for those
   methods alone; every other example still has to answer an object, twice, rebuilt. A pragma
-  crosses no package edge, which is why the mechanism is a pragma: the two marked examples sit in
+  crosses no package edge, which is why the mechanism is a pragma: the three marked examples sit in
   packages that may not name each other, nor the test packages that gate them.
 - `TTInstalledFonts class >> noCffFontInstalledReason` holds the one sentence the three machine-font
   tests skip with: `'no installed font holds a CFF table; carry one in the repository to run this'`.
@@ -413,7 +413,45 @@ What the object settles, which nothing settled before:
   `summaryFacts`, and `inspectorRuns:`, one row per run. The parser keeps its own `Subtables` tab,
   whose comment had omitted format 12 since that format was read and now names it.
 
-`VGCharacterMapTest`, ten tests over maps built from slots written by hand, holds the arithmetic,
+`VGCharacterMapTest`, twelve tests over maps built from slots written by hand, holds the arithmetic,
 the bounds, the coverage of a map that covers nothing, the run splitting, the names and the printed
 line. The real font in format 12 stays with `TTFontParserTest`, which now asks the object rather
 than indexing an array.
+
+### The design review of 2026-12-21, and what it changed
+
+The feature was reviewed once its tests were green, as the cycle asks. Five findings were accepted
+and each was answered by one refactoring, committed at its own green step.
+
+- The subtable directory of a `cmap` table was walked in two places, by `TTCmapTableParser >>
+  process` and by `>> subtableDescriptions`, each with its own `skip: 2` and its own loop over the
+  count. `>> subtableDirectoryDo:` now holds that layout alone and yields the platform, the
+  encoding and the offset of each subtable; both callers read it, and neither names a byte offset.
+- A subtable was carried as an `Array` of three in one method and of four in the other, read by
+  index. In `process` each preference rank now holds the read it would make, as a block, so no
+  caller unpacks a position.
+- `formatName`, `platformName` and `encodingName` were three cascades of equality tests. The
+  parser answers them from three class-side tables, `formatNames`, `platformNames` and
+  `encodingNames`, and `TTFontParserTest` states that each table's keys are the parser's own
+  constants, so a name cannot outlive the format it names.
+- A run was an `Array` of three numbers, read by index in four inspector columns and in one test
+  literal. `VGCharacterMapRun` carries one, in the same `Reading` tag, and answers `from`, `to`,
+  `glyphIdOfFirst`, `glyphIdOfLast`, `codePoints`, `codePointCount` and its own `summaryFacts`,
+  with a *Run* tab of its own. The widest run of the carried Japanese font is the katakana U+30A1
+  to U+30F6, 86 code points on glyphs 112 to 197, which
+  `TrueTypeExamples class >> longestRunOfAFormatTwelveFont` answers.
+- `mappedCodePoints`, `mappedCount`, `lowestMappedCodePoint` and `highestMappedCodePoint` each
+  scanned the slots again, saying in four loops what `runs` already says. They now read out of the
+  runs, and `runs` is the one scan of the mapping.
+
+Declined, with the reason stated so the question is not reopened without a new one: moving
+`TTFontParser class >> selectGlyphFor:from:glyphs:unknownGlyph:` onto the map, which needs a glyph
+table this reader does not have as an object; the formatting of `summaryFacts`, which is
+deliberately the shape every fact table of these projects uses; and the two critics of
+`>> parseFormatFour`, its length and its cyclomatic complexity, which predate this feature and are
+its own task.
+
+One test changed in the whole review, and only in what it compares:
+`testARunEndsWhereTheCodePointsOrTheGlyphsStopFollowingOneAnother` now compares
+`VGCharacterMapRun` objects rather than Arrays of three. `VGCharacterMapTest` holds twelve tests,
+and the reader's suite 355.
