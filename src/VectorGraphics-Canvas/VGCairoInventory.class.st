@@ -87,7 +87,6 @@ VGCairoInventory class >> extendedSelectorUnitTable [
 		  { '1.2'. #VGCairoContext. #translateByX:y: }.
 		  { '1.2'. #VGCairoContext. #scaleByX:y: }.
 		  { '1.3'. #VGCairoContext. #relativeLineTo: }.
-		  { '1.3'. #VGCairoContext. #moveToX:y: }.
 		  { '1.3'. #VGCairoContext. #beginSubPath }.
 		  { '1.3'. #VGCairoContext. #arcCenter:radius:startAngle:endAngle: }.
 		  { '1.3'. #VGCairoContext. #circleCenter:radius: }.
@@ -246,7 +245,7 @@ VGCairoInventory class >> selectorUnitTable [
 		                #arcCenterX:centerY:radius:startAngle:endAngle:			      #arcNegativeCenterX:centerY:radius:startAngle:endAngle:			      #circleCenterX:y:radius:
 		                #circleSectorCenter:from:to:radius: #closePath #curveVia:via:to:
 		                #curveViaX:y:viaX:y:toX:y: #ellipseWidth:height: #fill #fillPreservingPath
-		                #fillPreservingPath: #lineFrom:to: #lineTo: #lineToX:y: #moveTo: #paint
+		                #fillPreservingPath: #lineFrom:to: #lineTo: #lineToX:y: #moveTo: #moveToX:y: #paint
 		                #quadraticCurveFromCurrentPoint:via:to: #rectangle: #rectangleTo:
 		                #rectangleX:y:width:height:
 		                #roundedRectangleLeft:top:right:bottom:tl:tr:br:bl: #stroke
