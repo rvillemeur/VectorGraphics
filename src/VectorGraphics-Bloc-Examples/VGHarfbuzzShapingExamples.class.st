@@ -13,24 +13,16 @@ Class {
 }
 
 { #category : 'examples' }
-VGHarfbuzzShapingExamples class >> glyphArrayShapedWithoutFreeType [
-
+VGHarfbuzzShapingExamples class >> runShapedWithoutFreeType [
 	<sampleInstance>
-	"The word 'Pharo' shaped at 22 pixels through a font this project carries in memory.
-	 Inspect the answer: an AeCairoGlyphArray, one element a glyph, each holding the identifier
-	 its face knows the glyph by and the place HarfBuzz put it. No AeFTFace is built on the way —
+	"The word 'Pharo' shaped at 22 pixels through a font this project carries in memory. Inspect
+	 the answer: a VGShapedRun, whose Picture view draws the word and whose Glyphs view lists
+	 each placement and opens the AeCairoGlyph a row is about. No AeFTFace is built on the way —
 	 the FreeType route is AeHbBuffer >> cairoGlyphArrayForFace:size:, which sets a size on such
 	 a face and calls hb_ft_font_create_referenced."
 
-	| entry buffer |
+	| entry |
 	entry := TTFontCatalogue new addBytes:
 		         AeSourceSansPro_Regular fontContentsData.
-	buffer := AeHbBuffer new
-		          direction: AeHbDirection leftToRight;
-		          script: AeHbScript latin;
-		          language: AeHbLanguage en;
-		          addString: 'Pharo';
-		          yourself.
-	buffer shapeWithFont: (entry newHbFontScaledTo: 22).
-	^ buffer cairoGlyphArray
+	^ VGShapedRun entry: entry string: 'Pharo' pixelSize: 22
 ]

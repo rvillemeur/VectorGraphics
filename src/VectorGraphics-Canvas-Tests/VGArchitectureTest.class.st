@@ -176,9 +176,17 @@ VGArchitectureTest class >> allowedDependencies [
 			  'VectorGraphics-Bloc'
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Raster'
 				    'VectorGraphics-Reflection' ).
+			  "The Bloc examples name the canvas and the geometry since 2026-12-21, where
+			   VGShapedRun joined them: a run shaped by HarfBuzz and drawn by this project''s
+			   own rasteriser names VGCairoImageSurface, VGCairoSurfaceFormat and VGCairoMatrix.
+			   An examples package that names the canvas is the shape
+			   VectorGraphics-Canvas-Fonts-Examples already has, and putting the run here keeps
+			   that edge out of VectorGraphics-Bloc-Text, whose group loads the cairo text route
+			   with no part of this project''s canvas behind it."
 			  'VectorGraphics-Bloc-Examples'
 			  -> #( 'VectorGraphics-Bloc' 'VectorGraphics-Bloc-Text'
-				    'VectorGraphics-Canvas-Fonts' 'VectorGraphics-TrueType' ).
+				    'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
+				    'VectorGraphics-Canvas-Geometry' 'VectorGraphics-TrueType' ).
 			  'VectorGraphics-Bloc-Tests'
 			  -> #( 'VectorGraphics-Bloc' 'VectorGraphics-Bloc-Examples'
 				    'VectorGraphics-Bloc-Text' 'VectorGraphics-Bloc-Text-Examples'

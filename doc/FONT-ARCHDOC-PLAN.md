@@ -795,3 +795,58 @@ on `7`, which is a dive worth little; a conditional that kept such a row on itse
 on type, the smell this review exists to remove, so none was written. And the value column prints
 through `printString`, so a row about a class shows `VGAeRenderer` and a row about nothing shows
 `nil`.
+
+## 17. A shaped run a reader can look at
+
+A reader opened `VGHarfbuzzShapingExamples class >> glyphArrayShapedWithoutFreeType` and found an
+array of `AeCairoGlyph` with nothing to see. The complaint was fair, and it is not a view that was
+missing but an object.
+
+An `AeCairoGlyph` carries three figures — `ulong index`, `double x`, `double y` — and no font. For
+the sample word the array holds `17 at 0.0`, `35 at 12.45`, `28 at 24.42`, `45 at 35.52` and
+`42 at 42.94`. Identifier 17 means nothing without the face it was read from, so an
+`AeCairoGlyphArray` cannot draw itself, and an extension view on it could only ever repeat those
+numbers in a table. The class also belongs to `Alexandrie-Cairo`, which this project may extend but
+not edit.
+
+`VGShapedRun` is the object that was missing. It holds the three things a picture needs: the
+catalogue entry, the string and the pixel size. From those it shapes once through
+`entry newHbFontScaledTo:`, which opens a blob and builds no `AeFTFace`; reads the entry's bytes
+with `VGFontFace newForBytes:`; puts that face at its size as a `VGScaledFont`; and draws the
+glyphs with `VGCairoContext >> showGlyphs:`, the same send
+`VGAlexandriePortedExperiments class >> texWithHarfbuzzWithFontManager` uses. Two views follow:
+*Picture*, the word itself, and *Glyphs*, a table of each placement whose rows are `VGInspectorRow`,
+so a row opens the `AeCairoGlyph` it is about. The example
+`VGHarfbuzzShapingExamples class >> runShapedWithoutFreeType` answers one, and
+`glyphArrayShapedWithoutFreeType` is gone: no example of this project answers a bare glyph array
+any more.
+
+Where it lives was the one real decision. Drawing means naming `VGCairoImageSurface` and
+`VGCairoSurfaceFormat`, which are in `VectorGraphics-Canvas`. The class was written in
+`VectorGraphics-Bloc-Text` first, and `VGArchitectureTest >> testBlocTextStaysInsideItsAllowedDependencies`
+refused it with `'VGShapedRun >> asForm -> VectorGraphics-Canvas'`. Declaring that edge would have
+cost the property `declareFontEnginePackagesOn:` states: the fonts group loads the cairo text route
+with no part of this project's canvas behind it. So the class sits in
+`VectorGraphics-Bloc-Examples`, beside the example that answers it, and that package declares
+`VectorGraphics-Canvas` and `VectorGraphics-Canvas-Geometry` in the dependency table and in the
+baseline. An examples package that names the canvas is the shape
+`VectorGraphics-Canvas-Fonts-Examples` already has, and no production package widened. Because
+`VGFontRouteMap` claims only `VectorGraphics-Canvas-Fonts` and `VectorGraphics-Bloc-Text`, the map
+says nothing about the run; while the class sat on the route it needed a part of its own, and that
+part came back out with the move.
+
+`VGShapedRunTest`, in `VectorGraphics-Bloc-Tests`, states five facts: that HarfBuzz places one
+glyph per letter of the sample word and builds no `AeFTFace`, that the picture is as wide as the
+last placement plus that glyph's advance and inks that far, that an empty run still has a picture
+with nothing on it, that a run prints as `a VGShapedRun('Pharo' at 22 px in Source Sans Pro)`, and
+that the Glyphs view fills every cell and opens the glyph a row is about.
+
+Two traps are worth writing down, because both cost a wrong answer first.
+
+- `VGScaledFont >> glyphAdvanceOf:` answers a `Point`. Added to the last glyph's `x` without taking
+  its `x`, it made the extent `57@45@30` and a `Form` of that shape, which the first picture test
+  did not catch. The test now asserts `form extent equals: run extent` and integer sides.
+- An `AeCairoGlyphArray` answers itself as its own species and builds a fresh `AeCairoGlyph` over
+  the same memory on every access. `collect:` over one raises
+  `AeCairoGlyphArray cannot have variable sized instances`, so `rows` collects by hand into an
+  `OrderedCollection`, and the view test checks the dive by what it answers rather than by identity.

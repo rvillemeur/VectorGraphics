@@ -70,7 +70,12 @@ BaselineOfVectorGraphics >> declareBackendPackagesOn: spec [
 	 route for the superclass of VGCanvas alone, an edge the dependency table cannot state. The
 	 Bloc examples and the Bloc tests name the font reader since unit 3.7, where a catalogue
 	 entry is what a run of text is shaped from; the Bloc tests name the cairo route and both of
-	 its mirror packages as well. The Bloc tests also require the canvas tests, which the dependency
+	 its mirror packages as well. The Bloc examples name the canvas and the geometry
+	 since 2026-12-21, where VGShapedRun joined them: a run shaped by HarfBuzz and drawn
+	 by the rasteriser of this project names VGCairoImageSurface, VGCairoSurfaceFormat
+	 and VGCairoMatrix. It sits there rather than on the cairo route, whose group loads
+	 that route with no part of the canvas behind it. The Bloc tests also require the
+	 canvas tests, which the dependency
 	 table cannot state: VGBlocExamplesTest subclasses VGCairoExamplesTest and names it nowhere
 	 in a method.
 	 The Vulkan packages are declared from a scan of their Tonel files, because they are not
@@ -154,7 +159,8 @@ BaselineOfVectorGraphics >> declareBackendPackagesOn: spec [
 		with: [
 			spec requires:
 					#( 'VectorGraphics-Bloc' 'VectorGraphics-Bloc-Text'
-					   'VectorGraphics-Canvas-Fonts' 'VectorGraphics-TrueType' ) ];
+					   'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
+					   'VectorGraphics-Canvas-Geometry' 'VectorGraphics-TrueType' ) ];
 		package: 'VectorGraphics-Bloc-Tests'
 		with: [
 			spec requires:
