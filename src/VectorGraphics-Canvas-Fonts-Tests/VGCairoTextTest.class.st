@@ -644,7 +644,7 @@ VGCairoTextTest >> testAnInstalledOpenTypeFontDrawsItsGlyphs [
 
 	| file face outline |
 	file := self anInstalledOpenTypeFontFile.
-	file ifNil: [ ^ self skip: TTInstalledFonts noCffFontInstalledReason ].
+	file ifNil: [ ^ self skip: TTReachableFonts noCffFontReachableReason ].
 	face := VGFontFace newForBytes: file binaryReadStream upToEnd.
 	outline := face outlineOfGlyphAt: (face glyphIndexForCodePoint: $a codePoint).
 	self deny: outline contours isEmpty description: file basename , ' draws no a'.

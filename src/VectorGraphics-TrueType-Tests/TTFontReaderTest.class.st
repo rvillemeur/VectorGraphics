@@ -163,14 +163,14 @@ TTFontReaderTest >> testAMappedCodePointResolvesToItsOwnGlyph [
 ]
 
 { #category : 'tests' }
-TTFontReaderTest >> testAnInstalledOpenTypeFontIsReadIntoADescription [
+TTFontReaderTest >> testAnOpenTypeFontThisImageReachesIsReadIntoADescription [
 	"The eager door onto a font reads CFF outlines as well as TrueType ones: a description
 	 built from an OpenType file holds contour data, and the letter a draws something. A gate
 	 on a real file, because the fixtures of this package build glyphs and not whole fonts."
 
 	| file description |
-	file := TTInstalledFonts openTypeFontFile.
-	file ifNil: [ ^ self skip: TTInstalledFonts noCffFontInstalledReason ].
+	file := TTReachableFonts openTypeFontFile.
+	file ifNil: [ ^ self skip: TTReachableFonts noCffFontReachableReason ].
 	description := TTFontReader readTTFFrom: file binaryReadStream upToEnd.
 	self assert: description unitsPerEm > 0.
 	self

@@ -33,11 +33,45 @@ Both find the file through the Iceberg checkout rather than through a path writt
 an image that loaded this project from Metacello has no copy of it. The test skips there and the
 example answers nil behind `<needsAFixtureThisImageMayLack:>`.
 
+## SourceSerif4-Regular.otf
+
+| | |
+|---|---|
+| Version | 4.005 (release 4.005R of 2023-01-20) |
+| Copyright | Copyright 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' |
+| Licence | SIL Open Font License, Version 1.1 — the text is in `LICENSE-OFL-1.1-SourceSerif.txt` beside it |
+| Size | 241392 bytes |
+| SHA-256 | `edf160d0d584deee8a3bb2c3371b2a7624ca63580fbe02c57c1f4c91e84d8787` |
+
+Why this font. Its outlines are **Type 2 charstrings in a `CFF ` table**, the OpenType shape this
+reader reads, and it holds no `glyf` table and no `CFF2` one at all. The extension alone was never
+the rule: the `.otf` files a distribution installs can all be `CFF2`, a different format this reader
+does not read, and `Cantarell-VF.otf` — the only `.otf` of the machine this project was written on —
+is such a font. Until this file landed, every gate and every example of the CFF reader stood down on
+a machine like that. It is a static instance of the text optical size, 1464 glyphs, which is the
+smallest file of the release that still carries a whole Latin face.
+
+What reads it:
+
+- `TTCffGlyphSourceTest >> testTheCarriedOpenTypeFontReadsItsCharstrings` holds the figures: the
+  `CFF ` table with no `glyf` and no `CFF2` beside it, 1464 glyphs, and two contours in the outline
+  of glyph 5. The other tests of that class read the bytes `VGFontBytesFixture` assembles, which say
+  what the reader does with a shape; this one says the shape occurs in a real font.
+- `TrueTypeExamples class >> openTypeFontPath` answers it, so everything that asks for an OpenType
+  font reads the carried file first and scans the machine's own fonts only in an image that has no
+  checkout. `TTReachableFonts class >> openTypeFontFile` is how the gates ask.
+- `TrueTypeExamples class >> cffGlyphSource` is the one click a reader gets.
+- `TTFontReaderTest >> testAnOpenTypeFontThisImageReachesIsReadIntoADescription` and
+  `TTFontMetadataReaderTest >> testAnOpenTypeFontThisImageReachesIsNamedAndNotRejected` ran only on
+  a machine with such a font installed; they run wherever a checkout is.
+
+One gate still stands down with a checkout present:
+`VGCairoTextTest >> testAnInstalledOpenTypeFontDrawsItsGlyphs`, because the scaled-font layer asks
+its own question through `VGScaledFontExamples class >> openTypeFontFile`, and
+`VectorGraphics-Canvas-Fonts-Examples` may not name the reader's example package, which is where the
+checkout is found.
+
 ## What is still missing
 
-An `.otf` holding a `CFF ` table of **Type 2** charstrings, for the twelve `TTCff…` classes and for
-the OpenType gates of the reader, of the metadata reader and of the scaled-font layer. The extension
-is not the rule: a distribution's `.otf` files can all hold `CFF2`, a different format this reader
-does not read. Until such a file is carried here, three tests skip with
-`TTInstalledFonts class >> noCffFontInstalledReason` and two examples answer nil.
-`doc/FONT-ARCHDOC-PLAN.md` §11 holds the whole of that story.
+Nothing. Both fixtures this project asked for are carried here. `doc/FONT-ARCHDOC-PLAN.md` §11 holds
+the story of each.

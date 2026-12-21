@@ -151,13 +151,15 @@ TrueTypeExamples class >> cffGlyphSource [
 	"The glyph source of a real OpenType font, whose outlines are charstrings in a CFF table
 	 rather than points in glyf. The same factory reads it, so a face cannot tell the two
 	 formats apart, and the Glyphs tab says of every glyph whether its charstring has been
-	 interpreted yet: opening the font interprets none of them.
-	 Answers nil on a machine with no font carrying a CFF table of Type 2 charstrings. The .otf
-	 files of a distribution can all be CFF2, a format this reader does not read.
-	TrueTypeExamples cffGlyphSource inspect"
+	 interpreted yet: opening the font interprets none of them. The font is the one this
+	 repository carries, SourceSerif4-Regular.otf, 1464 glyphs.
+	 Answers nil in an image that has no checkout and no installed font carrying a CFF table of
+	 Type 2 charstrings. The .otf files of a distribution can all be CFF2, a format this reader
+	 does not read.
+	 TrueTypeExamples cffGlyphSource inspect"
 
 	<sampleInstance>
-	<needsAFixtureThisImageMayLack: 'an installed font with a CFF table of Type 2 charstrings'>
+	<needsAFixtureThisImageMayLack: 'SourceSerif4-Regular.otf, carried at resources/fonts of a VectorGraphics checkout, or an installed font with a CFF table of Type 2 charstrings'>
 	| path |
 	path := self openTypeFontPath.
 	path ifNil: [ ^ nil ].
@@ -598,14 +600,20 @@ TrueTypeExamples class >> newContourFromAbsolutePoints: anArrayOfPairs [
 	^ TTContourConstruction on: points
 ]
 
-{ #category : 'support' }
+{ #category : 'accessing' }
 TrueTypeExamples class >> openTypeFontPath [
-	"The path of an installed font whose outlines are charstrings in a CFF table, or nil when
-	 this machine has none. The extension alone is not the rule: a .otf file can hold CFF2, a
-	 format this reader does not read, and answering such a file made every CFF example fail on
-	 the missing table instead of showing what it means to show. Cantarell-VF.otf, the only .otf
-	 of the machine this was written on, is such a font."
+	"The path of a font whose outlines are charstrings in a CFF table, or nil when this image can
+	 reach none. Since 2026-12-21 the repository carries SourceSerif4-Regular.otf, and the carried
+	 file comes first: a fixture answers the same question on every machine, where a scan answers
+	 whatever that machine installed. An image that loaded this project from Metacello holds no
+	 file of the repository, and the scan is the honest answer there. The extension alone is not
+	 the rule for that scan: a .otf file can hold CFF2, a format this reader does not read, and
+	 answering such a file made every CFF example fail on the missing table instead of showing
+	 what it means to show. Cantarell-VF.otf, the only .otf of the machine this was written on,
+	 is such a font."
 
+	(self repositoryFontPathNamed: 'SourceSerif4-Regular.otf') ifNotNil: [ :path |
+		path exists ifTrue: [ ^ path fullName ] ].
 	^ self installedFontPathEndingWith: '.otf' holdingTableNamed: 'CFF '
 ]
 

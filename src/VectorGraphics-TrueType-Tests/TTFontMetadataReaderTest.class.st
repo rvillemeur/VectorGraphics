@@ -13,13 +13,14 @@ Class {
 	#tag : 'Tests'
 }
 
-{ #category : 'private' }
-TTFontMetadataReaderTest >> anInstalledOpenTypeFontFile [
-	"The first installed font this reader can read the outlines of, or nil when this machine has
-	 none. A gate built on a real font says nothing on a machine that has no such font, and the
-	 extension alone is not the question: a .otf holding CFF2 is a font this reader refuses."
+{ #category : 'fixtures' }
+TTFontMetadataReaderTest >> openTypeFontFileThisImageReaches [
+	"The font whose charstrings this reader can read that this image can reach, or nil when it
+	 can reach none. The repository carries one, so the answer is the carried file wherever a
+	 checkout is; a Metacello image falls back on the machine's own fonts, where the extension
+	 alone is not the question: a .otf holding CFF2 is a font this reader refuses."
 
-	^ TTInstalledFonts openTypeFontFile
+	^ TTReachableFonts openTypeFontFile
 ]
 
 { #category : 'tests' }
@@ -208,14 +209,14 @@ TTFontMetadataReaderTest >> testAWeightClassOfZeroFallsBackToMacStyle [
 ]
 
 { #category : 'tests' }
-TTFontMetadataReaderTest >> testAnInstalledOpenTypeFontIsNamedAndNotRejected [
+TTFontMetadataReaderTest >> testAnOpenTypeFontThisImageReachesIsNamedAndNotRejected [
 	"A gate on a real file: a font nobody wrote for this suite is read through the stream door,
 	named, and not rejected. The fixtures say what the reader does with bytes of our own; this
 	says it holds for the OpenType fonts of this machine."
 
 	| file metadata |
-	file := self anInstalledOpenTypeFontFile.
-	file ifNil: [ ^ self skip: TTInstalledFonts noCffFontInstalledReason ].
+	file := self openTypeFontFileThisImageReaches.
+	file ifNil: [ ^ self skip: TTReachableFonts noCffFontReachableReason ].
 	metadata := file binaryReadStreamDo: [ :stream |
 		            TTFontMetadataReader readStream: stream ].
 	self

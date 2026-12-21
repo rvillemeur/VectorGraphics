@@ -316,7 +316,7 @@ untracked file in the checkout.
 ## 11. The font this repository carries, and the one it does not
 
 Two of the examples of the font route read a font that was neither in this repository nor certain to
-be installed on the machine running them. One of the two files has since landed; the other has not.
+be installed on the machine running them. Both files have since landed.
 
 Carried, since 2026-12-20:
 
@@ -325,18 +325,21 @@ Carried, since 2026-12-20:
   beside it, and `resources/fonts/README.md` records the version, the copyright, the digest, why
   this font rather than another, and what reads it.
 
-Still missing, and still to carry:
+Carried, since 2026-12-21:
 
-- An `.otf` file holding a `CFF ` table of Type 2 charstrings, for the twelve `TTCff…` classes and
-  for the OpenType gates of the reader, of the metadata reader and of the scaled-font layer. The
-  extension is not the rule: the one `.otf` installed on the machine this was written on,
-  `Cantarell-VF.otf`, holds a `CFF2` table and no `CFF ` one, and `CFF2` is a different format this
-  reader does not read.
+- `resources/fonts/SourceSerif4-Regular.otf`, whose outlines are Type 2 charstrings in a `CFF `
+  table, for the twelve `TTCff…` classes and for the OpenType gates of the reader and of the
+  metadata reader. It is SIL Open Font License 1.1, so `resources/fonts/LICENSE-OFL-1.1-SourceSerif.txt`
+  travels beside it, and `resources/fonts/README.md` records the version, the copyright, the digest,
+  why this font rather than another, and what reads it. The extension was never the rule: the one
+  `.otf` installed on the machine this was written on, `Cantarell-VF.otf`, holds a `CFF2` table and
+  no `CFF ` one, and `CFF2` is a different format this reader does not read.
 
 How each absence is stated, in one place each:
 
-- `TrueTypeExamples class >> openTypeFontPath` asks for a `.otf` *holding a `CFF ` table*, by
-  reading the table directory of each candidate. It answers nil when the machine has none.
+- `TrueTypeExamples class >> openTypeFontPath` answers the carried `.otf` wherever a checkout is,
+  and otherwise asks the machine for a `.otf` *holding a `CFF ` table*, by reading the table
+  directory of each candidate. It answers nil only when neither is reachable.
 - `TrueTypeExamples class >> repositoryFontPathNamed:` asks the other question: the file of that
   name in `resources/fonts` of the checkout, found through `IceRepository registry` and never
   through a path written in the source. It answers nil in an image that loaded this project from
@@ -346,8 +349,11 @@ How each absence is stated, in one place each:
   methods alone; every other example still has to answer an object, twice, rebuilt. A pragma
   crosses no package edge, which is why the mechanism is a pragma: the three marked examples sit in
   packages that may not name each other, nor the test packages that gate them.
-- `TTInstalledFonts class >> noCffFontInstalledReason` holds the one sentence the three machine-font
-  tests skip with: `'no installed font holds a CFF table; carry one in the repository to run this'`.
+- `TTReachableFonts class >> noCffFontReachableReason` holds the one sentence a gate skips with,
+  which now names both ways of reaching such a font: an image with no checkout carrying
+  `SourceSerif4-Regular.otf` and no installed font holding a `CFF ` table. The class was called
+  `TTInstalledFonts` while the machine was the only source; it answers what this *image* can reach,
+  and so do the two tests that were named for an installed font.
 - `VGFontArchitectureTest` pins nothing any more. It states that no example of the route raises and
   that the marked example says which fixture it needs; the four whitelist methods it used to carry
   are gone.
@@ -364,6 +370,29 @@ there with `'There is no checkout of VectorGraphics in this image'`. The pragma 
 that — `needsAFixtureThisImageMayLack:`, because what an image may lack is a checkout and not only
 an installed font. A checkout that has lost the file fails the test rather than skipping, which is
 what keeps a carried font carried.
+
+### What the second carried font bought, 2026-12-21
+
+`SourceSerif4-Regular.otf` was chosen by reading the table directory of each candidate before
+anything was carried: release 4.005R of Adobe's Source Serif, static instance of the text optical
+size, 241392 bytes, `OTTO` with a `CFF ` table and neither `glyf` nor `CFF2`. The reader reads it
+whole — 1464 glyphs, and the outline of glyph 5 has two contours — which
+`TTCffGlyphSourceTest >> testTheCarriedOpenTypeFontReadsItsCharstrings` now pins.
+
+Two gates that used to skip on a machine with no such font installed run wherever a checkout is:
+`TTFontReaderTest >> testAnOpenTypeFontThisImageReachesIsReadIntoADescription` and
+`TTFontMetadataReaderTest >> testAnOpenTypeFontThisImageReachesIsNamedAndNotRejected`. One still
+stands down: `VGCairoTextTest >> testAnInstalledOpenTypeFontDrawsItsGlyphs`, because the scaled-font
+layer asks the question itself, in `VGScaledFontExamples class >> openTypeFontFile`, and
+`VectorGraphics-Canvas-Fonts-Examples` may not name `VectorGraphics-TrueType-Examples`, which is
+where a checkout is found. Arming that one means either an edge between those two example packages,
+stated in `VGArchitectureTest class >> allowedDependencies` and in the baseline in the same commit,
+or a second copy of the checkout lookup, which is the one thing `repositoryFontPathNamed:` exists to
+prevent. The decision is the next one on this subject.
+
+The pragma still cannot come off either example: a Metacello load puts no file of the repository in
+the image, so `cffGlyphSource` stays nil-tolerant, and its reason now names the carried file as well
+as the installed fallback.
 
 ### Why one side answers nil and the other raises
 

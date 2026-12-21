@@ -80,9 +80,9 @@ VGTrueTypeExamplesTest >> testAKeptPathThatNoLongerNamesAFileIsFoundAgain [
 VGTrueTypeExamplesTest >> testAnExampleThatNeedsAFixtureThisImageMayLackSaysWhichFixture [
 	"The pragma that lets an example answer nil is also the only place a reader is told what is
 	 missing, so an empty reason would make the gates silent for nothing. Three examples of the
-	 reader carry it today: the CFF glyph source, which needs a font installed on the machine, and
-	 the format 12 character map with the longest run of it, which both need the font this
-	 repository carries and an image holding a checkout."
+	 reader carry it today: the CFF glyph source, and the format 12 character map with the longest
+	 run of it. All three now read a font this repository carries, so what the image may lack is a
+	 checkout of it rather than an installed font."
 
 	| marked |
 	marked := self allExampleMethods select: [ :each | self mayAnswerNil: each ].
@@ -252,18 +252,34 @@ VGTrueTypeExamplesTest >> testTheOpenTypeFontOfTheExamplesCarriesCharstringsThis
 	"openTypeFontPath means a font whose outlines this reader can read, which is a CFF table of
 	 Type 2 charstrings. A .otf file can hold CFF2 instead, a format this reader does not read,
 	 and answering such a file made every CFF example fail on the missing table rather than on
-	 what the example means to show. Nil is a correct answer: a machine may hold no such font."
+	 what the example means to show. The carried file is such a font, so this passes wherever a
+	 checkout is; nil is still a correct answer in an image that has no checkout and no installed
+	 font of that shape."
 
 	| path directory |
 	path := TrueTypeExamples openTypeFontPath.
-	path ifNil: [
-		^ self skip:
-			  'no installed font holds a CFF table; carry one in the repository to run this' ].
+	path ifNil: [ ^ self skip: TTReachableFonts noCffFontReachableReason ].
 	directory := path asFileReference binaryReadStreamDo: [ :stream |
 		             TTFontReader buildTableDirectory: stream contents offset: 0 ].
 	self
 		assert: (directory includesKey: 'CFF ')
 		description: path , ' has no CFF table'
+]
+
+{ #category : 'tests' }
+VGTrueTypeExamplesTest >> testTheOpenTypeFontOfTheExamplesIsTheOneThisRepositoryCarries [
+	"The repository carries an .otf with a CFF table of Type 2 charstrings, so the CFF examples
+	 and the OpenType gates no longer depend on what the machine running them happens to have
+	 installed. The carried file therefore comes first, and the scan of the machine is the
+	 fallback for an image that holds no checkout. A checkout that has lost the file fails here
+	 rather than skipping: that is what keeps a carried font carried."
+
+	| carried |
+	carried := TrueTypeExamples repositoryFontPathNamed: 'SourceSerif4-Regular.otf'.
+	carried ifNil: [
+		^ self skip: 'There is no checkout of VectorGraphics in this image' ].
+	self assert: carried exists description: 'the checkout has lost ' , carried pathString.
+	self assert: TrueTypeExamples openTypeFontPath equals: carried fullName
 ]
 
 { #category : 'accessing' }
