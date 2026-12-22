@@ -31,11 +31,12 @@ VGCairoExamplesTest >> allExampleMethods [
 { #category : 'accessing' }
 VGCairoExamplesTest >> cellComplaintsOf: aListPresenter named: aViewName [
 	"Every cell this table would draw, asked for: a column block only runs when a row is drawn, so
-	 a cell that raises shows for the first time under a reader's eyes."
+	 a cell that raises shows for the first time under a reader's eyes. A table of thousands of
+	 rows is sampled rather than filled whole, which #rowsToFillOf: decides and explains."
 
 	| complaints |
 	complaints := OrderedCollection new.
-	aListPresenter items do: [ :item |
+	(self rowsToFillOf: aListPresenter items) do: [ :item |
 		aListPresenter columns do: [ :column |
 			[ column evaluation value: item ]
 				on: Error
@@ -97,6 +98,7 @@ VGCairoExamplesTest >> exampleHolders [
 		  VGConformanceCorpusExamples.
 		  VGDisplayListExamples.
 		  VGFormComparisonExamples.
+		  VGGlyphSheetExamples.
 		  VGMeshExamples.
 		  VGPaintExamples.
 		  VGPathExamples.
@@ -171,6 +173,24 @@ VGCairoExamplesTest >> replacedStackDefines: aCompiledMethod [
 	^ package notNil and: [
 		  VGArchitectureTest replacedStackPackageNamePrefixes anySatisfy: [ :prefix |
 			  package name beginsWith: prefix ] ]
+]
+
+{ #category : 'accessing' }
+VGCairoExamplesTest >> rowsToFillOf: anItemCollection [
+	"The rows whose cells this gate asks for. Every row of a table of 200 or fewer, which is every
+	 view of this project but a glyph sheet. Over that, a sample: the first hundred, the last
+	 hundred and every 25th between, because one cell of a sheet rasterises one glyph and a font
+	 of twelve thousand glyphs would cost a minute for cells no reader ever draws. The ends are
+	 kept whole, since glyph 0 is .notdef and the last glyph is where an off-by-one shows."
+
+	| ends |
+	anItemCollection size <= 200 ifTrue: [ ^ anItemCollection ].
+	ends := 100.
+	^ (anItemCollection first: ends)
+	  ,
+		  (((ends + 1 to: anItemCollection size - ends) select: [ :index |
+			    index \\ 25 = 0 ]) collect: [ :index | anItemCollection at: index ])
+	  , (anItemCollection last: ends)
 ]
 
 { #category : 'tests' }
@@ -285,6 +305,25 @@ VGCairoExamplesTest >> testEveryViewOfAnExampleBuildsAndFillsItsCells [
 	self
 		assert: broken isEmpty
 		description: 'these views do not build: ' , broken asArray printString
+]
+
+{ #category : 'tests' }
+VGCairoExamplesTest >> testTheGateFillsEveryRowOfASmallTableAndSamplesABigOne [
+	"Filling a cell of a glyph sheet rasterises a glyph, which is about 9 ms, so a table of
+	 thousands of rows costs minutes and no reader ever scrolls it whole. Over 200 rows the gate
+	 samples instead: the first hundred, the last hundred and every 25th between, so glyph 0 and
+	 the last glyph are both checked and the cost stays seconds. A table of 200 rows or fewer,
+	 which is every other view of this project, is filled whole."
+
+	| small big |
+	small := self rowsToFillOf: (1 to: 150) asArray.
+	big := self rowsToFillOf: (1 to: 1942) asArray.
+	self assert: small size equals: 150.
+	self assert: small equals: (1 to: 150) asArray.
+	self assert: big size < 300.
+	self assert: (big first: 100) equals: (1 to: 100) asArray.
+	self assert: big last equals: 1942.
+	self assert: (big includes: 1000)
 ]
 
 { #category : 'accessing' }

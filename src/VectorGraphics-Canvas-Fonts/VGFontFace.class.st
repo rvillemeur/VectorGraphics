@@ -185,6 +185,15 @@ VGFontFace >> cachedGlyphCount [
 ]
 
 { #category : 'accessing' }
+VGFontFace >> characterMap [
+	"The character map read from the font's cmap table: the Unicode subtable this face chose. A
+	 reader that walks the whole mapping asks for it; #glyphIndexForCodePoint: answers one lookup
+	 through it."
+
+	^ characterMap
+]
+
+{ #category : 'accessing' }
 VGFontFace >> descent [
 	"Negative in a TrueType font, because it is measured upwards from the baseline like every
 	 other font coordinate."

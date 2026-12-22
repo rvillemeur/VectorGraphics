@@ -906,3 +906,98 @@ testASceneDrawsItselfThroughBlocWhateverRendererTheImageHasPosed`, which errored
 above. `VGMeasuredSceneTest`, in `VectorGraphics-Bloc-Tests`, states four facts from the class's own
 side: the drawing poses the measuring kit and puts the posed one back, a scene nobody stamped draws
 through the posed kit, a scene prints the kit that measured it, and the view fills every cell.
+
+## 19. Every glyph of a face, drawn in a row a reader can scroll
+
+A reader who opens a font face could see its metrics and an alphabet of sampled characters, but
+nothing showed the glyphs the file actually holds, and a glyph no code point reaches was invisible.
+The Glyphs tab answers that: one row per glyph index, from 0 to `glyphCount - 1`, with the glyph
+drawn into a fixed box, the code points that reach it, the characters those code points are, and
+the advance the font gives it in font units.
+
+### What was decided, and why
+
+The sheet is a table rather than a grid of thumbnails in one `Form`, because a Spec column block
+runs only for a row the table draws. A font of twelve thousand glyphs therefore costs nothing until
+the reader scrolls to it, and no cap has to be invented. The rows are every glyph index rather than
+every mapped code point, because the unreached glyphs are exactly what the mapped view cannot show:
+the embedded Source Sans Pro Regular has 1942 glyphs, 1298 of them mapped, so 644 are reachable only
+by index.
+
+One box fits every font. The font is scaled into it from the face's own metrics — the smaller of
+`unitsPerEm` against the usable width and `ascent - descent` against the usable height — and never
+from `maxAdvanceWidth`, which a study of 200 glyphs of two fonts showed to be the wrong ruler: it
+gave 13 px where the height fit gave 25, and clipped nothing at either size. The default box is
+32 by 36 with a margin of 2, which puts Source Sans Pro at 25 px and DroidSansJapanese at 24 px.
+
+### Where it lives
+
+`VGGlyphSheet`, in `VectorGraphics-Canvas`, tag `Inventory`, holds the face, the box, the reverse
+map from glyph index to code points, and the scaled font built for that box. `VGFontFace` carries
+one extension method pair owned by `VectorGraphics-Canvas` — `inspectorGlyphs:` and its context
+gate — which delegates to a sheet, because drawing a glyph names a surface and
+`VectorGraphics-Canvas-Fonts` may not name one. The sheet is in `VectorGraphics-Canvas` and not in
+the fonts package for the same reason.
+
+Two consequences of the dependency table, which `VGArchitectureTest class >> allowedDependencies`
+states and which needed no change for this work. Neither `VectorGraphics-Canvas-Tests` nor
+`VectorGraphics-Canvas-Examples` may name `VectorGraphics-Canvas-Fonts`, so neither the test nor the
+example writes `VGFontFace`: both reach a face through `VGGlyphSheet class >> onDefaultFace`, which
+is the Source Sans Pro Regular embedded in every Pharo image, so the counts a test asserts are the
+same on every machine. The first draft used `VGScaledFontExamples fontFace`, which is the first
+candidate *system* font — 6253 glyphs on this machine — and would have pinned a test to the
+machine's font directory.
+
+`VGFontFace >> characterMap` was added as a plain accessor, because the sheet builds the reverse map
+itself by walking `mappedCodePoints`, which takes 4 ms for the 6619 entries of DroidSansJapanese.
+The labelling of a code point is the character map's own `codePointLabelOf:`, reached through the
+class of the map the face read rather than by naming `VGCharacterMap`, which this package may not.
+
+### What one cell costs, and what that did to the gate
+
+A cell rasterises one glyph through a fresh surface: about 9 ms. Filling the whole Glyphs tab of the
+embedded face measured 16.8 s at the default box and 42.6 s at 64 by 72.
+
+That is invisible to a reader and fatal to `VGCairoExamplesTest`, whose
+`cellComplaintsOf:named:` asked every column block for every row of every table view of every
+example subject. With the sheet examples and the two face examples in the suite that is 11601 cells,
+about two minutes, in a suite already near its 10 minute limit. So the gate now samples: over 200
+rows it fills the first hundred, the last hundred and every 25th between, which keeps glyph 0 and
+the last glyph — the two places an off-by-one shows — and costs seconds. `rowsToFillOf:` holds that
+rule and `testTheGateFillsEveryRowOfASmallTableAndSamplesABigOne` states it; a table of 200 rows or
+fewer, which is every other view of this project, is still filled whole.
+
+### The tests
+
+`VGGlyphSheetTest`, in `VectorGraphics-Canvas-Tests`, states eleven facts: the row per glyph, the
+code points that reach a glyph and the glyphs none reaches, the fit computed from the face's
+metrics, that a glyph inks the box and that a glyph with no ink leaves it white, the labels and the
+characters of a row, the advance in font units, the two views filling every cell, that a bigger box
+forgets the font built for the old one, and what a sheet prints. `VGCairoTextTest >>
+testAFaceAnswersTheCharacterMapItReadAndAnswersTheSameLookupAsIt` holds the new accessor to the
+lookup the face already answered. `VGGlyphSheetExamples`, in `VectorGraphics-Canvas-Examples`,
+carries the two `<sampleInstance>` examples the gate reads.
+
+### The design review, and the four refactorings it asked for
+
+Four points, all inside `VGGlyphSheet`, with the suite green after each.
+
+`codePointLabelAt:` joined its labels with an `inject:into:` that restated `joinUsing: ' '`, which
+answers the empty string for a glyph no code point reaches, exactly as the hand-written loop did.
+Five lines gone.
+
+`pixelSize` carried both fits in one expression. It is now `fitFromHeight min: fitFromWidth`, and
+each fit is a method that says which ruler it uses: `fitFromHeight` scales `ascent - descent`
+against the usable height, `fitFromWidth` gives one em the usable width, and `usableExtent` is the
+box less its margin on each side. The Fit tab then gained the two fits as rows of their own, written
+test first in `testTheFitViewStatesBothFitsAndWhichOfThemTheSizeIs`: a reader who sees 25 against 28
+knows that the height bound the size and which figure to change. That is the one test of this work
+whose expectation moved, `testTheFitViewStatesTheBoxTheSizeAndTheMetricsTheSizeCameFrom`, because
+it pins the row keys and the tab now has ten rows rather than eight.
+
+The rows themselves moved out of the view into `fitRows`, so the figures can be read without
+building a presenter, and the view is six lines. `formOfGlyphAt:` gave up making its own surface to
+`newBoxSurface`, which paints the box white; the drawing method is now the glyph alone.
+
+`VGFontFace >> inspectorGlyphs:` and `inspectorGlyphsContext:` each build a sheet, which the review
+left alone: twice is a coincidence, and the pair is two lines.

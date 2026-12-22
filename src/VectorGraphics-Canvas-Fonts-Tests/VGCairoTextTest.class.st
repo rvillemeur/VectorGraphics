@@ -269,6 +269,20 @@ VGCairoTextTest >> testACompositeGlyphReadsEveryComponentWhileTheMoreComponentsF
 ]
 
 { #category : 'tests' }
+VGCairoTextTest >> testAFaceAnswersTheCharacterMapItReadAndAnswersTheSameLookupAsIt [
+	"The face answers the map it read, so a reader can walk the mapping instead of asking the face
+	 for one code point at a time. The two have to agree: the index the face answers for a code
+	 point is the one the map holds."
+
+	| face map |
+	face := VGFontFace newForBytes: self fixtureFontBytes.
+	map := face characterMap.
+	self assert: map class equals: VGCharacterMap.
+	self assert: (map glyphIdAt: $A codePoint) equals: (face glyphIndexForCodePoint: $A codePoint).
+	self assert: map mappedCount equals: map mappedCodePoints size
+]
+
+{ #category : 'tests' }
 VGCairoTextTest >> testAFaceAnswersTheScaledFontTheClassSideConstructorBuilds [
 	"A drawing asks the face for a scaled font where this package asks the scaled font class for
 	 one. Both spellings must build the same font, down to the run it measures."
