@@ -47,39 +47,6 @@ VGGlyphSheetTest >> testAGlyphIsDrawnIntoTheBoxAndAGlyphThatInksNothingLeavesItW
 ]
 
 { #category : 'tests' }
-VGGlyphSheetTest >> testARowSaysTheAdvanceTheFontGivesItsGlyphInFontUnits [
-	"The advance comes from the outline the face parsed, in font units, so a reader sees why a
-	 glyph wider than the em square is clipped by the box. Drawing the cell parses that outline
-	 anyway, so the column costs nothing on a row that is on screen."
-
-	| sheet |
-	sheet := VGGlyphSheet onDefaultFace.
-	self
-		assert: (sheet advanceAt: (sheet face glyphIndexForCodePoint: $A codePoint))
-		equals: 544.
-	self
-		assert: (sheet advanceAt: (sheet face glyphIndexForCodePoint: Character space codePoint))
-		equals: 200.
-	self assert: (sheet advanceAt: 0) equals: 653
-]
-
-{ #category : 'tests' }
-VGGlyphSheetTest >> testARowSaysWhichCodePointsReachItsGlyphAndWhichCharactersThoseAre [
-	"The two text columns of a row. The code points are written the way the Unicode standard
-	 writes them, by the reader's own labelling, and the characters are the characters themselves,
-	 which is the fastest way to recognise a glyph. A glyph no code point reaches says so in both
-	 columns with an empty string."
-
-	| sheet letter |
-	sheet := VGGlyphSheet onDefaultFace.
-	letter := sheet face glyphIndexForCodePoint: $A codePoint.
-	self assert: (sheet codePointLabelAt: letter) equals: 'U+0041'.
-	self assert: (sheet charactersAt: letter) equals: 'A'.
-	self assert: (sheet codePointLabelAt: 0) equals: ''.
-	self assert: (sheet charactersAt: 0) equals: ''
-]
-
-{ #category : 'tests' }
 VGGlyphSheetTest >> testASheetAnswersEveryCodePointThatReachesAGlyphAndNoneForTheRest [
 	"The sheet reads the face's own character map backwards: a glyph answers the code points that
 	 reach it, in order, and a glyph no code point reaches answers an empty collection. 644 of the
@@ -194,6 +161,22 @@ VGGlyphSheetTest >> testTheFontIsScaledToFitTheBoxFromTheFacesOwnMetrics [
 ]
 
 { #category : 'tests' }
+VGGlyphSheetTest >> testTheGlyphsViewGivesEachRowRoomForItsPicture [
+	"FTTableMorph forces every cell to one row height, 20.33 px by default, which cuts a 36 px
+	 picture at the top and the bottom. The view asks for the box it draws into, so the glyph is
+	 whole. The ask has to wait for the widget: made before the build it is dropped silently."
+
+	| sheet table height |
+	sheet := VGGlyphSheet onDefaultFace.
+	table := sheet inspectorGlyphs: (SpPresenterBuilder newApplication: SpApplication new).
+	table build.
+	height := nil.
+	table withAdapterDo: [ :adapter | height := adapter widget rowHeight ].
+	self assert: height equals: sheet boxExtent y + 4.
+	self assert: height > sheet boxExtent y
+]
+
+{ #category : 'tests' }
 VGGlyphSheetTest >> testTheGlyphsViewHasOneRowPerGlyphAndFillsEveryColumnOfItsFirstRows [
 	"The tab a reader opens. One row per glyph of the face, five columns, and a column block that
 	 runs only for a drawn row, which is what makes a sheet of 1942 glyphs open at once. The first
@@ -211,7 +194,24 @@ VGGlyphSheetTest >> testTheGlyphsViewHasOneRowPerGlyphAndFillsEveryColumnOfItsFi
 	(table items first: 3) do: [ :item |
 		table columns do: [ :column | self deny: (column evaluation value: item) isNil ] ].
 	self
-		assert: ((table columns detect: [ :each | each title = 'Picture' ]) evaluation value: 2)
-			extent
+		assert: ((table columns detect: [ :each | each title = 'Picture' ]) evaluation
+				 value: (table items at: 3)) extent
 		equals: sheet boxExtent
+]
+
+{ #category : 'tests' }
+VGGlyphSheetTest >> testTheRowsOfTheSheetAreGlyphsAndNotTheirNumbers [
+	"A reader who clicks a row wants the glyph, not its index: an Integer item sends the inspector
+	 to Integer, which answers in hex and octal and knows nothing of the font. So an item is a
+	 glyph of this sheet, which carries the tabs that say what it is."
+
+	| sheet rows |
+	sheet := VGGlyphSheet onDefaultFace.
+	rows := sheet rows.
+	self assert: rows size equals: sheet face glyphCount.
+	self assert: rows first class equals: VGGlyphSheetRow.
+	self assert: rows first glyphIndex equals: 0.
+	self assert: rows last glyphIndex equals: sheet face glyphCount - 1.
+	self assert: (rows at: 3) sheet identicalTo: sheet.
+	self assert: (rows at: 3) characters equals: 'A'
 ]

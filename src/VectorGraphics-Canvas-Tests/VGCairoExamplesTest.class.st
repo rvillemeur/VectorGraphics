@@ -99,6 +99,7 @@ VGCairoExamplesTest >> exampleHolders [
 		  VGDisplayListExamples.
 		  VGFormComparisonExamples.
 		  VGGlyphSheetExamples.
+		  VGGlyphSheetRowExamples.
 		  VGMeshExamples.
 		  VGPaintExamples.
 		  VGPathExamples.

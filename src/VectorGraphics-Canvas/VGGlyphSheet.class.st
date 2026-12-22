@@ -54,14 +54,6 @@ VGGlyphSheet class >> onFace: aFontFace [
 ]
 
 { #category : 'accessing' }
-VGGlyphSheet >> advanceAt: aGlyphIndex [
-	"What the font gives that glyph in font units, read from the outline the face parsed and
-	 kept."
-
-	^ (self face outlineOfGlyphAt: aGlyphIndex) advance
-]
-
-{ #category : 'accessing' }
 VGGlyphSheet >> baselineOffset [
 	"Where the baseline sits in the box: the margin plus the face's own ascent at the drawing
 	 size, so a glyph with no descender fills the top of the cell and a descender has the room
@@ -85,27 +77,6 @@ VGGlyphSheet >> boxExtent: aPoint [
 
 	boxExtent := aPoint.
 	scaledFont := nil
-]
-
-{ #category : 'accessing' }
-VGGlyphSheet >> charactersAt: aGlyphIndex [
-	"The characters of the code points that reach the glyph, empty when none reaches it."
-
-	^ String withAll: ((self codePointsAt: aGlyphIndex) collect: [ :each |
-			   Character codePoint: each ])
-]
-
-{ #category : 'accessing' }
-VGGlyphSheet >> codePointLabelAt: aGlyphIndex [
-	"The code points that reach that glyph, labelled and separated by a space, and the empty string
-	 when none reaches it. The labelling is the character map's own, reached through the map this
-	 face read rather than by naming its class, because this package may not name
-	 VectorGraphics-TrueType."
-
-	| labelling |
-	labelling := self face characterMap class.
-	^ ((self codePointsAt: aGlyphIndex) collect: [ :each |
-		   labelling codePointLabelOf: each ]) joinUsing: ' '
 ]
 
 { #category : 'accessing' }
@@ -230,27 +201,34 @@ VGGlyphSheet >> inspectorGlyphs: aBuilder [
 	"Every graphical face of the font file, one to a row: the glyph drawn into the box, the code
 	 points that reach it, the characters those are, and the advance the font gives it. A column
 	 block runs only for a row the table draws, so a font of twelve thousand glyphs opens as fast
-	 as one of a hundred and the cells are rasterised as the reader scrolls."
+	 as one of a hundred and the cells are rasterised as the reader scrolls. The rows are given the
+	 height of the box, because the table forces one height on every cell and the default cuts the
+	 picture."
 
-	^ aBuilder newTable
-		  items: self glyphIndexes asArray;
-		  addColumn: ((SpStringTableColumn
-				    title: 'Glyph index'
-				    evaluated: [ :each | each printString ]) width: 90);
-		  addColumn: ((SpImageTableColumn
-				    title: 'Picture'
-				    evaluated: [ :each | self formOfGlyphAt: each ])
-				   width: self boxExtent x + 8);
-		  addColumn: ((SpStringTableColumn
-				    title: 'Code points'
-				    evaluated: [ :each | self codePointLabelAt: each ]) width: 160);
-		  addColumn: ((SpStringTableColumn
-				    title: 'Character'
-				    evaluated: [ :each | self charactersAt: each ]) width: 90);
-		  addColumn: (SpStringTableColumn
-				   title: 'Advance in font units'
-				   evaluated: [ :each | (self advanceAt: each) printString ]);
-		  yourself
+	| table |
+	table := aBuilder newTable
+		         items: self rows;
+		         addColumn: ((SpStringTableColumn
+					          title: 'Glyph index'
+					          evaluated: [ :each | each glyphIndex printString ]) width: 90);
+		         addColumn: ((SpImageTableColumn
+					          title: 'Picture'
+					          evaluated: [ :each | each cellForm ])
+				          width: self boxExtent x + 8);
+		         addColumn: ((SpStringTableColumn
+					          title: 'Code points'
+					          evaluated: [ :each | each codePointLabel ]) width: 160);
+		         addColumn: ((SpStringTableColumn
+					          title: 'Character'
+					          evaluated: [ :each | each characters ]) width: 90);
+		         addColumn: (SpStringTableColumn
+				          title: 'Advance in font units'
+				          evaluated: [ :each | each advance printString ]);
+		         yourself.
+	table whenBuiltDo: [ :announcement |
+		table withAdapterDo: [ :adapter |
+			adapter widget rowHeight: self boxExtent y + 4 ] ].
+	^ table
 ]
 
 { #category : 'inspector' }
@@ -305,6 +283,15 @@ VGGlyphSheet >> printOn: aStream [
 		nextPutAll: ', ';
 		print: self face glyphCount;
 		nextPutAll: ' glyphs)'
+]
+
+{ #category : 'accessing' }
+VGGlyphSheet >> rows [
+	"One row a glyph, from glyph 0 to the last. A row is the object a reader opens when the table
+	 is clicked, and it is cheap: it draws nothing until a cell or a tab asks it to."
+
+	^ self glyphIndexes asArray collect: [ :each |
+		  VGGlyphSheetRow sheet: self glyphIndex: each ]
 ]
 
 { #category : 'accessing' }

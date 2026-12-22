@@ -1001,3 +1001,52 @@ building a presenter, and the view is six lines. `formOfGlyphAt:` gave up making
 
 `VGFontFace >> inspectorGlyphs:` and `inspectorGlyphsContext:` each build a sheet, which the review
 left alone: twice is a coincidence, and the pair is two lines.
+
+## 20. A row of the sheet is the glyph, not its number
+
+Two faults a reader found in the Glyphs tab of section 19, both visible in one screenshot.
+
+`FTTableMorph` forces every cell to one row height, 20.33 px by default, so the 36 px pictures were
+cut at the top and the bottom and the letters read as slices. The view now asks for the height it
+draws into, `boxExtent y + 4`, which is 40. The ask has to wait for the widget: measured, the same
+`withAdapterDo:` made before the build is dropped without a word, so it goes inside `whenBuiltDo:`.
+`testTheGlyphsViewGivesEachRowRoomForItsPicture` builds the table, reads `rowHeight` back through
+the adapter and states the 40.
+
+The second fault was the items. They were `Integer` glyph indexes, so clicking a row sent the
+inspector to `Integer`, which answers in hex and octal and knows nothing of the font. An item is now
+a `VGGlyphSheetRow`, in `VectorGraphics-Canvas` beside the sheet, holding its sheet and its index.
+
+### What the row owns, and what the sheet keeps
+
+The sheet keeps what is about the map it builds: `codePointsByGlyphIndex` and `codePointsAt:`, built
+once for all rows, 4 ms for a big font. The row owns what is about one glyph: `codePointLabel`,
+`characters`, `advance`, `pointCount`, `inksAnything`, and the drawing of its own large picture.
+`codePointLabelAt:`, `charactersAt:` and `advanceAt:` left the sheet, and the two tests that stated
+them moved into `VGGlyphSheetRowTest`. The thumbnail stays the sheet's work, because the sheet owns
+the box and the font scaled into it, which is what makes every cell share one baseline.
+
+A row prints as the glyph it stands for — `VGGlyphSheetRow(2, A)`, and `VGGlyphSheetRow(0)` for a
+glyph no code point reaches — so a list of rows reads as characters rather than numbers.
+
+### The two tabs of a glyph
+
+**Picture.** The glyph at a 256 px box, black over three guides drawn first: the em box it was
+designed in, the baseline it stands on, and the advance the next glyph starts at. The scale is the
+same ruler the sheet uses, one em against the usable width or ascent less descent against the usable
+height, whichever is smaller, which for the embedded face is 152.7 px inside a margin of 32. Probed
+on the letter A: the baseline is blue at y 182, the advance is orange at x 115, the em box is grey
+and 153 px square, and the glyph inks 3118 dark pixels. A glyph that inks nothing still answers the
+guides, which is how a reader sees that a space of 200 units is a space and not a drawing that
+failed; the test states that for the space glyph.
+
+**Detail.** Eleven rows: glyph index, code points, characters, advance, bounds, contours, points,
+whether it inks, then the family name, the style name and the units per em of the face. The three
+face rows are there so that a row opened away from its sheet still says which font these numbers
+belong to and at what scale they are read.
+
+### Cost
+
+One picture is about 470 ms at 256 px, against 9 ms for a thumbnail, and it is drawn only when a
+reader opens a glyph. The gate builds each view of each example once, so the two examples of
+`VGGlyphSheetRowExamples` add about a second to `VGCairoExamplesTest`, which stays at 7 passed.

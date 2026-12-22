@@ -56,7 +56,7 @@ gate; the rasteriser's own tests are in `VectorGraphics-Engine-Tests`.
 | `VectorGraphics-TrueType-Tests` | 32: the `TT…`/`TrueType…Test` family, the twelve `TTCff…Test` of the Type 2 reader, `VGCharacterMapTest`, `Int16PointArrayTest`, `FontFamilyTest`, `FormGlyphTest`, and the gates |
 | `VectorGraphics-Text-Tests` | 3: `VGTextDrawingTest` and the gates |
 | `VectorGraphics-Tests` | 1: `VectorGraphicsDocumentationTest`, the abstract gate the others subclass. No concrete class of its own |
-| `VectorGraphics-Canvas-Tests` | 14: the `VGCairo…Test` family, `VGPaintTest`, `VGMeshTest`, `VGGlyphSheetTest`, and the gates `VGConformanceTest`, `VGAlexandrieCorpusTest`, `VGArchitectureTest`, `VGCairoExamplesTest` |
+| `VectorGraphics-Canvas-Tests` | 15: the `VGCairo…Test` family, `VGPaintTest`, `VGMeshTest`, `VGGlyphSheetTest`, `VGGlyphSheetRowTest`, and the gates `VGConformanceTest`, `VGAlexandrieCorpusTest`, `VGArchitectureTest`, `VGCairoExamplesTest` |
 | `VectorGraphics-Canvas-Geometry-Tests` | 2: `VGCairoMatrixTest`, `VGCairoPathTest` |
 | `VectorGraphics-Canvas-Raster-Tests` | 5: `VGRasteriserTest`, `VGCairoClipTest`, `VGCairoStrokeTest`, `VGBlurTest`, `VGBackendSelectionTest` |
 | `VectorGraphics-Canvas-Fonts-Tests` | 1: `VGCairoTextTest` |
@@ -78,7 +78,7 @@ Four things about the counts and the runs are worth knowing before trusting eith
   and `-Vulkan-Tests` 36 of which 27. The rest are fixtures and the manifest.
 - A package-level count of *tests* double-counts an abstract `TestCase` with concrete subclasses
   (`VGTiledFrameTestCase`), so ask a concrete class for `testSelectors size` when the number
-  matters. Asked that way the suite is 1390 tests over 117 concrete classes.
+  matters. Asked that way the suite is 1396 tests over 118 concrete classes.
 - `VGBlocExamplesTest` and `VGVulkanExamplesTest` define no test of their own: they subclass
   `VGCairoExamplesTest` and override `exampleHolders`, so their tests are inherited and
   `testSelectors` answers zero for them.
@@ -102,7 +102,7 @@ packages and the counts are what `package definedClasses size` answers, so a man
 | `VectorGraphics-Paths` | 15 | The SVG path commands, tag `Commands`, and the parser, tag `SVG` |
 | `VectorGraphics-TrueType` | 47 | Reading a `.ttf`: tags `Reading`, `Glyphs`, `Fonts` and `CFF`, the Type 2 charstring reader |
 | `VectorGraphics-Text` | 1 | The glue that draws a string with the engine: extension methods only |
-| `VectorGraphics-Canvas` | 43 | The canvas that replaces Cairo: `Surface`, `Context`, `Display list`, `Paint`, `Pattern`, `Compositing`, `Export`, `Inventory`, `Skeleton` |
+| `VectorGraphics-Canvas` | 44 | The canvas that replaces Cairo: `Surface`, `Context`, `Display list`, `Paint`, `Pattern`, `Compositing`, `Export`, `Inventory`, `Skeleton` |
 | `VectorGraphics-Canvas-Geometry` | 5 | What a path and a transform are, with no renderer: `VGCairoMatrix`, tag `Matrix`, and `VGPath`, `VGPathBuilder`, `VGSubPath`, tag `Path`. A leaf, so geometry can be built in an image holding nothing else |
 | `VectorGraphics-Canvas-Raster` | 14 | Its software renderer: `Backend`, `Rasterising`, `Path` (the stroker), `Paint` (the mesh), `Blur` |
 | `VectorGraphics-Canvas-Fonts` | 13 | Its scaled fonts, tag `Text`: the face, the scaled font, the glyph atlas and the extents |
