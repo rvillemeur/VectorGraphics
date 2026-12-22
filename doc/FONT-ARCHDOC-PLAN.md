@@ -1050,3 +1050,45 @@ belong to and at what scale they are read.
 One picture is about 470 ms at 256 px, against 9 ms for a thumbnail, and it is drawn only when a
 reader opens a glyph. The gate builds each view of each example once, so the two examples of
 `VGGlyphSheetRowExamples` add about a second to `VGCairoExamplesTest`, which stays at 7 passed.
+
+## 21. The guides carry their figures
+
+A reader who sees three lines still has to open the Detail tab to learn which is 544 and which is
+1000, so each guide now states its own metric, and two more guides were added for the metrics a
+glyph picture is otherwise silent about.
+
+### Five guides, five labels
+
+The picture draws, under the glyph: the em square, the ascent, the descent, the baseline and the
+advance. The ascent and the descent are dashed, because they are figures of the face and not of the
+glyph, and they share one colour for that reason. Each label names its metric and states its value
+in font units — `em 1000`, `ascent 984`, `baseline 0`, `descent -273`, `advance 544` for the letter
+A — and is set in the colour of the line it names, so no legend is needed. The baseline's figure is
+always zero and is printed all the same: a reader who sees four figures and one bare line asks what
+the bare line measures.
+
+### The labels are set in the face itself
+
+They are drawn by this rasteriser, through `VGCairoContext >> showText:` over the face scaled to
+11 px, and not through Morphic's `Form` canvas, which is the path that will go away. The cost is
+that a face holding no glyph for a character of a label — a symbol or an icon font — would print a
+row of empty boxes, so `canDrawLabel:` asks the face for every character first and the guide is
+drawn bare when one is missing. The test states both: the ascent and descent labels can be drawn in
+the embedded face, and a label holding U+4E00 cannot.
+
+### The box grew a gutter
+
+A label set over the glyph is a label lost under a stem, so the picture is no longer a square. The
+box is 360 by 300, with insets of 84 at the left and 26 at the top, 52 at the right and 30 at the
+bottom; the three vertical metrics are labelled in the left gutter, the em square beside its top
+right corner and the advance at the top beside its line. The glyph is then drawn at 194 px instead
+of 153, so it is larger than before despite the gutters. The ascent runs within three pixels of the
+em square's top edge in this face, which is why its label is set below its line and not above it.
+
+Every guide is drawn at a half-pixel offset so that a one-pixel stroke covers exactly one row of
+pixels, which is what lets a test read a guide's colour back. `testTheLabelsAreSetInTheGutterTheGlyphNeverReaches`
+counts ink in the band between the ascent and the baseline, where only the baseline label can draw.
+
+One picture now costs about 425 ms, against 470 ms for the 256 px box without labels: the box is
+larger, the glyph is larger, and five labels are a few dozen small glyphs, so the figure did not
+move. `VGCairoExamplesTest` stays at 7 passed.

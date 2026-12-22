@@ -12,6 +12,19 @@ Class {
 }
 
 { #category : 'running' }
+VGGlyphSheetRowTest >> countOf: aColor inRow: anInteger of: aForm [
+	"How many pixels of one row of the picture carry a colour, read with a tolerance because the
+	 rasteriser blends an edge. A dashed guide inks some of its row and leaves the rest white, so
+	 a count is the honest question, not a single probe."
+
+	^ (0 to: aForm width - 1) count: [ :column |
+		  | pixel |
+		  pixel := aForm colorAt: column @ anInteger.
+		  ((pixel red - aColor red) abs + ((pixel green - aColor green) abs)
+		   + ((pixel blue - aColor blue) abs)) < 0.3 ]
+]
+
+{ #category : 'running' }
 VGGlyphSheetRowTest >> rowOfTheLetterA [
 	"The row of the glyph the character A reaches, in the face embedded in every Pharo image, so
 	 the figures a test states are the same on every machine."
@@ -19,6 +32,18 @@ VGGlyphSheetRowTest >> rowOfTheLetterA [
 	| sheet |
 	sheet := VGGlyphSheet onDefaultFace.
 	^ sheet rows at: (sheet face glyphIndexForCodePoint: $A codePoint) + 1
+]
+
+{ #category : 'tests' }
+VGGlyphSheetRowTest >> testALabelIsDrawnOnlyWhenTheFaceHoldsAGlyphForEveryCharacterOfIt [
+	"The labels are drawn with the face itself, so a symbol font with no digits would print a row
+	 of empty boxes. Such a label is left out and the guide is drawn bare."
+
+	| row |
+	row := self rowOfTheLetterA.
+	self assert: (row canDrawLabel: row ascentLabel).
+	self assert: (row canDrawLabel: row descentLabel).
+	self deny: (row canDrawLabel: (String with: (Character codePoint: 16r4E00)))
 ]
 
 { #category : 'tests' }
@@ -65,6 +90,41 @@ VGGlyphSheetRowTest >> testARowSaysWhichCodePointsReachItsGlyphAndWhichCharacter
 ]
 
 { #category : 'tests' }
+VGGlyphSheetRowTest >> testEveryGuideOfThePictureIsLabelledWithTheMetricItStandsFor [
+	"A line with no figure beside it tells a reader nothing. Each guide names the metric it
+	 draws and states its value in font units, so the picture is read without the Detail tab."
+
+	| row |
+	row := self rowOfTheLetterA.
+	self
+		assert: row guideLabels
+		equals: #( 'em 1000' 'ascent 984' 'baseline 0' 'descent -273' 'advance 544' )
+]
+
+{ #category : 'tests' }
+VGGlyphSheetRowTest >> testTheAscentAndDescentGuidesAreDashedWhereTheFaceSaysTheyAre [
+	"The two vertical metrics of the face, drawn dashed so that they read as the face's own
+	 figures and not as part of the glyph. The ascent is above the baseline and the descent
+	 below it, which is what their signs say in font units."
+
+	| row form ascentRow descentRow |
+	row := self rowOfTheLetterA.
+	form := row pictureForm.
+	ascentRow := row pictureYOfUnits: row face ascent.
+	descentRow := row pictureYOfUnits: row face descent.
+	self assert: ascentRow < row pictureOrigin y.
+	self assert: descentRow > row pictureOrigin y.
+	self
+		assert: (self countOf: row verticalMetricColor inRow: ascentRow of: form) > 20.
+	self
+		assert: (self countOf: row verticalMetricColor inRow: descentRow of: form) > 20.
+	self
+		assert:
+		(self countOf: Color white inRow: ascentRow of: form) > 20
+		description: 'the guide is dashed, so its row is not inked end to end'
+]
+
+{ #category : 'tests' }
 VGGlyphSheetRowTest >> testTheDetailOfARowStatesTheGlyphAndTheFaceItIsAGlyphOf [
 	"The Detail tab. The glyph's own facts come from the outline the face parsed, and the three
 	 face rows are there because a row opened on its own, out of the sheet, must still say which
@@ -103,6 +163,23 @@ VGGlyphSheetRowTest >> testTheDetailViewFillsEveryCellOfEveryRow [
 	self
 		assert: (table columns collect: [ :each | each title ])
 		equals: #( 'What' 'Value' )
+]
+
+{ #category : 'tests' }
+VGGlyphSheetRowTest >> testTheLabelsAreSetInTheGutterTheGlyphNeverReaches [
+	"The labels are drawn to the left of the em square, in a gutter the glyph cannot reach, so
+	 that no figure is lost under a stem. The band read here lies between the ascent guide and
+	 the baseline guide, so the only ink it can hold is the baseline label's own."
+
+	| row form band |
+	row := self rowOfTheLetterA.
+	form := row pictureForm.
+	band := 0.
+	0 to: row pictureInsetTopLeft x - 1 do: [ :column |
+		row baselineRow - 16 to: row baselineRow - 2 do: [ :line |
+			(form colorAt: column @ line) = Color white ifFalse: [
+				band := band + 1 ] ] ].
+	self assert: band > 50 description: 'the baseline label inks the left gutter'
 ]
 
 { #category : 'tests' }
