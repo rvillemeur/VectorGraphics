@@ -193,6 +193,20 @@ TTFontCatalogue >> entryOfFirstFamilyNamedIn: familyNames ifNone: absentBlock [
 ]
 
 { #category : 'accessing' }
+TTFontCatalogue >> families [
+	"The families I hold, one object each, sorted by the name they are keyed under. This is what
+	 the Families view lists, so that a reader who clicks a row lands on a family and not on the
+	 pair of a name and a dictionary. A family reads its own name from its entries, so the key I
+	 sort on, which is the lower-case form, never reaches the reader."
+
+	| keys |
+	keys := entriesByFamilyName keys asSortedCollection asArray.
+	^ keys collect: [ :each | 
+		  TTFontCatalogueFamily entriesByStyle:
+			  (entriesByFamilyName at: each) ]
+]
+
+{ #category : 'accessing' }
 TTFontCatalogue >> familyNames [
 	"The families I hold, as their own fonts spell them rather than as I key them, sorted. A
 	 consumer shows these to a reader; the lower-case keys are mine alone."
@@ -226,25 +240,24 @@ TTFontCatalogue >> inspectorFamilies: aBuilder [
 	"The families I hold and the faces of each, which is the question both registries ask me.
 	 The Faces column counts the entries I indexed, not the files I met, so a family whose
 	 second copy was dropped reads one here; the Styles column spells the triple each of those
-	 faces is keyed by, so a reader sees what distinguishes them."
+	 faces is keyed by, so a reader sees what distinguishes them. A row is a family object, so
+	 clicking one opens its faces."
 
 	<inspectorPresentationOrder: 10 title: 'Families'>
 	^ aBuilder newTable
-		  addColumn: ((SpStringTableColumn
+		  addColumn:
+			  ((SpStringTableColumn
 				    title: 'Family'
-				    evaluated: [ :each | each value anyOne familyName ])
+				    evaluated: [ :each | each familyName ])
 				   width: 220);
 		  addColumn: ((SpStringTableColumn
 				    title: 'Faces'
-				    evaluated: [ :each | each value size printString ])
+				    evaluated: [ :each | each faces size printString ])
 				   width: 70);
 		  addColumn: (SpStringTableColumn
 				   title: 'Styles'
-				   evaluated: [ :each |
-					   ', ' join: ((each value values collect: [ :entry |
-							     entry metadata styleName ]) asSortedCollection) ]);
-		  items: (entriesByFamilyName associations asSortedCollection: [ :a :b |
-					   a key <= b key ]) asArray;
+				   evaluated: [ :each | ', ' join: each styleNames ]);
+		  items: self families;
 		  yourself
 ]
 

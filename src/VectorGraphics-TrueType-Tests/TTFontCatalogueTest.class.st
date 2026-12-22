@@ -109,6 +109,20 @@ TTFontCatalogueTest >> testAFamilyIsRecognisedByTheNameItStatesWhateverTheCase [
 ]
 
 { #category : 'tests' }
+TTFontCatalogueTest >> testAFamilyPrintsAsItsNameAndTheCountOfItsFaces [
+	"A list of families reads as fonts, not as instances."
+
+	| family |
+	family := self catalogueScannedOverTheFixtureDirectory families first.
+	self assert: family printString equals: 'Source Code Pro (3 faces)'.
+	self
+		assert:
+		(TTFontCatalogueFamily name: 'Solo' entriesByStyle: Dictionary new)
+			printString
+		equals: 'Solo (0 faces)'
+]
+
+{ #category : 'tests' }
 TTFontCatalogueTest >> testAFontHeldInMemoryIsCatalogued [
 	"The second door: a font nobody wrote to disk. The entry answers the very bytes it was given
 	 for its whole font, so a consumer cannot tell where the face came from."
@@ -265,6 +279,49 @@ TTFontCatalogueTest >> testTheDrawableEntriesAreTheOnesLeftWhenTheRejectionsAreT
 ]
 
 { #category : 'tests' }
+TTFontCatalogueTest >> testTheFacesViewOfAFamilySpellsWhatTellsItsFacesApart [
+	"The view the way the inspector builds it. One row a face, with the three numbers the
+	 catalogue keys a face by and the file it was read from, so a reader sees why a family holds
+	 more than one of them."
+
+	| builder presenter rows |
+	builder := SpPresenterBuilder newApplication: SpApplication new.
+	presenter := (StInspectionContext new
+		              inspectedObject:
+			              self catalogueScannedOverTheFixtureDirectory families first;
+		              methodSelector: #inspectorFaces:;
+		              yourself) basicNewInspectionPresenter: builder.
+	rows := presenter items collect: [ :item |
+		        presenter columns collect: [ :column |
+			        column evaluation value: item ] ].
+	self assert: rows asArray equals: {
+			{ 'Bold'. '700'. '5'. 'normal'. 'Source Code Pro-Bold.ttf' }.
+			{ 'Italic'. '400'. '5'. 'italic'. 'Source Code Pro-Italic.ttf' }.
+			{ 'Regular'. '400'. '5'. 'normal'. 'Source Code Pro-Regular.ttf' } }
+]
+
+{ #category : 'tests' }
+TTFontCatalogueTest >> testTheFamiliesOfACatalogueAreObjectsThatKnowTheirFaces [
+	"What the Families view is built from. A family is an object of its own, so that a reader who
+	 clicks one lands on its faces rather than on an association of a string and a dictionary."
+
+	| catalogue families |
+	catalogue := self catalogueScannedOverTheFixtureDirectory.
+	families := catalogue families.
+	self
+		assert: (families collect: [ :each | each class ]) asSet asArray
+		equals: { TTFontCatalogueFamily }.
+	self
+		assert: (families collect: [ :each | each familyName ])
+		equals: #( 'Source Code Pro' 'Source Sans Pro' ).
+	self assert: families first faces size equals: 3.
+	self assert: families first styleNames equals: #( 'Bold' 'Italic' 'Regular' ).
+	self
+		assert: (families first faces collect: [ :each | each styleName ])
+		equals: families first styleNames
+]
+
+{ #category : 'tests' }
 TTFontCatalogueTest >> testTheFamiliesViewCountsTheFacesIndexedAndNamesTheirStyles [
 	"The view the way the inspector builds it, through StInspectionContext, which refuses a view
 	 that does not take a presenter builder. A table's column blocks run per drawn row only, so
@@ -330,6 +387,23 @@ TTFontCatalogueTest >> testTheFirstSourceOfAFaceWinsAndTheSecondIsStillKept [
 	self
 		assert: ((catalogue entriesByFamilyName at: 'source sans pro') at: first style)
 		identicalTo: first
+]
+
+{ #category : 'tests' }
+TTFontCatalogueTest >> testTheIdentityViewOfAFamilySumsUpWhatItsFacesHaveInCommon [
+	"The second tab of a family: what the family is, in one screen, with the figures its faces
+	 differ by gathered rather than listed once a face."
+
+	| family rows |
+	family := self catalogueScannedOverTheFixtureDirectory families first.
+	rows := family identityRows.
+	self
+		assert: (rows collect: [ :each | each key ])
+		equals: #( 'Family' 'Faces' 'Styles' 'Weights' 'Widths' 'Slants' ).
+	self
+		assert: (rows collect: [ :each | each value ])
+		equals: #( 'Source Code Pro' '3' 'Bold, Italic, Regular' '400, 700' '5'
+			   'italic, normal' )
 ]
 
 { #category : 'tests' }

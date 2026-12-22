@@ -1092,3 +1092,76 @@ counts ink in the band between the ascent and the baseline, where only the basel
 One picture now costs about 425 ms, against 470 ms for the 256 px box without labels: the box is
 larger, the glyph is larger, and five labels are a few dozen small glyphs, so the figure did not
 move. `VGCairoExamplesTest` stays at 7 passed.
+
+## 22. A family of the catalogue is an object, and a catalogued face shows its glyphs
+
+`TTFontCatalogue >> inspectorFamilies:` listed the families it scanned, one row a family, and a
+reader who clicked a row opened `an Association`: the lower-case name the catalogue keys on,
+pointing at a dictionary of entries by style. The row was a table cell and not a thing, so the click
+led out of the domain instead of further into it.
+
+### The family is now a class
+
+`TTFontCatalogueFamily`, in `VectorGraphics-TrueType`, tag `Reading`, holds the family name as the
+faces themselves spell it and the entries keyed by `TTFontStyle`. `TTFontCatalogue >> families`
+builds one per group, sorted by the key, and `inspectorFamilies:` lists those objects, so clicking a
+row opens a family. It builds them through `entriesByStyle:`, which reads the name from the entries
+themselves, so the lower-case key the catalogue sorts on never reaches the reader; the longer
+`name:entriesByStyle:` is what names a family holding no face, which is the degenerate state a test
+states. The class answers `faces`, sorted by style name, `styleNames`, and
+`gatheredValuesOf:`, which joins the distinct values of one metadata question over every face —
+that is what makes a family's weights or widths readable as `400, 700` rather than as a list of
+duplicates.
+
+Two tabs:
+
+- **Faces**, `inspectorFaces:`, a table of the `TTFontCatalogueEntry` themselves, with the style
+  name, the weight class, the width class, the slant and the file. A row is an entry, so the click
+  goes on to the face.
+- **Family**, `inspectorIdentity:`, the rows that state what the faces have in common: the name, how
+  many faces there are, their styles, and the gathered weights, widths and slants.
+
+Both gates answer whether the family holds its dictionary, so a half-built object shows no tab.
+
+### A catalogued face shows its glyphs
+
+`TTFontCatalogueEntry` is read by the font reader, which knows no surface and cannot draw, so the
+Glyphs tab a reader wants on a face cannot live in its own package. The two methods
+`inspectorGlyphs:` and `inspectorGlyphsContext:` are extension methods of `VectorGraphics-Canvas`,
+and they build `VGGlyphSheet onFace: (VGFontFace newForBytes: self bytes)`: the sheet of §19, with
+the row of §20 and the guides of §21 behind every glyph. The gate is the entry's own
+`isRejected not`, because an entry the scan refused holds bytes no face can be read from.
+
+No new edge was needed in `VGArchitectureTest class >> allowedDependencies`. That table is read from
+the literals of a package's own methods, and these two methods name `VGGlyphSheet` and `VGFontFace`
+alone, both inside the canvas family; the class they extend is not a literal of them. The load order
+the extension does need — the reader before the canvas — the baseline already states, since
+`VectorGraphics-Canvas` names `VectorGraphics-Canvas-Fonts`, which names `VectorGraphics-TrueType`.
+
+### What states it
+
+`TTFontCatalogueTest` gained four tests over the fixture directory of six faces and two families:
+that the families know their faces, that the Faces view spells what tells them apart, that the
+Family view sums up what they share, and that a family prints as its name and the count of its
+faces. `VGCatalogueGlyphsTest`, in `VectorGraphics-Canvas-Fonts-Tests`, states the two sides of the
+Glyphs tab: that the sheet is built over the entry's own face, and that a rejected entry offers no
+tab. `TrueTypeExamples class >> fontCatalogueFamilyOfThisMachine` is the one click, beside
+`fontCatalogueEntryOfThisMachine`, and it is what keeps
+`VGTrueTypeExamplesTest >> testEveryClassOfTheReaderWithAViewHasAnExampleAnsweringIt` green.
+
+### The file example became a font example
+
+`TrueTypeExamples class >> firstInstalledTrueTypeFile` answered a `FileReference`, and it was the
+only example of the project that did: a reader who clicked it opened Pharo's file inspector, which
+states a size and a stream and nothing about fonts. It is now
+`entryOfTheFirstInstalledTrueTypeFile`, which answers `TTFontCatalogue new addFile: file` — the
+catalogue's own row for that file, with the file in its Source tab, the metadata read off the stream
+and the glyphs of the face in its Glyphs tab.
+
+The two machine examples now say what tells them apart, each in the other's words:
+`entryOfTheFirstInstalledTrueTypeFile` is the first file met, accepted or refused, and
+`fontCatalogueEntryOfThisMachine` is the first face the reader can draw.
+`VGTrueTypeExamplesTest >> testTheEntryOfTheFirstInstalledFileNamesThatFileAndNoOther` holds the
+example to the file the catalogue finds first, and answers nil for nil on a machine with no `.ttf`
+installed. `TTFontCatalogue class >> firstFontFileSuchThat:` is untouched and keeps its five other
+senders, which are helpers and not examples.

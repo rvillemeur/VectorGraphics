@@ -348,6 +348,23 @@ TrueTypeExamples class >> defaultFontPath: aString [
 	DefaultFontPath := aString
 ]
 
+{ #category : 'examples' }
+TrueTypeExamples class >> entryOfTheFirstInstalledTrueTypeFile [
+	"What this reader makes of the first .ttf file of the font directories of this machine: the
+	 catalogue's own row for it, with the file in its Source tab, the metadata read off the
+	 stream, and the glyphs of the face in its Glyphs tab. Answers nil on a machine with no .ttf
+	 installed. This is the first file met, accepted or refused, where
+	 fontCatalogueEntryOfThisMachine is the first face the reader can draw: inspect this one to
+	 see what the reader says about a file it may well reject. The Font directories tab of the
+	 catalogue class says which places were looked in and how many files each holds.
+	TrueTypeExamples entryOfTheFirstInstalledTrueTypeFile inspect"
+
+	<sampleInstance>
+	^ (TTFontCatalogue firstFontFileSuchThat: [ :file |
+		   file basename asLowercase endsWith: '.ttf' ]) ifNotNil: [ :file |
+		  TTFontCatalogue new addFile: file ]
+]
+
 { #category : 'accessing' }
 TrueTypeExamples class >> findDefaultFontPath [
 	"Scan this machine''s font directories and answer the path of the face the examples should
@@ -368,25 +385,13 @@ TrueTypeExamples class >> findDefaultFontPath [
 ]
 
 { #category : 'examples' }
-TrueTypeExamples class >> firstInstalledTrueTypeFile [
-	"The first .ttf file of the font directories of this machine, found by the catalogue, or nil
-	 on a machine with none installed. Every example of the project that reads a real font starts
-	 here, and the Font directories tab of the catalogue class says which places were looked in
-	 and how many files each holds.
-
-	 TTFontCatalogue inspect"
-
-	<sampleInstance>
-	^ TTFontCatalogue firstFontFileSuchThat: [ :file |
-		  file basename asLowercase endsWith: '.ttf' ]
-]
-
-{ #category : 'examples - fonts' }
 TrueTypeExamples class >> fontCatalogueEntryOfThisMachine [
 	"One file of the catalogue, as the catalogue holds it: the source it was met in, the family
 	 name it answers to and the metadata read from it. Inspect it and read the Source tab for where
-	 the bytes come from, and the Shaping tab for the HarfBuzz font a face of it would be shaped
-	 with. This is the whole catalogue's row, so what a registry matches on is what is shown here.
+	 the bytes come from, the Shaping tab for the HarfBuzz font a face of it would be shaped
+	 with, and the Glyphs tab for the glyphs themselves. This is the whole catalogue's row, so
+	 what a registry matches on is what is shown here. This is the first face the reader can
+	 draw, where entryOfTheFirstInstalledTrueTypeFile is the first file met, accepted or refused.
 	 Answers nil on a machine whose font directories hold no face this project draws.
 	 TrueTypeExamples fontCatalogueEntryOfThisMachine inspect"
 
@@ -394,6 +399,20 @@ TrueTypeExamples class >> fontCatalogueEntryOfThisMachine [
 	^ self catalogueOfTheInstalledFonts drawableEntries
 		  ifEmpty: [ nil ]
 		  ifNotEmpty: [ :entries | entries first ]
+]
+
+{ #category : 'examples' }
+TrueTypeExamples class >> fontCatalogueFamilyOfThisMachine [
+	"One family of this machine's catalogue, as the catalogue groups it: the name, and every face
+	 filed under it. This is what a row of the catalogue's Families tab answers, so inspect it and
+	 read the Faces tab for the faces themselves and the Family tab for what they have in common.
+	 Answers nil on a machine whose font directories hold no face this project reads.
+	TrueTypeExamples fontCatalogueFamilyOfThisMachine inspect"
+
+	<sampleInstance>
+	^ self catalogueOfTheInstalledFonts families
+		  ifEmpty: [ nil ]
+		  ifNotEmpty: [ :families | families first ]
 ]
 
 { #category : 'examples' }

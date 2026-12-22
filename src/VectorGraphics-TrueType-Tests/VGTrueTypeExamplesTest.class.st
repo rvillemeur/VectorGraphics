@@ -293,6 +293,25 @@ VGTrueTypeExamplesTest >> testTheDefaultFontPathIsFoundOnceAndForgottenOnDemand 
 ]
 
 { #category : 'tests' }
+VGTrueTypeExamplesTest >> testTheEntryOfTheFirstInstalledFileNamesThatFileAndNoOther [
+	"The example that stands for the machine's first TrueType file answers what the reader makes
+	 of it, so that inspecting it opens a font and not Pharo's file inspector. It is the first
+	 .ttf of the font directories whether the reader accepts it or not, which is what tells it
+	 apart from fontCatalogueEntryOfThisMachine, the first face the reader can draw."
+
+	| file entry |
+	file := TTFontCatalogue firstFontFileSuchThat: [ :each |
+		        each basename asLowercase endsWith: '.ttf' ].
+	entry := TrueTypeExamples entryOfTheFirstInstalledTrueTypeFile.
+	file
+		ifNil: [ self assert: entry isNil ]
+		ifNotNil: [
+			self assert: entry class equals: TTFontCatalogueEntry.
+			self assert: entry source equals: file.
+			self assert: entry fontSourceName equals: file basename ]
+]
+
+{ #category : 'tests' }
 VGTrueTypeExamplesTest >> testTheOpenTypeFontOfTheExamplesCarriesCharstringsThisReaderCanRead [
 	"openTypeFontPath means a font whose outlines this reader can read, which is a CFF table of
 	 Type 2 charstrings. A .otf file can hold CFF2 instead, a format this reader does not read,
