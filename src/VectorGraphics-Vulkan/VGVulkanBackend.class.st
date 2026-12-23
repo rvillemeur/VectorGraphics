@@ -5,7 +5,7 @@ My probe is a real dispatch and not a check that a library is present: it compil
 
 I record the frame I am given and draw it when I am drained. `fillSegments:paint:clip:operator:` builds the entry and keeps it, and an entry the tiled fill subset refuses — a gradient, a surface or a mesh paint, a shaped clip, or an operator that writes where no source covers — fails the frame there and then, while the surface can still replay the whole of it on the software backend. A surface blit is no fill and fails the same way. On `drainInto:` the frame is binned and encoded by `VGTiledFillEncoding`, dispatched through `VGTiledFillDispatch` over one workgroup a tile, and written into the target last of all, so that a fault of a driver leaves the target as it was. A target of another format than the one a frame is encoded for is refused before the first pixel too.
 
-The device is opened and destroyed around one frame, which is what unit 2.3 needs and no more: a later unit keeps it between frames.
+The device is the one `VGVulkanDeviceSession` holds for as long as the image runs, so a frame does not pay for opening it. A frame that fails releases that session, and the next frame probes again.
 
 I am one of the classes of the Vulkan packages allowed to name the PharoVulkan bindings, and `VGCairoReferenceScanner` holds every other package of this project to naming none of them.
 "

@@ -5,7 +5,7 @@ document holds the VectorGraphics findings. The verdict, the rules both projects
 single order of work are in `PharoVulkan/doc/REVIEW-3-PLAN.md`; the point numbers below are its
 numbers.
 
-Point 2 is done. Nothing else here has been started.
+Points 2 and 3 are done. Nothing else here has been started.
 
 ## Baseline
 
@@ -54,6 +54,24 @@ Then add a gate: no extension of this project may redefine a method PharoVulkan 
 - The class comments of `VGCairoContext` and `VGCairoImageSurface` still describe a skeleton.
 - There is no root licence, no `.gitignore` and no continuous integration.
 
+**Status.** Done.
+
+- The false statements above are corrected. So are those of seven more class comments that described
+  unfinished work or a package that does not exist, and three manifests that named
+  `VectorGraphics-Canvas-Paths`.
+- `LICENSE` is MIT and keeps the notices of Cuis and of Alexandrie. The fonts keep their own.
+- `.smalltalk.ston` runs the suites that need neither Bloc, nor Alexandrie, nor a device. It was run
+  locally with smalltalkCI on Pharo 14. The GitHub workflow itself has not run before the first push.
+- `VGArchitectureTest` is not in it, because it needs every package loaded, Bloc included.
+
+**Found on the way, fixed.** `TextDrawingExamples class >> defaultFontPath` answered the first `.ttf`
+of the system, whatever its style. Where that file is a bold one, `TrueTypeFontFamily` refuses it. It
+now answers the first plain one.
+
+**Found on the way, not fixed.** On a machine with no font, `TrueTypeExamples class >>
+findDefaultFontPath` raises `OrderedCollection did not understand #source` instead of the error it
+means to raise, because `ifNotEmpty:` answers the collection itself when it is empty.
+
 ## Point 4 — rules
 
 - Cut `CLAUDE.md` to commands, constraints and traps. The architecture tour goes to
@@ -69,6 +87,8 @@ Then add a gate: no extension of this project may redefine a method PharoVulkan 
 - No sender was found for `cachedFormDepth`, `setKernPairs:`, `releaseClassCachedState`,
   `cornerGridPositions`, `defaultFamilyPointSize:`, `toRelative:`, `verticesPerFace` and
   `overlapBackPosition`. Decide case by case: some may be public API.
+- The skeleton machinery no longer describes anything: `VGNotYetImplemented`, the skeleton methods
+  and views of `VGCairoObject`, the skeleton column of `VGCairoInventory` and `VGCairoSkeletonTest`.
 - `VGVulkanBackend >> dispatchOf:during:` catches every `Error`, so a programming mistake reads as
   a device failure. Narrow it.
 

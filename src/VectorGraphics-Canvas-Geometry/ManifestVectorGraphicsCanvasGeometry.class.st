@@ -27,7 +27,7 @@ built and measured with no renderer in the image. That is what `FONTS-LOAD-PLAN.
 the canvas for: a font drawn through the real Cairo library reads glyph outlines into a builder,
 and wants neither the canvas API nor the scan-line renderer behind it.
 
-`VectorGraphics-Canvas-Paths-Examples` holds a runnable example per subject.
+`VectorGraphics-Canvas-Geometry-Examples` holds a runnable example per subject.
 "
 Class {
 	#name : 'ManifestVectorGraphicsCanvasGeometry',

@@ -53,6 +53,18 @@ VGTextExamplesTest >> exampleMethods [
 ]
 
 { #category : 'tests' }
+VGTextExamplesTest >> testABoldFileIsNotTheFontTheExamplesDraw [
+	"A family is built on a plain face, so an example handed the bold file of a family draws
+	 nothing. Which file a font directory lists first is a fact of the machine."
+
+	| bold |
+	bold := TTFontCatalogue firstFontFileSuchThat: [ :file |
+		        file basename asLowercase endsWith: '-bold.ttf' ].
+	bold ifNil: [ ^ self skip: 'this machine has no bold .ttf font' ].
+	self deny: (TextDrawingExamples isPlainTrueTypeFile: bold)
+]
+
+{ #category : 'tests' }
 VGTextExamplesTest >> testAnExampleThatOpensAWindowIsNamedForItAndNoGateRunsIt [
 	"An example that opens a window cannot run in a suite, so it is named for what it does and
 	the gate skips it. The naming rule is read from the class, not restated here."

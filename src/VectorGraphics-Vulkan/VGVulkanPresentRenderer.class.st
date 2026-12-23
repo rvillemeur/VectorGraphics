@@ -3,7 +3,7 @@ I am the renderer of a window that presents from the device. I override render:,
 
 I answer for a VGVulkanPresentHostSpace and fall back to the inherited CPU frame for every other host space. The fallback is not politeness: BlHostRenderer class >> availableClasses is self allSubclasses, so I appear in Bloc's renderer setting and preferableClass can pick me for an ordinary window, and drawing that window through the inherited path is better than failing to draw it. The test is a kind-of test on the host space rather than a question asked of it, because no method of this project may be installed on a Bloc class and VGRendererTest holds that rule.
 
-In unit 7.1 my presenting branch counts the frame and draws nothing: the window, the absence of an SDL accelerated renderer and the route a frame takes are what that unit holds. The swapchain arrives in 7.2 and the drawing in 7.4.
+My presenting branch records the space on a surface I keep, replays that recording on the device and hands the dispatch that holds the frame to the host space, which copies it into the swapchain image. No pixel passes through host memory. A device that fails takes its frame with it: the backend is rejected and the window presents a frame with nothing drawn.
 "
 Class {
 	#name : 'VGVulkanPresentRenderer',

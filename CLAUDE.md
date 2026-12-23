@@ -33,8 +33,8 @@ Metacello new
 ```
 
 Every layer above that is a group: `bloc` brings the renderer and Bloc itself, `canvas-tests` brings
-the conformance corpus without Bloc, `vulkan` brings the device path and needs PharoVulkan loaded
-by hand, because it is not published. `fonts` brings the renderer and poses it, together with
+the conformance corpus without Bloc, `vulkan` brings the device path and fetches
+PharoVulkan from `github://rvillemeur/PharoVulkan:main/src`. `fonts` brings the renderer and poses it, together with
 this project's font manager, as the load runs: its package carries a `postLoadDoIt:` sending
 `VGFontEngine install`, so an image that drew text through FreeType draws it through this project
 when the load returns, with nothing left to evaluate. `README.md` lists every group and `doc/USAGE.md` says
@@ -78,7 +78,7 @@ Four things about the counts and the runs are worth knowing before trusting eith
   and `-Vulkan-Tests` 36 of which 27. The rest are fixtures and the manifest.
 - A package-level count of *tests* double-counts an abstract `TestCase` with concrete subclasses
   (`VGTiledFrameTestCase`), so ask a concrete class for `testSelectors size` when the number
-  matters. Asked that way the suite is 1409 tests over 119 concrete classes.
+  matters. Asked that way the suite is 1410 tests over 119 concrete classes.
 - `VGBlocExamplesTest` and `VGVulkanExamplesTest` define no test of their own: they subclass
   `VGCairoExamplesTest` and override `exampleHolders`, so their tests are inherited and
   `testSelectors` answers zero for them.
@@ -142,11 +142,13 @@ Four facts of that table are easy to get wrong.
 ### The rasteriser (`VectorGraphics-Engine`)
 
 ```
-VectorCanvas (subclass of Canvas)
-    └── VectorEngineAbstract  (abstract, owns path state & coordinate transform)
-            └── VectorEnginePixel  (pixel-level alpha mask + edge count buffers)
-                    ├── VectorEngineSubPixel   (sub-pixel AA; 3 bytes/pixel for R/G/B channels)
-                    └── VectorEngineWholePixel (whole-pixel AA; 1 byte/pixel; for hi-DPI)
+VectorCanvas            (subclass of Object: the drawing API a caller uses, over an engine)
+
+VectorEngineAbstract    (subclass of Object: abstract, owns path state & coordinate transform)
+    └── VectorEnginePixel  (pixel-level alpha mask + edge count buffers)
+            ├── VectorEngineSubPixel     (sub-pixel AA; 3 bytes/pixel for R/G/B channels)
+            ├── VectorEngineWholePixel   (whole-pixel AA; 1 byte/pixel; for hi-DPI)
+            └── VectorEngineBoundsFinder (walks a path for its bounds and paints nothing)
 ```
 
 **Anti-aliasing algorithm** (Vuletich prefiltering):
@@ -259,8 +261,8 @@ its `…Context:` gate. Then run the critics on what changed.
   the transform is this project's own.
 - The `exper*` convention of the first port is gone as well. Runnable code is a `<sampleInstance>`
   example in an `-Examples` package, which is what the example gates read.
-- `VectorCanvas` inherits from Pharo's `Canvas`, so the Morphic path depends on Pharo's Morphic API.
-  The Bloc path does not go through it at all.
+- `VectorCanvas` inherits from `Object` and depends on nothing of Morphic. The Bloc path does not go
+  through it at all.
 - `TrueTypeFont` inherits from Pharo's `AbstractFont`; font-metrics methods must match Pharo's font
   protocol.
 - Correctness of the port is now measured against Alexandrie: `VGAlexandrieCorpus` ports the 82

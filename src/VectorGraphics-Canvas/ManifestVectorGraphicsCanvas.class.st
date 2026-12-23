@@ -23,7 +23,6 @@ Tags:
 - `Paint` — what a fill is made of: a colour, a gradient, a surface, a mesh.
 - `Pattern` — the Cairo pattern objects that carry a paint across the API.
 - `Compositing` — one class per Porter-Duff and blend operator.
-- `Matrix` — the affine transformation of the canvas.
 - `Export` — the PDF and SVG surfaces, which record and never rasterise.
 - `Inventory` — the list of selectors the correspondence with Alexandrie requires.
 - `Skeleton` — the root object, the status enumeration and the not-yet-implemented signal.
@@ -34,7 +33,7 @@ since unit 2 of `FONTS-LOAD-PLAN.md`, where it left this package for the same re
 geometry did: the cairo route reads it and must not load the canvas to do so.
 
 The renderer is `VectorGraphics-Canvas-Raster`, the glyph layer is
-`VectorGraphics-Canvas-Fonts` and the path geometry is `VectorGraphics-Canvas-Paths`; this
+`VectorGraphics-Canvas-Fonts` and the path geometry is `VectorGraphics-Canvas-Geometry`; this
 package names all three. `CANVAS-SPLIT-PLAN.md` holds the split that made the first three and
 `FONTS-LOAD-PLAN.md` the unit that took the geometry out, so that a font drawn on cairo loads
 a path with no canvas behind it. `VectorGraphics-Canvas-Examples` holds a runnable example per

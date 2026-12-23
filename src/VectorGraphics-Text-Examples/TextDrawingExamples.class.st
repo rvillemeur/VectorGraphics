@@ -3,7 +3,7 @@ The examples of the text glue: the six that need both halves of the project at o
 
 Every one of them exercises a method of VectorGraphics-Text, which is why none of them can live with the canvas examples or with the font examples: `drawString` and `drawUtf8` send the canvas methods, and the four glyph examples go through TTFontDescription >> formGlyphForUtf8Byte1:byte2:byte3:byte4:pixelSize:, which rasterises on a canvas of its own.
 
-`defaultFontDescription` reads the font every example draws: `defaultFontPath` finds the first .ttf of the directories TTFontCatalogue scans, and `loadFontFrom:` reads it. The path is found and never named, because a path written by hand is a path of one machine. `newForm` and `newCanvasOn:` build the surface drawn on. They are copies of the helpers in TrueTypeExamples and VectorCanvasExamples rather than sends to them, so that this package needs no examples package of another layer.
+`defaultFontDescription` reads the font every example draws: `defaultFontPath` finds the first .ttf holding a plain face in the directories TTFontCatalogue scans, and `loadFontFrom:` reads it. The path is found and never named, because a path written by hand is a path of one machine. `newForm` and `newCanvasOn:` build the surface drawn on. They are copies of the helpers in TrueTypeExamples and VectorCanvasExamples rather than sends to them, so that this package needs no examples package of another layer.
 
 ## The examples
 
@@ -22,8 +22,8 @@ Class {
 
 { #category : 'private' }
 TextDrawingExamples class >> defaultFontDescription [
-	"The first .ttf installed on this machine, read into a description. Every example of this
-	 package draws it, so the reading is asked for in one place. A machine with no .ttf installed
+	"The first plain .ttf installed on this machine, read into a description. Every example of this
+	 package draws it, so the reading is asked for in one place. A machine with no such file
 	 at all draws no text anywhere, so this says so rather than answering nil: an example
 	 answering nil would show the reader an empty Form and no reason for it."
 
@@ -33,20 +33,19 @@ TextDrawingExamples class >> defaultFontDescription [
 
 { #category : 'private' }
 TextDrawingExamples class >> defaultFontPath [
-	"The absolute path of the first .ttf file installed on this machine, or nil when it has none.
-	 Where a platform keeps fonts is the catalogue's fact, and the walk is asked of it: a path
-	 written by hand here would be a path of one machine, and the examples are read and clicked
-	 on every machine that loads the project."
+	"The absolute path of the first .ttf file installed on this machine that holds a plain face,
+	 or nil when it has none. Where a platform keeps fonts is the catalogue's fact, and the walk
+	 is asked of it: a path written by hand here would be a path of one machine, and the examples
+	 are read and clicked on every machine that loads the project."
 
 	^ (TTFontCatalogue firstFontFileSuchThat: [ :file |
-		   file basename asLowercase endsWith: '.ttf' ]) ifNotNil: [ :file |
-		  file fullName ]
+		   self isPlainTrueTypeFile: file ]) ifNotNil: [ :file | file fullName ]
 ]
 
 { #category : 'examples' }
 TextDrawingExamples class >> drawString [
 	"Render a Latin string using drawString:from:to:at:font:color:.
-	Draws the first .ttf installed on this machine.
+	Draws the first plain .ttf installed on this machine.
 	TextDrawingExamples drawString inspect"
 <sampleInstance>
 	| form canvas font str |
@@ -67,7 +66,7 @@ TextDrawingExamples class >> drawString [
 TextDrawingExamples class >> drawUtf8 [
 	"Render pre-encoded UTF-8 bytes using drawUtf8:at:font:color:.
 	Demonstrates multi-byte characters: 'café' encodes é as #[195 169].
-	Draws the first .ttf installed on this machine.
+	Draws the first plain .ttf installed on this machine.
 	TextDrawingExamples drawUtf8 inspect"
 <sampleInstance>
 	| form canvas font cafe greeting |
@@ -126,6 +125,19 @@ TextDrawingExamples class >> glyphSmall [
 		formGlyphForUtf8Byte1: (bytes at: 1)
 		byte2: nil byte3: nil byte4: nil
 		pixelSize: 12) form
+]
+
+{ #category : 'private' }
+TextDrawingExamples class >> isPlainTrueTypeFile: aFileReference [
+	"Is this a .ttf file holding the upright, normal face of a family? A family is built on that
+	 face and refuses any other, so a bold file met first would leave the examples nothing to
+	 draw with. Only the tables that classify the face are read."
+
+	| metadata |
+	(aFileReference basename asLowercase endsWith: '.ttf') ifFalse: [ ^ false ].
+	metadata := aFileReference binaryReadStreamDo: [ :stream |
+		            TTFontMetadataReader readStream: stream ].
+	^ metadata isRejected not and: [ metadata style isPlainest ]
 ]
 
 { #category : 'private' }

@@ -1,0 +1,36 @@
+name: tests
+
+# The suites that need neither Bloc, nor Alexandrie, nor a Vulkan device. .smalltalk.ston names them
+# one by one: the other canvas suites compare with live Cairo, and VGArchitectureTest needs every
+# package of the project loaded. Those run in a development image. The fonts are for the examples of
+# the TrueType reader, which draw with a font of the system.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        smalltalk: [ Pharo64-14 ]
+    name: ${{ matrix.smalltalk }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fonts-dejavu-core
+      - uses: hpi-swa/setup-smalltalkCI@v1
+        with:
+          smalltalk-image: ${{ matrix.smalltalk }}
+      - name: Load and test
+        run: smalltalkci -s ${{ matrix.smalltalk }} .smalltalk.ston
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

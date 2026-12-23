@@ -113,6 +113,13 @@ Mutate the classes of the task in hand, not a whole package: a package-wide run 
 magnitude longer and says nothing about the work. Commit first, because a run that is interrupted
 leaves its rewrites in the image, and only a clean checkout tells them from your own edits.
 
+## Continuous integration
+
+`.github/workflows/tests.yml` runs `.smalltalk.ston` on Pharo 14 at every push. It loads the rasteriser and the
+canvas with their suites, and runs the ones that need neither Bloc, nor Alexandrie, nor a Vulkan
+device. The comparisons with live Cairo, the architecture gate and the Bloc and device suites are
+not part of it: run them in a development image.
+
 ## Drawing Bloc through this project
 
 ```smalltalk
@@ -239,3 +246,9 @@ and `VGDocumentationExamples` opens each of these pictures with one click from t
 
 `doc/USAGE.md` shows the three levels of the replacement, a surface and a context, an `AeCanvas` of
 our own, and the whole of Bloc, and how to run the 82 Alexandrie experiments through it.
+## Licence
+
+MIT, see `LICENSE`. The vector engine and the TrueType reader are ported from Cuis Smalltalk, and
+the drawing experiments of the conformance corpus from Alexandrie; both are MIT and `LICENSE` keeps
+their copyright notices. The fonts under `resources/fonts` are not covered by it: each one has its
+own licence beside it.

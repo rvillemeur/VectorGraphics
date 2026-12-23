@@ -3,7 +3,7 @@ I am the replacement for AeCairoContext: the paint API that Bloc and AeCanvas re
 
 I record rather than rasterise. Every drawing message appends an entry to a display list, which a backend drains once per frame; that is rule one of VECTORCANVAS-PLAN.md, and it is what lets the Vulkan backend of phase 2 and the software backend of phase 1 sit behind the same object. I also keep the Cairo state machine - source, matrix, fill rule, stroke parameters, clip stack - because the Cairo API is stateful and immediate, and because fillPreservingPath and strokePreservingPath mean a path outlives the operation that drew it.
 
-Most of my selectors are still skeletons: they signal VGNotYetImplemented naming the unit that will implement them. VGCairoInventory says which selectors I must answer, and VGCairoInventoryTest fails if one is missing.
+VGCairoInventory says which selectors I must answer, and VGCairoInventoryTest fails if one is missing.
 "
 Class {
 	#name : 'VGCairoContext',

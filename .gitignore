@@ -1,0 +1,11 @@
+# Pharo images and what they write beside themselves
+*.image
+*.changes
+*.sources
+*.fuel
+pharo-local/
+PharoDebug.log
+crash.dmp
+
+# macOS
+.DS_Store

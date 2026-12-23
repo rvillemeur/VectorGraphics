@@ -1,5 +1,5 @@
 "
-I hold the one-click examples for the VectorGraphics Cairo-compatible context. My examples rebuild their object on every call and assert nothing: open one from the browser, inspect the result, and read the Skeletons tab to see which selectors the context still owes and which unit of VECTORCANVAS-PLAN.md owes them.
+I hold the one-click examples for the VectorGraphics Cairo-compatible context. My examples rebuild their object on every call and assert nothing: open one from the browser and inspect the result.
 "
 Class {
 	#name : 'VGCairoContextExamples',

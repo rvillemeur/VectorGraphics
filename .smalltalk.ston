@@ -1,0 +1,42 @@
+SmalltalkCISpec {
+  #loading : [
+    SCIMetacelloLoadSpec {
+      #baseline : 'VectorGraphics',
+      #directory : 'src',
+      #load : [
+        'core',
+        'paths-tests',
+        'engine-tests',
+        'truetype-tests',
+        'text-tests',
+        'canvas-geometry-tests',
+        'canvas-raster-tests',
+        'canvas-fonts-tests',
+        'canvas-tests'
+      ],
+      #onConflict : #useIncoming,
+      #registerInIceberg : true,
+      #platforms : [ #pharo ]
+    }
+  ],
+  #testing : {
+    #packages : [
+      'VectorGraphics-Paths-Tests',
+      'VectorGraphics-Engine-Tests',
+      'VectorGraphics-TrueType-Tests',
+      'VectorGraphics-Text-Tests',
+      'VectorGraphics-Canvas-Geometry-Tests'
+    ],
+    #classes : [
+      #VGRasteriserTest,
+      #VGBackendSelectionTest,
+      #VGCatalogueGlyphsTest,
+      #VGCairoDrawingTest,
+      #VGMeshTest,
+      #VGGlyphSheetTest,
+      #VGGlyphSheetRowTest,
+      #VGCairoInventoryTest,
+      #VGCairoExportSurfaceTest
+    ]
+  }
+}
