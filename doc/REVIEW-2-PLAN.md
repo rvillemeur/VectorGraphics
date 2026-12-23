@@ -5,7 +5,7 @@ document holds the VectorGraphics findings. The verdict, the rules both projects
 single order of work are in `PharoVulkan/doc/REVIEW-3-PLAN.md`; the point numbers below are its
 numbers.
 
-Points 2 to 6 are done. Nothing else here has been started.
+Points 2 to 7 are done, and nothing else is planned here.
 
 ## Baseline
 
@@ -156,3 +156,18 @@ Drawing the commands found two defects, both corrected:
 
 Leave alone: the pixel inner loops, the long Cairo selectors and the generated
 `VGAlexandriePortedExperiments`.
+
+**Status.** Done.
+
+- `TTGlyphRecord` reads the contour data for both callers and names its bytes and factors. The
+  contour data of two fonts read back identical before and after.
+- `VGTiledFillDecoder` reads a frame back, and holds the five buffer tabs of the inspector. The
+  encoding keeps one-line delegations. Its code tables stay on its class side: tests send to them, and
+  moving them would only add delegations.
+- An entry and a paint say themselves whether the tiled rasteriser draws them: `isTiledFillEntry`,
+  `isTiledFillPaint`, `tiledSourceExtent`, `writeTiledSourceInto:at:`.
+- `VGFrameProfile` needed no change: `VGFrameProfileTest >>
+  testEveryPackageAndTagOfThisProjectHasAStageAndNoOthers` already holds its table.
+
+**Found on the way, not fixed.** The glyph reader divides by zero for a font with no letter M, such
+as `DroidSansJapanese.ttf`.
