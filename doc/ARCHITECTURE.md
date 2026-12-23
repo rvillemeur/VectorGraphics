@@ -176,9 +176,10 @@ A glyph can be drawn as a figure or stamped as a picture, and the package does b
 
 **The vector route**, which is what this engine exists for:
 `VectorEngineAbstract >> displayUtf8:at:trueTypeFont:color:scaleX:scaleY:` reads the contour data
-of the font straight out of `TTFontDescription >> contourDataForUtf8`, indexed by
-`contourDataIndexesByUtf8`, and walks it as quadratic Béziers inside one `fillColor:do:`. No
-`TTGlyph` object is built at draw time. The scale is `1.0 /`
+of the font through `TTFontDescription >> glyphRecordAt:`, at a position
+`contourDataIndexesByUtf8` answers, and walks it as quadratic Béziers inside one `fillColor:do:`. No
+`TTGlyph` object is built at draw time: a `TTGlyphRecord` is a position in the flat contour data, and
+the one reader of its layout. The scale is `1.0 /`
 `TTFontDescription >> letterMTopSideBearing`, so a font is normalised by the height of its own
 letter M, and the point size multiplies that. A byte with no entry in the map reads the unknown
 glyph, and the continuation bytes of an unmapped code point are skipped, so one unmapped character
@@ -210,7 +211,7 @@ Two details the chain depends on:
   consecutive end points are a straight segment, an end point and a control point and an end point
   are one quadratic Bézier, and two consecutive control points have an implied end point halfway
   between them. `TTGlyph >> addContourDataTo:tx:` writes the result into the flat contour data the
-  vector route reads.
+  vector route reads back through `TTGlyphRecord`.
 - A composite glyph holds indexes rather than contours until
   `TTGlyph >> replaceIndexesByComponentGlyphsIn:` resolves them, and `TTGlyph >> isComposite`
   answers whether it had any.

@@ -18,6 +18,21 @@ Class {
 }
 
 { #category : 'fixtures' }
+VGTextDrawingTest >> centreOffsetOfCodePoint: aCodePoint [
+	"How far from its origin a form glyph says it is centred. The fixture font maps M alone, so
+	 every code point is drawn with the same outline and only the rule for the code point differs."
+
+	| bytes |
+	bytes := Character utf8BytesOf: aCodePoint.
+	^ (self sparseFontDescription
+		   formGlyphForUtf8Byte1: (bytes at: 1)
+		   byte2: (bytes at: 2 ifAbsent: [ nil ])
+		   byte3: (bytes at: 3 ifAbsent: [ nil ])
+		   byte4: (bytes at: 4 ifAbsent: [ nil ])
+		   pixelSize: self fixtureEmBox) deltaXToCenter
+]
+
+{ #category : 'fixtures' }
 VGTextDrawingTest >> fixtureEmBox [
 	"The em box the fixture glyphs are built in. displayUtf8:at:trueTypeFont:color:scaleX:scaleY:
 	 divides by the M glyph's top side bearing, so it must not be zero."
@@ -114,6 +129,35 @@ VGTextDrawingTest >> testAByteWithNoIndexEntryDrawsTheUnknownGlyph [
 	self
 		assert: (self paintedPixelCountIn: (self formAfterDrawingUtf8: #[ 65 ])) > 0
 		description: 'a byte with no index entry should paint the unknown glyph'
+]
+
+{ #category : 'tests' }
+VGTextDrawingTest >> testACombiningGraveAndACombiningAcuteAreCentredOffTheMiddle [
+	"The advance width is 700 and the outline is 600 wide, at one pixel to the font unit."
+
+	self
+		assert: (self centreOffsetOfCodePoint: 16r41)
+		closeTo: 700 - (600 * 0.51).
+	self
+		assert: (self centreOffsetOfCodePoint: 16r0300)
+		closeTo: 700 - (600 * 0.43).
+	self
+		assert: (self centreOffsetOfCodePoint: 16r0301)
+		closeTo: 700 - (600 * 0.65).
+	self
+		assert: (self centreOffsetOfCodePoint: 16r0302)
+		closeTo: 700 - (600 * 0.51)
+]
+
+{ #category : 'tests' }
+VGTextDrawingTest >> testAMarkThatCombinesTwoCharactersIsNotCentred [
+	"The double-width marks run from U+035C to U+0363. The code point on each side of the range is
+	 centred like any other."
+
+	#( 16r035C 16r0363 ) do: [ :each |
+		self assert: (self centreOffsetOfCodePoint: each) equals: 0 ].
+	#( 16r035B 16r0364 ) do: [ :each |
+		self deny: (self centreOffsetOfCodePoint: each) equals: 0 ]
 ]
 
 { #category : 'tests - text' }

@@ -1,6 +1,42 @@
 Extension { #name : 'TTFontDescription' }
 
 { #category : '*VectorGraphics-Text' }
+TTFontDescription >> centreOffsetOf: aGlyphRecord utf8Bytes: aByteArray scale: aNumber [
+	"How far from its origin a glyph has to move to be centred, in pixels. A mark that belongs to two
+	 characters already sits between them, so it does not move."
+
+	(self class isDoubleWidthMark: aByteArray) ifTrue: [ ^ 0 ].
+	^ aGlyphRecord advanceWidth
+	  - (aGlyphRecord boundsRight + aGlyphRecord boundsLeft
+	     * (self class centringFactorForUtf8Bytes: aByteArray)) * aNumber
+]
+
+{ #category : '*VectorGraphics-Text' }
+TTFontDescription class >> centringFactorForUtf8Bytes: aByteArray [
+	"The share of the sum of its left and right bounds that puts a glyph over the middle of the
+	 character it stands with. A grave leans one way and an acute the other, so the middle of the
+	 outline is not where the eye puts either of them."
+
+	aByteArray = self combiningGraveUtf8Bytes ifTrue: [ ^ 0.43 ].
+	aByteArray = self combiningAcuteUtf8Bytes ifTrue: [ ^ 0.65 ].
+	^ 0.51
+]
+
+{ #category : '*VectorGraphics-Text' }
+TTFontDescription class >> combiningAcuteUtf8Bytes [
+	"U+0301."
+
+	^ #[ 204 129 ]
+]
+
+{ #category : '*VectorGraphics-Text' }
+TTFontDescription class >> combiningGraveUtf8Bytes [
+	"U+0300."
+
+	^ #[ 204 128 ]
+]
+
+{ #category : '*VectorGraphics-Text' }
 TTFontDescription >> formGlyphForUtf8Byte1: byte1 byte2: byte2OrNil byte3: byte3OrNil byte4: byte4OrNil pixelSize: pixelSize [
 	"Needed only for BitBltCanvasEngine.
 
@@ -9,60 +45,31 @@ TTFontDescription >> formGlyphForUtf8Byte1: byte1 byte2: byte2OrNil byte3: byte3
 	reader that rasterises a glyph through the canvas, so it belongs to neither package and
 	lives in VectorGraphics-Text instead."
 
-	| utf8ByteArray toPixelsScale formWidth formHeight leftPixelOffset topPixelOffset horizontalStrokesAtPixelCenter form canvas advanceWidth boundsBottom boundsLeft boundsRight boundsTop i deltaXToCenter layout |
-	i := self
-		     contourDataPositionForByte1: byte1
-		     byte2: byte2OrNil
-		     byte3: byte3OrNil
-		     byte4: byte4OrNil.
-	utf8ByteArray := byte2OrNil
-		                 ifNil: [ ByteArray with: byte1 ]
-		                 ifNotNil: [
-				                 byte3OrNil
-					                 ifNil: [ ByteArray with: byte1 with: byte2OrNil ]
-					                 ifNotNil: [
-							                 byte4OrNil
-								                 ifNil: [
-								                 ByteArray
-									                 with: byte1
-									                 with: byte2OrNil
-									                 with: byte3OrNil ]
-								                 ifNotNil: [
-										                 ByteArray
-											                 with: byte1
-											                 with: byte2OrNil
-											                 with: byte3OrNil
-											                 with: byte4OrNil ] ] ].
-
-	advanceWidth := contourDataForUtf8 at: i.
-	i := i + 1.
-	boundsLeft := contourDataForUtf8 at: i.
-	i := i + 1.
-	boundsRight := contourDataForUtf8 at: i.
-	i := i + 1.
-	boundsTop := contourDataForUtf8 at: i.
-	i := i + 1.
-	boundsBottom := contourDataForUtf8 at: i.
+	| utf8Bytes record layout leftPixelOffset topPixelOffset toPixelsScale horizontalStrokesAtPixelCenter form canvas |
+	utf8Bytes := ({ byte1. byte2OrNil. byte3OrNil. byte4OrNil } copyWithout: nil) asByteArray.
+	record := self glyphRecordAt: (self
+			           contourDataPositionForByte1: byte1
+			           byte2: byte2OrNil
+			           byte3: byte3OrNil
+			           byte4: byte4OrNil).
 
 	horizontalStrokesAtPixelCenter := 0.5.
 	layout := self
-		          computeGlyphLayoutForLeft: boundsLeft
-		          right: boundsRight
-		          top: boundsTop
-		          bottom: boundsBottom
+		          computeGlyphLayoutForLeft: record boundsLeft
+		          right: record boundsRight
+		          top: record boundsTop
+		          bottom: record boundsBottom
 		          pixelSize: pixelSize.
 	leftPixelOffset := layout first.
-	topPixelOffset := layout at: 2.
-	formWidth := layout at: 3.
-	formHeight := layout at: 4.
-	toPixelsScale := layout at: 5.
+	topPixelOffset := layout second.
+	toPixelsScale := layout fifth.
 
-	form := Form extent: formWidth @ formHeight depth: 32.
+	form := Form extent: layout third @ layout fourth depth: 32.
 	form fillColor: Color white.
 	canvas := VectorCanvas onForm: form.
 	canvas doSubPixelAntiAliasing.
 	canvas engine
-		displayUtf8: utf8ByteArray
+		displayUtf8: utf8Bytes
 		at: leftPixelOffset negated
 			@ (topPixelOffset - horizontalStrokesAtPixelCenter)
 		trueTypeFont: self
@@ -70,27 +77,18 @@ TTFontDescription >> formGlyphForUtf8Byte1: byte1 byte2: byte2OrNil byte3: byte3
 		scaleX: 1.0 * pixelSize
 		scaleY: -1.0 * pixelSize.
 
-	deltaXToCenter := advanceWidth - (boundsRight + boundsLeft * 0.51)
-	                  * toPixelsScale.
-	byte1 = 204 ifTrue: [
-			byte2OrNil = 128 ifTrue: [
-					deltaXToCenter := advanceWidth
-					                  - (boundsRight + boundsLeft * 0.43)
-					                  * toPixelsScale ].
-			byte2OrNil = 129 ifTrue: [
-					deltaXToCenter := advanceWidth
-					                  - (boundsRight + boundsLeft * 0.65)
-					                  * toPixelsScale ] ].
-
-	"DoubleWidth code points that combine above previous and following characters.
-	Codepoints between 16r035C and 16r0363. Example: o͢o. Don't center them."
-	(byte1 = 205 and: [ byte2OrNil between: 156 and: 163 ]) ifTrue: [
-		deltaXToCenter := 0 ].
-
 	^ (FormGlyph
 		   form: form
 		   leftOffset: leftPixelOffset
 		   topOffset: topPixelOffset
-		   advanceWidth: advanceWidth * toPixelsScale) deltaXToCenter:
-		  deltaXToCenter
+		   advanceWidth: record advanceWidth * toPixelsScale) deltaXToCenter:
+		  (self centreOffsetOf: record utf8Bytes: utf8Bytes scale: toPixelsScale)
+]
+
+{ #category : '*VectorGraphics-Text' }
+TTFontDescription class >> isDoubleWidthMark: aByteArray [
+	"Whether these bytes are a mark that combines above two characters, U+035C to U+0363, as in o͢o."
+
+	^ aByteArray size = 2 and: [
+		  aByteArray first = 205 and: [ aByteArray second between: 156 and: 163 ] ]
 ]

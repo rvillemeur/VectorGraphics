@@ -241,6 +241,14 @@ TTFontDescription >> fullName [
 ]
 
 { #category : 'glyph access' }
+TTFontDescription >> glyphRecordAt: aPosition [
+	"The glyph at aPosition of my contour data, which is what contourDataIndexesByUtf8 and
+	 contourDataPositionForByte1:byte2:byte3:byte4: answer."
+
+	^ TTGlyphRecord on: contourDataForUtf8 at: aPosition
+]
+
+{ #category : 'glyph access' }
 TTFontDescription >> glyphsByUtf8Bytes: glyphsByUTF8 unknownGlyph: theUnknownGlyph [
 	| mGlyph |
 	mGlyph := glyphsByUTF8 at: $M codePoint + 1.
@@ -286,9 +294,9 @@ TTFontDescription >> inspectorGlyphMap: aBuilder [
 		  addColumn: ((SpStringTableColumn title: 'Position' evaluated: [ :each |
 					    each value printString ]) width: 70);
 		  addColumn: (SpStringTableColumn title: 'Advance width' evaluated: [ :each |
-				   (contourDataForUtf8 at: each value) printString ]);
+				   (self glyphRecordAt: each value) advanceWidth printString ]);
 		  addColumn: (SpStringTableColumn title: 'Contours' evaluated: [ :each |
-				   (contourDataForUtf8 at: each value + 5) asInteger printString ]);
+				   (self glyphRecordAt: each value) contourCount printString ]);
 		  items: self inspectorGlyphMapEntries;
 		  yourself
 ]
@@ -460,8 +468,14 @@ TTFontDescription >> versionName [
 { #category : 'glyph properties' }
 TTFontDescription >> widthOf: aCharacter [
 
+	^ self widthOfCodePoint: aCharacter codePoint
+]
+
+{ #category : 'glyph properties' }
+TTFontDescription >> widthOfCodePoint: aUnicodeCodePoint [
+
 	| bytes |
-	bytes := Character utf8BytesOf: aCharacter codePoint.
+	bytes := Character utf8BytesOf: aUnicodeCodePoint.
 	^ self
 		  widthOfUtf8Byte1: (bytes at: 1)
 		  b2: (bytes size >= 2 ifTrue: [ bytes at: 2 ])
@@ -470,23 +484,11 @@ TTFontDescription >> widthOf: aCharacter [
 ]
 
 { #category : 'glyph properties' }
-TTFontDescription >> widthOfCodePoint: aUnicodeCodePoint [
-
-	| bytes |
-	bytes := Character utf8BytesOf: aUnicodeCodePoint.
-	^ (contourDataForUtf8 at: (self
-		   contourDataPositionForByte1: (bytes at: 1)
-		   byte2: (bytes size >= 2 ifTrue: [ bytes at: 2 ])
-		   byte3: (bytes size >= 3 ifTrue: [ bytes at: 3 ])
-		   byte4: (bytes size >= 4 ifTrue: [ bytes at: 4 ]))) / letterMTopSideBearing
-]
-
-{ #category : 'glyph properties' }
 TTFontDescription >> widthOfUtf8Byte1: aByte1 b2: aByte2OrNil b3: aByte3OrNil b4: aByte4OrNil [
 
-	^ (contourDataForUtf8 at: (self
-		   contourDataPositionForByte1: aByte1
-		   byte2: aByte2OrNil
-		   byte3: aByte3OrNil
-		   byte4: aByte4OrNil)) / letterMTopSideBearing
+	^ (self glyphRecordAt: (self
+			   contourDataPositionForByte1: aByte1
+			   byte2: aByte2OrNil
+			   byte3: aByte3OrNil
+			   byte4: aByte4OrNil)) advanceWidth / letterMTopSideBearing
 ]
