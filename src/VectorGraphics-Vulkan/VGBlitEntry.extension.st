@@ -23,3 +23,11 @@ VGBlitEntry >> asTiledFill [
 		  sampling: mask
 		  over: rectangle
 ]
+
+{ #category : '*VectorGraphics-Vulkan' }
+VGBlitEntry >> isTiledFillEntry [
+	"A blit carries a mask surface, and its coverage is the coverage of its clip scaled by the
+	 alpha of that mask."
+
+	^ true
+]

@@ -36,14 +36,11 @@ VGTiledFillSources class >> of: aCollection [
 { #category : 'counting' }
 VGTiledFillSources class >> pixelCountOf: anEntry [
 	"The pixels of the source surface this entry paints out of, which is none for every paint but
-	 a surface. The extent is the surface's own and not the frame's: a source smaller than the
-	 frame is what an extend mode is for, and a source larger than it is sampled where it is
-	 asked for."
+	 a surface."
 
-	| paint |
-	paint := anEntry paint.
-	(paint isKindOf: VGSurfacePaint) ifFalse: [ ^ 0 ].
-	^ paint surface width * paint surface height
+	| extent |
+	extent := anEntry paint tiledSourceExtent.
+	^ extent x * extent y
 ]
 
 { #category : 'constants' }
@@ -125,14 +122,11 @@ VGTiledFillSources >> runRows [
 	written := WordArray new: (self pixelCount max: 1).
 	self writeInto: written.
 	^ (1 to: entries size) collect: [ :index |
-		  | paint count |
-		  paint := (entries at: index) paint.
+		  | count |
 		  count := self class pixelCountOf: (entries at: index).
 		  {
 			  index.
-			  ((paint isKindOf: VGSurfacePaint)
-				   ifTrue: [ paint surface width @ paint surface height ]
-				   ifFalse: [ 0 @ 0 ]).
+			  (entries at: index) paint tiledSourceExtent.
 			  (offsets at: index).
 			  count.
 			  ((1 to: (count min: self class pixelsShownPerEntry)) collect: [ :each |
@@ -156,20 +150,8 @@ VGTiledFillSources >> setEntries: aCollection [
 
 { #category : 'writing' }
 VGTiledFillSources >> writeInto: aWordArray [
-	"Every run into that buffer at its own offset: the pixels of each source row by row from its
-	 top left and packed to its own width, whatever the stride of that surface is. Each pixel is
-	 asked of the surface itself, which drains a source that has not been drawn yet, exactly as
-	 the software backend does when it samples one."
+	"Every run into that buffer at its own offset, each written by the paint that owns it."
 
 	entries withIndexDo: [ :each :index |
-		| paint source offset |
-		paint := each paint.
-		(paint isKindOf: VGSurfacePaint) ifTrue: [
-			source := paint surface.
-			offset := offsets at: index.
-			0 to: source height - 1 do: [ :y |
-				0 to: source width - 1 do: [ :x |
-					aWordArray
-						at: offset + (y * source width) + x + 1
-						put: (source pixelAtX: x y: y) ] ] ] ]
+		each paint writeTiledSourceInto: aWordArray at: (offsets at: index) ]
 ]
