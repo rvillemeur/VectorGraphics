@@ -1,5 +1,5 @@
 "
-I run every example of the classes exampleHolders names, which are the examples of the canvas packages, of the conformance corpus and of the reference scan. An example asserts nothing itself, so this is what keeps them working: each one must rebuild its object on every call, answer something, and stay free of the error a skeleton raises, because an example whose own construction is not implemented yet would be useless from the browser. I find the examples by their <sampleInstance> pragma rather than by a list of selectors, so a new example of a class named there is covered the moment it is written.
+I run every example of the classes exampleHolders names, which are the examples of the canvas packages, of the conformance corpus and of the reference scan. An example asserts nothing itself, so this is what keeps them working: each one must rebuild its object on every call, and answer something, because an example whose own construction fails would be useless from the browser. I find the examples by their <sampleInstance> pragma rather than by a list of selectors, so a new example of a class named there is covered the moment it is written.
 "
 Class {
 	#name : 'VGCairoExamplesTest',

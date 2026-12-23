@@ -229,17 +229,13 @@ VGConformanceCorpus class >> groupCases [
 { #category : 'inspecting' }
 VGConformanceCorpus class >> inspectorCases: aBuilder [
 	<inspectorPresentationOrder: 10 title: 'Cases'>
-	"The whole corpus with the selector each case stops on, which is the one view that shows how much
-	 of the Cairo surface the engine already covers. Each row runs its own case on a fresh target."
+	"The whole corpus, with the unit each case is filed under and the tolerance it is held to."
 
 	^ aBuilder newTable
-		  items: (self cases collect: [ :each | each -> each blockingFailure ]);
-		  addColumn: (SpStringTableColumn title: 'Case' evaluated: [ :each | each key name ]);
-		  addColumn: (SpStringTableColumn title: 'Unit' evaluated: [ :each | each key unit ]);
-		  addColumn: (SpStringTableColumn title: 'Stops on' evaluated: [ :each |
-					   each value ifNil: [ 'nothing: the case draws' ] ifNotNil: [ :failure | failure selectorName ] ]);
-		  addColumn: (SpStringTableColumn title: 'Owed by unit' evaluated: [ :each |
-					   each value ifNil: [ '-' ] ifNotNil: [ :failure | failure unit ] ]);
+		  items: self cases;
+		  addColumn: (SpStringTableColumn title: 'Case' evaluated: [ :each | each name ]);
+		  addColumn: (SpStringTableColumn title: 'Unit' evaluated: [ :each | each unit ]);
+		  addColumn: (SpStringTableColumn title: 'Tolerance' evaluated: [ :each | each tolerance printString ]);
 		  yourself
 ]
 

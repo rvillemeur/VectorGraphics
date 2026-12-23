@@ -159,14 +159,16 @@ VGVulkanBackend >> dispatch: anEncoding into: aByteArray [
 
 { #category : 'drawing' }
 VGVulkanBackend >> dispatchOf: anEncoding during: aBlock [
-	"The device trip of one frame, with every fault of a driver answered as a refusal: a
-	 missing library, a device that refuses a queue and a dispatch that raises are one answer
-	 here, which is that this frame belongs to the software backend. The block is evaluated
-	 with the dispatch of the frame and says where the frame ends, which is the only thing the
-	 two ways of drawing one differ by.
+	"The device trip of one frame, with a fault of the device answered as a refusal, which means
+	 that this frame belongs to the software backend. The block is evaluated with the dispatch of
+	 the frame and says where the frame ends, which is the only thing the two ways of drawing one
+	 differ by.
+	 Only VkError is caught: any other error is a mistake in this code, and the software backend
+	 would hide it by drawing the frame correctly. A missing library or device raises nothing
+	 here, because the session answers no dispatch then.
 	 The device comes from VGVulkanDeviceSession and is not opened here: it is held for the
 	 whole image session, as are the kernel, the pipeline and the buffers of the dispatch. A
-	 frame that fails releases the session, because a driver that has failed once may hold
+	 device that fails releases the session, because a driver that has failed once may hold
 	 nothing worth keeping and the next frame is to probe again rather than inherit it."
 
 	| session |
@@ -177,7 +179,7 @@ VGVulkanBackend >> dispatchOf: anEncoding during: aBlock [
 			  self refuseBecause:
 				  'no device computes here: ' , session unavailableReason ]
 		  ifNotNil: aBlock ]
-		  on: Error
+		  on: VkError
 		  do: [ :failure |
 			  session releaseDevice.
 			  self refuseBecause:

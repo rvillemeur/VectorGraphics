@@ -9,9 +9,9 @@ Class {
 	#instVars : [
 		'code'
 	],
-	#category : 'VectorGraphics-Canvas-Skeleton',
+	#category : 'VectorGraphics-Canvas-Context',
 	#package : 'VectorGraphics-Canvas',
-	#tag : 'Skeleton'
+	#tag : 'Context'
 }
 
 { #category : 'instance creation' }

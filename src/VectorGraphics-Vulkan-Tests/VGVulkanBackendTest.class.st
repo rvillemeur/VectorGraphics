@@ -33,6 +33,15 @@ VGVulkanBackendTest >> displayListOfTheFixtureFrame [
 ]
 
 { #category : 'fixtures' }
+VGVulkanBackendTest >> encodingOfTheFixtureFrame [
+	"The fixture frame binned and encoded, which is what a dispatch is asked to draw."
+
+	^ VGTiledFillEncoding
+		  of: self displayListOfTheFixtureFrame
+		  extent: self frame extent
+]
+
+{ #category : 'fixtures' }
 VGVulkanBackendTest >> formOfExtent: anExtent drawnWith: aBlock on: aBackend [
 	"A frame of my own drawn through that backend and answered as a Form, the way the fixture
 	 answers its own, so that a picture is held against another picture."
@@ -116,6 +125,26 @@ VGVulkanBackendTest >> testABlitOutsideTheSubsetFailsTheFrame [
 ]
 
 { #category : 'tests' }
+VGVulkanBackendTest >> testADeviceErrorDuringADispatchRefusesTheFrameAndReleasesTheSession [
+	"A driver that has failed once may hold nothing worth keeping, so the frame goes to the software
+	 backend and the next one opens a device again."
+
+	| session before raised |
+	session := VGVulkanDeviceSession default.
+	before := session contextOrNil ifNil: [ ^ self skip ].
+	raised := [
+	          VGVulkanBackend new
+		          dispatchOf: self encodingOfTheFixtureFrame
+		          during: [ :dispatch | VkError signal: 'the device is lost' ].
+	          nil ]
+		          on: VGBackendFailure
+		          do: [ :failure | failure ].
+	self assert: raised notNil.
+	self assert: (raised messageText includesSubstring: 'the device is lost').
+	self deny: session contextOrNil identicalTo: before
+]
+
+{ #category : 'tests' }
 VGVulkanBackendTest >> testADrainWithNothingRecordedLeavesTheTargetAlone [
 	"A surface flushed with no frame recorded asks nothing of a device: there is no dispatch, no
 	 failure and no pixel written."
@@ -191,6 +220,20 @@ VGVulkanBackendTest >> testAPaintTheKernelCannotEvaluateFailsTheFrame [
 		          do: [ :failure | failure ].
 	self assert: raised notNil.
 	self assert: raised backend identicalTo: backend
+]
+
+{ #category : 'tests' }
+VGVulkanBackendTest >> testAProgrammingErrorDuringADispatchIsNotReadAsADeviceFailure [
+	"The software backend would draw the frame correctly and hide the mistake, so only a fault of
+	 the device may become a refusal."
+
+	VGVulkanDeviceSession default contextOrNil ifNil: [ ^ self skip ].
+	self
+		should: [
+			VGVulkanBackend new
+				dispatchOf: self encodingOfTheFixtureFrame
+				during: [ :dispatch | 1 / 0 ] ]
+		raise: ZeroDivide
 ]
 
 { #category : 'tests' }

@@ -1,5 +1,5 @@
 "
-I check the conformance harness itself, not the engine. I state four facts about VGConformanceCorpus: every case has a unique name, every case names a unit that `VGCairoInventory class >> planUnits` declares, every unit that owes painting selectors has at least one case, and every case stops on a selector whose unit is no later than the unit the case is filed under. The last fact is the gate for unit 1.0: a case must fail by raising VGNotYetImplemented and naming the unit that owes the selector, never with a doesNotUnderstand or any other error. As the units land, the same test keeps the corpus honest, because a case that suddenly draws to the end reports no blocking failure and a case that blocks later than it should names the selector it tripped on.
+I check the conformance corpus and the comparison it is read with. Every case has a unique name, names a unit that `VGCairoInventory class >> planUnits` declares, and draws a picture that matches live Cairo within the allowances the case states. Every unit that owes painting selectors has at least one case. A selector the replacement does not answer fails the gate with its own error.
 "
 Class {
 	#name : 'VGConformanceTest',
@@ -92,25 +92,6 @@ VGConformanceTest >> testAPixelOutsideTheReferenceIsMeasuredByItsAlphaAndNotOnly
 ]
 
 { #category : 'tests' }
-VGConformanceTest >> testEveryCaseBlocksOnASelectorNoLaterThanItsOwnUnit [
-	"The gate for unit 1.0. A case must stop by raising VGNotYetImplemented, and the unit named by
-	 the selector it stopped on must be the case's own unit or an earlier one; a later unit means the
-	 case was filed too early, and no failure at all means the case now draws and owes a reference
-	 picture instead."
-
-	| misfiled |
-	misfiled := OrderedCollection new.
-	VGConformanceCorpus cases do: [ :each |
-		| failure |
-		failure := each blockingFailure.
-		(failure notNil and: [ failure unit > each unit ]) ifTrue: [
-			misfiled add: each name -> (failure selectorName -> failure unit) ] ].
-	self
-		assert: misfiled isEmpty
-		description: 'these cases stop on a selector owed by a later unit: ' , misfiled asArray printString
-]
-
-{ #category : 'tests' }
 VGConformanceTest >> testEveryCaseGroupIsNamedByTheCorpusList [
 	"A group method that nobody lists would never run, so the two views of the corpus must agree."
 
@@ -153,44 +134,26 @@ VGConformanceTest >> testEveryCaseNamesAUnitThePlanDeclares [
 ]
 
 { #category : 'tests' }
-VGConformanceTest >> testEveryCaseOfAFinishedUnitDraws [
-	"A case whose unit has no skeleton left must draw from end to end. Without this, a case could
-	 stay skipped by the oracle while its unit was called done."
-
-	| blocked |
-	blocked := VGConformanceCorpus cases
-		           select: [ :each |
-			           (self unitsWithNoSkeletonLeft includes: each unit) and: [
-				           each blockingFailure notNil ] ]
-		           thenCollect: [ :each |
-			           each name , ' stops on ' , each blockingFailure selectorName ].
-	self assert: blocked asArray isEmpty description: blocked asArray printString
-]
-
-{ #category : 'tests' }
 VGConformanceTest >> testEveryCaseThatDrawsMatchesCairo [
-	"The gate. Every case the implemented units can draw is rendered twice from one script, once
-	 by the replacement and once by Alexandrie, and the two pictures must agree: nothing of ours
-	 outside Cairo's shape beyond the residue a rounded edge leaves, and no more pixels past the
-	 case's tolerance than the case allows. A case blocked on a later unit is skipped, which is
-	 what its blocking failure is for. Both allowances are the case's own, because a reference
-	 FreeType rasterised does not have the exterior a scan converter has, and a paint whose edge
-	 is a step rather than a shade parts from Cairo by a whole colour on the pixels that edge
-	 grazes."
+	"The gate. Every case is rendered twice from one script, once by the replacement and once by
+	 Alexandrie, and the two pictures must agree: nothing of ours outside Cairo's shape beyond the
+	 residue a rounded edge leaves, and no more pixels past the case's tolerance than the case
+	 allows. Both allowances are the case's own, because a reference FreeType rasterised does not
+	 have the exterior a scan converter has, and a paint whose edge is a step rather than a shade
+	 parts from Cairo by a whole colour on the pixels that edge grazes."
 
 	| failures |
 	failures := OrderedCollection new.
 	VGConformanceCorpus cases do: [ :case |
-		case blockingFailure ifNil: [
-			| comparison |
-			comparison := case comparisonWithCairo.
-			comparison isComparable
-				ifFalse: [ failures add: case name , ' differs in extent' ]
-				ifTrue: [
-					(comparison maximumStrayAlpha <= case strayAlphaAllowance and: [
-						 (comparison pixelsFartherThan: case tolerance)
-						 <= case pixelsAllowedBeyondTolerance ]) ifFalse: [
-						failures add: case name , ' ' , comparison printString ] ] ] ].
+		| comparison |
+		comparison := case comparisonWithCairo.
+		comparison isComparable
+			ifFalse: [ failures add: case name , ' differs in extent' ]
+			ifTrue: [
+				(comparison maximumStrayAlpha <= case strayAlphaAllowance and: [
+					 (comparison pixelsFartherThan: case tolerance)
+					 <= case pixelsAllowedBeyondTolerance ]) ifFalse: [
+					failures add: case name , ' ' , comparison printString ] ] ].
 	self assert: failures asArray isEmpty description: failures asArray printString
 ]
 
@@ -322,24 +285,6 @@ VGConformanceTest >> testTheMeshCasesCoverEverySideAndFoldOfAPatch [
 	self
 		assertCollection: ((meshCases collect: [ :each | each name ]) asSortedCollection asArray)
 		hasSameElements: #( 'mesh-curved-patch' 'mesh-folded-patch' 'mesh-straight-patch' 'mesh-triangle' )
-]
-
-{ #category : 'accessing' }
-VGConformanceTest >> unitsWithNoSkeletonLeft [
-	"The units whose selectors are all written: no method of the replacement still raises the
-	 not-yet-implemented error naming them. Asked of the code rather than kept as a list, so it cannot
-	 say a unit is done while a selector of it is still a skeleton. A skeleton may be in any of them."
-
-	| pending |
-	pending := (#( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Raster'
-	               'VectorGraphics-Canvas-Fonts' ) flatCollect: [ :name |
-		             (Smalltalk packageOrganizer packageNamed: name) methods
-			             select: [ :each |
-			             each messages includes: #notYetImplementedIn:selector: ]
-			             thenCollect: [ :each |
-			             each literals detect: [ :one |
-				             one isString and: [ one first isDigit ] ] ] ]) asSet.
-	^ VGCairoInventory planUnits reject: [ :each | pending includes: each ]
 ]
 
 { #category : 'support' }

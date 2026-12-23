@@ -6,8 +6,8 @@ what the substitution writes today, so an edit on either side is a failure here 
 silently stale oracle.
 Every Alexandrie class the experiments need that we have no counterpart for is filed under the unit
 that owes it, so a gap cannot hide.
-Every case either draws and matches Cairo within its stated tolerance, or stops on a selector a unit
-still owes.
+Every case either draws and matches Cairo within its stated tolerance, or names a class that has no
+counterpart yet.
 
 All of it skips when the experiment class or libcairo is absent, because the corpus is an oracle
 read from the user's own image rather than something the replacement owns.
@@ -85,7 +85,7 @@ VGAlexandrieCorpusTest >> testEveryCaseThatDrawsMatchesCairo [
 	self skipWithoutTheExperiments ifTrue: [ ^ self skip ].
 	failures := OrderedCollection new.
 	VGAlexandrieCorpus cases do: [ :case |
-		((case isPortable and: [ case blockingFailure isNil ]) and: [
+		(case isPortable and: [
 			 (VGAlexandrieCorpus casesWithCairosToyDefaultFont includes:
 				  case name asSymbol) not ]) ifTrue: [
 			| comparison |
@@ -113,7 +113,7 @@ VGAlexandrieCorpusTest >> testEveryCaseThatSelectsAFontCarriesTheGlyphAllowance 
 	self skipWithoutTheExperiments ifTrue: [ ^ self skip ].
 	withAGlyphRun := VGAlexandrieCorpus cases
 		                 select: [ :case |
-			                 (case isPortable and: [ case blockingFailure isNil ]) and: [
+			                 case isPortable and: [
 				                 (case portedSource includesSubstring: 'scaledFont:') and: [
 					                 #( 'showGlyphs:' 'showText:' 'appendGlyphsPath:' ) anySatisfy: [
 						                 :verb | case portedSource includesSubstring: verb ] ] ] ]
@@ -140,7 +140,7 @@ VGAlexandrieCorpusTest >> testEveryCaseWithNoSelectedFontIsFiled [
 	self skipWithoutTheExperiments ifTrue: [ ^ self skip ].
 	withNoFont := VGAlexandrieCorpus cases
 		              select: [ :case |
-			              (case isPortable and: [ case blockingFailure isNil ]) and: [
+			              case isPortable and: [
 				              (case portedSource includesSubstring: 'showText:') and: [
 					              (case portedSource includesSubstring: 'scaledFont') not ] ] ]
 		              thenCollect: [ :case | case name asSymbol ].

@@ -3,8 +3,7 @@ I am one Alexandrie experiment read as a conformance case.
 
 I render my experiment twice, once through Alexandrie and once through the derived copy that runs on
 the replacement, and answer how far the two pictures differ. Before that is possible I answer what
-blocks me: an Alexandrie class the replacement has no counterpart for, or the first selector a unit
-still owes.
+blocks me: an Alexandrie class the replacement has no counterpart for.
 "
 Class {
 	#name : 'VGAlexandrieCase',
@@ -31,50 +30,31 @@ VGAlexandrieCase class >> for: aSelector [
 
 { #category : 'inspecting' }
 VGAlexandrieCase >> blockingDescription [
-	"What stops me, asked rather than restated: the unit that unblocks me and the selector my own
-	 render stops on first, or a statement that I draw."
-	| failure |
-	failure := self blockingFailure.
+	"What stops me, asked rather than restated: the unit that unblocks me and the classes I miss."
+
 	^ {
 		  { 'portable'. self isPortable printString }.
 		  { 'blocking unit'. (self blockingUnit ifNil: [ 'none' ]) }.
 		  { 'missing classes'.
 		  (self missingClassNames asSortedCollection asArray
 			   ifEmpty: [ 'none' ]
-			   ifNotEmpty: [ :names | ' ' join: names ]) }.
-		  { 'stops on'.
-		  (failure
-			   ifNil: [ self isPortable ifTrue: [ 'nothing, it draws' ] ifFalse: [ 'not asked' ] ]
-			   ifNotNil: [ :each | each messageText ]) } }
-]
-
-{ #category : 'rendering' }
-VGAlexandrieCase >> blockingFailure [
-	"The VGNotYetImplemented my own render stops on, or nil when it draws from end to end. Only
-	 that one error is caught: any other error is a real defect and must reach the caller."
-	self isPortable ifFalse: [ ^ nil ].
-	^ [ self ourForm.
-	  nil ]
-		  on: VGNotYetImplemented
-		  do: [ :error | error return: error ]
+			   ifNotEmpty: [ :names | ' ' join: names ]) } }
 ]
 
 { #category : 'accessing' }
 VGAlexandrieCase >> blockingUnit [
-	"The unit that unblocks me: the latest unit owing a class I am missing, since I need all of
-	 them, or the unit owing the selector my own render stops on first, or nil once I draw. The
-	 units are ordered by VGCairoInventory planUnits, not alphabetically, because 1.12 comes after
-	 1.4."
-	| units failure |
+	"The latest unit owing a class I am missing, since I need all of them, or nil once every class
+	 I name has a counterpart. The units are ordered by VGCairoInventory planUnits, not
+	 alphabetically, because 1.12 comes after 1.4."
+
+	| units |
 	units := self missingClassNames
 		         collect: [ :each | VGAlexandrieCorpus unitForMissingClass: each ]
 		         thenSelect: [ :each | each notNil ].
-	units notEmpty ifTrue: [
-		^ (units asSortedCollection: [ :a :b |
-			   (VGCairoInventory planUnits indexOf: a) <= (VGCairoInventory planUnits indexOf: b) ])
-			  last ].
-	failure := self blockingFailure.
-	^ failure ifNotNil: [ failure unit ]
+	units isEmpty ifTrue: [ ^ nil ].
+	^ (units asSortedCollection: [ :a :b |
+		   (VGCairoInventory planUnits indexOf: a) <= (VGCairoInventory planUnits indexOf: b) ])
+		  last
 ]
 
 { #category : 'comparing' }

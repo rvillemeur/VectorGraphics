@@ -66,14 +66,6 @@ VGCoonsPatch class >> coonsConversionWeights [
 		  (#divisor -> 9) }
 ]
 
-{ #category : 'constants' }
-VGCoonsPatch class >> cornerGridPositions [
-	"Where the four corners sit in the grid, in the order their colours are given: corner zero at
-	 the start of the first side, then corner one, corner two and corner three round the patch."
-
-	^ #( #( 1 1 ) #( 1 4 ) #( 4 4 ) #( 4 1 ) )
-]
-
 { #category : 'evaluating' }
 VGCoonsPatch class >> cubicAt: t of: fourPoints [
 	"The point a cubic Bezier of those four control points reaches at that parameter, by the
@@ -337,7 +329,7 @@ VGCoonsPatch >> rgbaAtU: u betweenCorner: firstCorner andCorner: secondCorner [
 VGCoonsPatch >> rgbaAtU: u v: v [
 	"The four unpremultiplied channels my corner colours interpolate to at those two parameters,
 	 bilinearly and in floating point. Corners zero and one run along the first parameter, corners
-	 three and two along the second, which is the order `cornerGridPositions` names them in."
+	 three and two along the second, so the four go round the patch."
 
 	^ self
 		  interpolate: (self rgbaAtU: u betweenCorner: 1 andCorner: 2)

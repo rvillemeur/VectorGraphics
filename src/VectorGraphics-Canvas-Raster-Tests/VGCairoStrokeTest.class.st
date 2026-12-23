@@ -616,9 +616,6 @@ VGCairoStrokeTest >> testEveryStrokeCaseOfTheCorpusMatchesLiveCairo [
 	self assert: cases size equals: 4.
 	cases do: [ :each |
 		self
-			assert: each blockingFailure isNil
-			description: each name , ' still stops on a skeleton'.
-		self
 			assert: each matchesCairo
 			description: each name , ' differs from Cairo: '
 				, each comparisonWithCairo printString ]

@@ -126,16 +126,12 @@ VGCairoInventory class >> extendedSelectorsForUnit: aUnitString [
 { #category : 'inspecting' }
 VGCairoInventory class >> inspectorUnitProgress: aBuilder [
 	<inspectorPresentationOrder: 10 title: 'Units'>
-	"How far the replacement has got, counted from the compiled methods by #progressReport."
+	"How many selectors of the calling surface each unit answers, counted by #progressReport."
 
 	^ aBuilder newTable
 		  items: self progressReport;
 		  addColumn: (SpStringTableColumn title: 'Unit' evaluated: [ :each | each first ]);
 		  addColumn: (SpStringTableColumn title: 'Selectors' evaluated: [ :each | each second ]);
-		  addColumn: (SpStringTableColumn title: 'Still skeletons' evaluated: [ :each | each third ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Implemented'
-				   evaluated: [ :each | (each second - each third) printString , ' / ' , each second printString ]);
 		  yourself
 ]
 
@@ -154,11 +150,6 @@ VGCairoInventory class >> isLiveCairoAvailable [
 
 	^ #( #AeCairoContext #AeCairoSurface #AeCairoPattern ) allSatisfy: [ :each |
 		  (Smalltalk at: each ifAbsent: [ nil ]) notNil ]
-]
-
-{ #category : 'querying' }
-VGCairoInventory class >> isSkeletonSelector: aSelector [
-	^ (self skeletonMethodsNamed: aSelector) notEmpty
 ]
 
 { #category : 'measuring' }
@@ -199,8 +190,8 @@ VGCairoInventory class >> patternSelectors [
 
 { #category : 'constants' }
 VGCairoInventory class >> planUnits [
-	"The units the inventory files its selectors under. A skeleton may only name one of these, which is
-	 what keeps the code and the inventory from drifting apart. Units 1.10 to 1.13 own no selector of the
+	"The units the inventory files its selectors under. A conformance case may only
+	 name one of these, so a case cannot be filed under a unit nobody declared. Units 1.10 to 1.13 own no selector of the
 	 Bloc union: 1.10 wires the renderer, 1.11 profiles, 1.12 holds the mesh patterns that only the
 	 Alexandrie experiments ask for, and 1.13 gives the font classes the names those experiments call
 	 them by."
@@ -211,16 +202,12 @@ VGCairoInventory class >> planUnits [
 
 { #category : 'inventory' }
 VGCairoInventory class >> progressReport [
-	"One row per unit: the unit, how many selectors it owes over both tables, and how many of those
-	 are still skeletons. Every number is read from the compiled methods, so the report cannot
-	 drift from the code."
+	"One row per unit: the unit and how many selectors it owes over both tables."
+
 	^ self planUnits collect: [ :unit |
 		  | selectors |
 		  selectors := ((self selectorsForUnit: unit) , (self extendedSelectorsForUnit: unit)) asSet.
-		  {
-			  unit.
-			  selectors size.
-			  (selectors count: [ :each | self isSkeletonSelector: each ]) } ]
+		  { unit. selectors size } ]
 ]
 
 { #category : 'constants' }
@@ -294,18 +281,6 @@ VGCairoInventory class >> selectorsSentByCallers [
 	^ sent
 ]
 
-{ #category : 'querying' }
-VGCairoInventory class >> skeletonMethodsNamed: aSelector [
-	"Every method of the VGCairoObject hierarchy, on either side, that answers aSelector and is still
-	 a skeleton."
-
-	^ VGCairoObject withAllSubclasses flatCollect: [ :each |
-		  { each. each class } inject: OrderedCollection new into: [ :found :behavior |
-			  (behavior compiledMethodAt: aSelector ifAbsent: [ nil ]) ifNotNil: [ :method |
-				  (method sendsSelector: #notYetImplementedIn:selector:) ifTrue: [ found add: method ] ].
-			  found ] ]
-]
-
 { #category : 'inventory - surface' }
 VGCairoInventory class >> surfaceClassSelectors [
 	"Class-side selectors sent to an AeCairoSurface class. unownedNewForData:format:width:height:
@@ -324,16 +299,4 @@ VGCairoInventory class >> surfaceSelectors [
 	^ #( #asForm #autoRelease #colorAt: #data #deviceOffset: #deviceScale #deviceScale:
 	     #deviceScaleMatrix #deviceScaleX:y: #extent #externallyFree #finish #flush #height
 	     #newContext #newSimilarImageFormat:width:height: #status #stride #width #writePngTo: )
-]
-
-{ #category : 'inventory' }
-VGCairoInventory class >> unitForSelector: aSelector [
-	"Answer the unit that owes aSelector, or nil when neither table names it. A nil is a fault,
-	 and VGCairoSkeletonTest reports it. Both tables are read, because a skeleton may come from
-	 the measured Bloc union or from the wider Cairo surface the experiments exercise."
-	self selectorUnitTable do: [ :each |
-		(each value includes: aSelector) ifTrue: [ ^ each key ] ].
-	self extendedSelectorUnitTable do: [ :each |
-		each third = aSelector ifTrue: [ ^ each first ] ].
-	^ nil
 ]

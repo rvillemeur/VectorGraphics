@@ -193,7 +193,7 @@ draws one unknown glyph rather than one per byte.
 
 ```
 TTFontReader class >> readTTFFrom:    raw .ttf bytes
-    → TTFontDescription               one face: contour data, metrics, kern pairs
+    → TTFontDescription               one face: contour data, metrics, name strings
         → TTGlyph                     one glyph: bounds, contours, advance width
             → TTContourConstruction   parse time only: points and their control flags
                 → Int16PointArray     the coordinates, signed 16-bit, two per element

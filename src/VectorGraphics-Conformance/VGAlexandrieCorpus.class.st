@@ -8,7 +8,7 @@ nothing else changes, so the original stays the single source and VGAlexandrieCo
 a derived copy drifts from it. A case therefore runs the same script twice, once on Cairo and once
 on us, and compares the two Forms.
 
-My cases answer, through VGAlexandrieCase, which selector or which class still blocks them, so the
+My cases answer, through VGAlexandrieCase, which class still blocks them, so the
 corpus reports how much of the real Cairo surface the engine covers, unit by unit.
 "
 Class {

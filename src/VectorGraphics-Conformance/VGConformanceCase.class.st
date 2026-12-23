@@ -29,18 +29,6 @@ VGConformanceCase class >> name: aString unit: aUnitString extent: aPoint draw: 
 	^ case
 ]
 
-{ #category : 'running' }
-VGConformanceCase >> blockingFailure [
-	"The first selector of mine that no unit has implemented yet, as the VGNotYetImplemented it
-	 raised, or nil once I draw from end to end. Only that one error is caught: any other error is a
-	 real defect and must reach the caller."
-
-	^ [ self drawOn: self newTarget.
-	  nil ]
-		  on: VGNotYetImplemented
-		  do: [ :error | error return: error ]
-]
-
 { #category : 'drawing' }
 VGConformanceCase >> cairoForm [
 	"The reference, drawn by Alexandrie from my own script. The script is not translated: the replacement
@@ -71,26 +59,26 @@ VGConformanceCase >> extent [
 ]
 
 { #category : 'inspecting' }
-VGConformanceCase >> inspectorBlockingFailure: aContext [
-	<inspectorPresentationOrder: 10 title: 'Blocking'>
-	"Where my drawing stops today. The picture is drawn on a target of my own each time this is
-	 asked, so inspecting me changes nothing about me."
+VGConformanceCase >> inspectorCase: aBuilder [
+	<inspectorPresentationOrder: 10 title: 'Case'>
+	"What I am filed under and what my comparison with Cairo allows."
 
-	| failure |
-	failure := self blockingFailure.
-	^ aContext newTable
+	^ aBuilder newTable
 		  items: {
-				  ('case' -> self name).
+				  ('name' -> self name).
 				  ('filed under unit' -> self unit).
-				  ('stops on' -> (failure ifNil: [ 'nothing: the case draws' ] ifNotNil: [ failure selectorName ])).
-				  ('owed by unit' -> (failure ifNil: [ '-' ] ifNotNil: [ failure unit ])) };
+				  ('extent' -> self extent printString).
+				  ('tolerance' -> self tolerance printString).
+				  ('stray alpha allowance' -> self strayAlphaAllowance printString).
+				  ('pixels allowed beyond tolerance'
+				   -> self pixelsAllowedBeyondTolerance printString) };
 		  addColumn: (SpStringTableColumn title: 'Question' evaluated: [ :each | each key ]);
 		  addColumn: (SpStringTableColumn title: 'Answer' evaluated: [ :each | each value ]);
 		  yourself
 ]
 
-{ #category : 'inspector' }
-VGConformanceCase >> inspectorBlockingFailureContext: aContext [
+{ #category : 'inspecting' }
+VGConformanceCase >> inspectorCaseContext: aContext [
 	aContext active: drawBlock notNil
 ]
 
@@ -112,13 +100,6 @@ VGConformanceCase >> matchesCairo [
 { #category : 'accessing' }
 VGConformanceCase >> name [
 	^ name
-]
-
-{ #category : 'running' }
-VGConformanceCase >> newTarget [
-	"A real ARGB32 surface of my own size. The context a case draws on is the one a caller would build,
-	 so the selector a case reports is the one its own drawing asks for."
-	^ (VGCairoImageSurface extent: extent) newContext
 ]
 
 { #category : 'drawing' }

@@ -18,14 +18,13 @@ Two ways in:
 Tags:
 
 - `Surface` — the image surface and its pixel format.
-- `Context` — the recording context, the state it keeps and the stroke style.
+- `Context` — the root object of the replacement, the recording context, the state it keeps, the stroke style and the status enumeration.
 - `Display list` — the list and the two kinds of entry, a fill and a blit.
 - `Paint` — what a fill is made of: a colour, a gradient, a surface, a mesh.
 - `Pattern` — the Cairo pattern objects that carry a paint across the API.
 - `Compositing` — one class per Porter-Duff and blend operator.
 - `Export` — the PDF and SVG surfaces, which record and never rasterise.
 - `Inventory` — the list of selectors the correspondence with Alexandrie requires.
-- `Skeleton` — the root object, the status enumeration and the not-yet-implemented signal.
 - `Manifest` — this comment and the Renraku rule configuration.
 
 The reference scan the architecture tests read a package with is `VectorGraphics-Reflection`. It is apart from this package for the same reason as the geometry: the cairo route reads it and must not load the canvas to do so.

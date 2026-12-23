@@ -150,7 +150,6 @@ VGFrameProfile class >> stageByPackageAndTag [
 	 `VectorGraphics-Paths`, which no frame of this profile enters."
 	^ Dictionary newFrom: {
 			  ('VectorGraphics-Canvas/Context' -> #canvasApi).
-			  ('VectorGraphics-Canvas/Skeleton' -> #canvasApi).
 			  ('VectorGraphics-Bloc/Backend' -> #canvasApi).
 			  ('VectorGraphics-Bloc/Elements' -> #canvasApi).
 			  ('VectorGraphics-Canvas-Geometry/Matrix' -> #transforms).

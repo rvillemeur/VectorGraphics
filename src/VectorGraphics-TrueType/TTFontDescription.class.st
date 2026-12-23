@@ -3,7 +3,7 @@ In-memory representation of a loaded TrueType font.
 
 TTFontReader parses a .ttf file and populates a TTFontDescription with all data needed for
 rendering: glyph outlines (pre-converted to compact path byte arrays indexed by UTF-8 byte
-sequence), kerning pairs, font metrics, and name strings.
+sequence), font metrics, and name strings.
 
 At render time, TrueTypeFont calls `formGlyphForUtf8Byte1:byte2:byte3:byte4:pixelSize:` to
 rasterize a character into a FormGlyph. This method draws the glyph's contours onto an
@@ -12,7 +12,6 @@ off-screen VectorCanvas (using VectorEngineSubPixel) and caches the result.
 ## Key instVars
 - `contourDataForUtf8`        ByteArray — compact path data for all glyphs, concatenated
 - `contourDataIndexesByUtf8`  Nested Array indexed by UTF-8 bytes — byte offsets into contourDataForUtf8
-- `kernPairs`                 Array of TTKernPair (sorted by mask for binary search)
 - `bounds`                    Rectangle in font design units
 - `unitsPerEm`                design units per em square
 - `ascent`, `descent`, `lineGap`  vertical metrics in design units
@@ -32,7 +31,6 @@ Class {
 		'folderName',
 		'contourDataForUtf8',
 		'contourDataIndexesByUtf8',
-		'kernPairs',
 		'copyright',
 		'familyName',
 		'fullName',
@@ -52,16 +50,6 @@ Class {
 	#package : 'VectorGraphics-TrueType',
 	#tag : 'Fonts'
 }
-
-{ #category : 'architecture' }
-TTFontDescription class >> archRelations [
-	"What an instance of me holds in a slot no accessor of mine exposes: the kerning pairs of the
-	 font, read from the kern table. A font that carries no kern table holds none, so the row is
-	 a cache. Each row is the role, the multiplicity, the target and the opposite; nil names no
-	 opposite."
-
-	^ #( #( #kernPairs #cacheMany #TTKernPair nil ) )
-]
 
 { #category : 'constants' }
 TTFontDescription class >> highestCodePointShownInInspector [
@@ -424,12 +412,6 @@ TTFontDescription >> setBounds: aRect unitsPerEm: aNumber [
 
 	bounds := aRect.
 	unitsPerEm := aNumber
-]
-
-{ #category : 'private-initialization' }
-TTFontDescription >> setKernPairs: array [
-
-	kernPairs := array
 ]
 
 { #category : 'private-initialization' }

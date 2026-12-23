@@ -13,8 +13,7 @@ Class {
 
 { #category : 'asserting' }
 VGCairoInventoryTest >> assert: aClass answers: aCollectionOfSelectors [
-	"A skeleton selector counts as answered: it exists and names the unit that will implement it.
-	 This assertion is about the shape of the calling surface, not about behaviour."
+	"This assertion is about the shape of the calling surface, not about behaviour."
 
 	| missing |
 	missing := (aCollectionOfSelectors reject: [ :each | aClass canUnderstand: each ])
@@ -117,4 +116,18 @@ VGCairoInventoryTest >> testSurfaceAnswersEverySelectorItsCallersSend [
 			assert: (VGCairoImageSurface withAllSubclasses anySatisfy: [ :one |
 					 one class canUnderstand: each ])
 			description: 'no surface class answers ' , each ]
+]
+
+{ #category : 'tests - meta' }
+VGCairoInventoryTest >> testTheUnitTableCoversTheInventoryExactly [
+	"The table and the inventory are two lists, and a selector added to one and not the other is a
+	 silent gap: a selector with no unit, or a unit owing a selector nobody sends."
+
+	| tabled |
+	tabled := VGCairoInventory selectorUnitTable
+		          inject: Set new
+		          into: [ :all :each | all addAll: each value; yourself ].
+	self
+		assertCollection: tabled asSortedCollection asArray
+		hasSameElements: VGCairoInventory allInventorySelectors
 ]

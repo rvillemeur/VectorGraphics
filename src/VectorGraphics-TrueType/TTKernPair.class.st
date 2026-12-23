@@ -2,8 +2,9 @@
 One kerning pair from a TrueType font's kern table.
 
 Kerning adjusts the horizontal spacing between specific adjacent glyph pairs (e.g. 'AV').
-Created by TTFontParser >> parseKernPairsType0: and stored in TTFontDescription >> kernPairs.
-TrueTypeFont uses the sorted collection for fast lookup during string measurement.
+TTKernTableParser creates one per entry of a type 0 subtable. TTFontReader reads the table and keeps
+no pair, because a pair names glyph indexes and the reader does not map them to characters, so
+string measurement applies no kerning.
 
 ## Key instVars
 - `left`   glyph index of the left character

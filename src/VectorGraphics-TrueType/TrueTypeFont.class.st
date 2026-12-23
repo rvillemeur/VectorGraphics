@@ -104,12 +104,6 @@ TrueTypeFont >> baseFont: aFont [
 ]
 
 { #category : 'accessing' }
-TrueTypeFont >> cachedFormDepth [
-
-	^ 32
-]
-
-{ #category : 'accessing' }
 TrueTypeFont >> descent [
 
 	^ ttFontDescription descent negated * pointSize

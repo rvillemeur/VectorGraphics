@@ -5,7 +5,7 @@ document holds the VectorGraphics findings. The verdict, the rules both projects
 single order of work are in `PharoVulkan/doc/REVIEW-3-PLAN.md`; the point numbers below are its
 numbers.
 
-Points 2 to 4 are done. Nothing else here has been started.
+Points 2 to 5 are done. Nothing else here has been started.
 
 ## Baseline
 
@@ -82,9 +82,8 @@ means to raise, because `ifNotEmpty:` answers the collection itself when it is e
   of 33 are comment.
 - 46 packages is the ceiling. Add one only by merging two others.
 
-`doc/decisions/` holds the records. Unit numbers stay in the skeleton machinery and in the
-conformance corpus, where they are data: `VGCairoInventory class >> planUnits` declares them. The
-message of `VGNotYetImplemented` still names `VECTORCANVAS-PLAN.md`; point 5 removes that class.
+`doc/decisions/` holds the records. Unit numbers stay in the conformance corpus, where
+they are data: `VGCairoInventory class >> planUnits` declares them.
 
 ## Point 5 — dead code and a broad handler
 
@@ -95,6 +94,22 @@ message of `VGNotYetImplemented` still names `VECTORCANVAS-PLAN.md`; point 5 rem
   and views of `VGCairoObject`, the skeleton column of `VGCairoInventory` and `VGCairoSkeletonTest`.
 - `VGVulkanBackend >> dispatchOf:during:` catches every `Error`, so a programming mistake reads as
   a device failure. Narrow it.
+
+**Status.** Done.
+
+- Deleted: `cachedFormDepth`, `setKernPairs:` with the slot only it wrote, `cornerGridPositions`,
+  `verticesPerFace`, `overlapBackPosition`, and in PharoVulkan `compileShaderKernel:`.
+- Kept as public API, because a comment or `doc/ARCHITECTURE.md` tells a user to send them:
+  `releaseClassCachedState`, `defaultFamilyPointSize:` and `toRelative:`.
+- The skeleton machinery is gone. The tests that skipped a case stopped by a skeleton no longer
+  skip any: every case of both corpora is drawn, and a missing selector fails with its own error.
+  Two tests of the deleted test class still held, and moved to `VGArchitectureTest` and
+  `VGCairoInventoryTest`.
+- `dispatchOf:during:` catches `VkError` alone. A machine with no device now keeps its reason, so it
+  is not probed again on every frame.
+
+**Found on the way, not changed.** `TTFontReader` parses the `kern` table and discards the pairs, so
+no text is kerned by this reader. Six other methods of `VectorGraphics-Vulkan` catch every `Error`.
 
 ## Point 6 — coverage
 

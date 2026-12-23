@@ -697,6 +697,17 @@ VGArchitectureTest >> assertEdgesOfPackageNamed: aPackageName [
 	self assert: strays asSortedCollection asArray equals: #(  )
 ]
 
+{ #category : 'accessing' }
+VGArchitectureTest >> canvasPackages [
+	"The three packages of canvas code, and the tests and the examples package beside each of them."
+	^ #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Raster'
+	     'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Canvas-Tests'
+	     'VectorGraphics-Canvas-Examples' 'VectorGraphics-Canvas-Raster-Tests'
+	     'VectorGraphics-Canvas-Raster-Examples' 'VectorGraphics-Canvas-Fonts-Tests'
+	     'VectorGraphics-Canvas-Fonts-Examples' ) collect: [ :each |
+		  Smalltalk packageOrganizer packageNamed: each ]
+]
+
 { #category : 'private' }
 VGArchitectureTest >> extensionFilesOfThisProject [
 	"Every extension file of the checkout this image is registered with, or a skip where there is
@@ -1233,6 +1244,28 @@ VGArchitectureTest >> testNoMethodOfThisProjectRedefinesAMethodOfAnotherProject 
 								method methodClass name asString , ' >> '
 								, method selector asString ] ] ] ] ].
 	self assert: strays asSortedCollection asArray equals: #(  )
+]
+
+{ #category : 'tests' }
+VGArchitectureTest >> testNoMethodReferencesAnUndeclaredVariable [
+	"A method left behind by a slot that was removed still compiles: the slot name becomes an
+	 undeclared global, and reading it answers nil instead of failing. Nothing in these packages
+	 may hold such a reference."
+
+	| offenders |
+	offenders := OrderedCollection new.
+	self canvasPackages do: [ :package |
+		package methods do: [ :method |
+			(method literals select: [ :each |
+				 each isVariableBinding and: [ each key notNil and: [
+					 (Smalltalk includesKey: each key asSymbol) not ] ] ]) do: [ :each |
+				offenders add:
+					method methodClass name asString , '>>' , method selector , ' -> '
+					, each key asString ] ] ].
+	self
+		assert: offenders isEmpty
+		description: 'these methods read an undeclared variable: '
+			, offenders asArray printString
 ]
 
 { #category : 'tests' }
