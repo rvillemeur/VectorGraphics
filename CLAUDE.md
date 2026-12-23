@@ -78,7 +78,7 @@ Four things about the counts and the runs are worth knowing before trusting eith
   and `-Vulkan-Tests` 36 of which 27. The rest are fixtures and the manifest.
 - A package-level count of *tests* double-counts an abstract `TestCase` with concrete subclasses
   (`VGTiledFrameTestCase`), so ask a concrete class for `testSelectors size` when the number
-  matters. Asked that way the suite is 1407 tests over 119 concrete classes.
+  matters. Asked that way the suite is 1409 tests over 119 concrete classes.
 - `VGBlocExamplesTest` and `VGVulkanExamplesTest` define no test of their own: they subclass
   `VGCairoExamplesTest` and override `exampleHolders`, so their tests are inherited and
   `testSelectors` answers zero for them.
@@ -118,7 +118,7 @@ packages and the counts are what `package definedClasses size` answers, so a man
 ## Which package may name which
 
 This file does not say. `VGArchitectureTest class >> allowedDependencies` does, with one entry per
-package, and its 60 tests hold the code, the baseline and the table to each other: a package absent
+package, and its 81 tests hold the code, the baseline and the table to each other: a package absent
 from the table fails a test, and so does a reference no entry allows. Adding a dependency means
 stating it in the table and in `BaselineOfVectorGraphics`, in the commit that needs it.
 

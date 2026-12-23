@@ -721,6 +721,51 @@ VGArchitectureTest >> assertEdgesOfPackageNamed: aPackageName [
 	self assert: strays asSortedCollection asArray equals: #(  )
 ]
 
+{ #category : 'private' }
+VGArchitectureTest >> extensionFilesOfThisProject [
+	"Every extension file of the checkout this image is registered with, or a skip where there is
+	 none, as in an image that loaded the project from Metacello."
+
+	| location |
+	location := (IceRepository registry
+		             detect: [ :each | each name = 'VectorGraphics' ]
+		             ifNone: [ self skip: 'no checkout of this project is registered' ])
+		            location.
+	(location isNil or: [ location exists not ]) ifTrue: [
+		self skip: 'the checkout of this project is not on this disk' ].
+	^ (location / 'src') directories flatCollect: [ :each |
+		  each files select: [ :file | file basename endsWith: '.extension.st' ] ]
+]
+
+{ #category : 'private' }
+VGArchitectureTest >> methodNamesDefinedIn: aTonelFile [
+	"What each method the file defines is called, as Class>>selector. The file is parsed rather
+	 than searched, because the header of a keyword method carries its argument names between
+	 the parts of its selector."
+
+	^ ((aTonelFile readStreamDo: [ :stream | (TonelParser on: stream) start ]) flattened
+		   select: [ :each | each isKindOf: MCMethodDefinition ]
+		   thenCollect: [ :each |
+			   (each classIsMeta
+				    ifTrue: [ each className , ' class' ]
+				    ifFalse: [ each className ]) , '>>' , each selector ]) asSet
+]
+
+{ #category : 'private' }
+VGArchitectureTest >> packageNameOwning: aMethodName [
+	"The package this image files the method under, or nil when it holds no such method, as in a
+	 partial load."
+
+	| parts behavior |
+	parts := aMethodName splitOn: '>>'.
+	behavior := Smalltalk
+		            at: (parts first copyReplaceAll: ' class' with: '') asSymbol
+		            ifAbsent: [ ^ nil ].
+	(parts first endsWith: ' class') ifTrue: [ behavior := behavior class ].
+	^ (behavior compiledMethodAt: parts last asSymbol ifAbsent: [ ^ nil ]) package name
+		  asString
+]
+
 { #category : 'running' }
 VGArchitectureTest >> packageNamed: aPackageName [
 	"The package of this project a gate reads, or a skip when this image does not hold it. A
@@ -1156,6 +1201,23 @@ VGArchitectureTest >> testNoClassOfThisProjectInheritsFromAnObsoleteClass [
 	self assert: strays asSortedCollection asArray equals: #(  )
 ]
 
+{ #category : 'tests' }
+VGArchitectureTest >> testNoExtensionFileOfThisProjectDefinesAMethodAnotherProjectOwns [
+	"The other half of testNoMethodOfThisProjectRedefinesAMethodOfAnotherProject. When the
+	 upstream package is the one loaded last, its version is the one the image holds, so no
+	 package of ours owns the method and only our file still defines it. Loading that file would
+	 take the method away from its owner again."
+
+	| strays |
+	strays := Set new.
+	self extensionFilesOfThisProject do: [ :file |
+		(self methodNamesDefinedIn: file) do: [ :name |
+			(self packageNameOwning: name) ifNotNil: [ :owner |
+				(self class projectPackageNames includes: owner) ifFalse: [
+					strays add: name , ' of ' , owner ] ] ] ].
+	self assert: strays asSortedCollection asArray equals: #(  )
+]
+
 { #category : 'tests - hierarchy' }
 VGArchitectureTest >> testNoMethodOfThisProjectExtendsANumberClass [
 	"Pixels live in a `Bitmap` and in a `WordArray`, and this project extends those two because it
@@ -1189,8 +1251,8 @@ VGArchitectureTest >> testNoMethodOfThisProjectRedefinesAMethodOfAnotherProject 
 			ifNotNil: [ :package |
 				package extensionMethods do: [ :method |
 					(self tonelFileDefiningTheClassOf: method) ifNotNil: [ :file |
-						(file contents includesSubstring:
-							 method methodClass name , ' >> ' , method selector , ' [')
+						((self methodNamesDefinedIn: file) includes:
+							 method methodClass name , '>>' , method selector)
 							ifTrue: [
 							strays add:
 								method methodClass name asString , ' >> '
@@ -1632,6 +1694,18 @@ VGArchitectureTest >> testTheFontsGroupPosesTheRouteAsItLoads [
 { #category : 'tests - dependencies' }
 VGArchitectureTest >> testTheFrontPagePackageStaysInsideItsAllowedDependencies [
 	self assertEdgesOfPackageNamed: 'VectorGraphics'
+]
+
+{ #category : 'tests' }
+VGArchitectureTest >> testTheReaderOfATonelFileNamesItsKeywordMethods [
+	"The header of a keyword method carries its argument names, so a search for the selector
+	 followed by a bracket finds none of them."
+
+	| file |
+	file := self extensionFilesOfThisProject
+		        detect: [ :each | each basename = 'PVComputeKernel.extension.st' ].
+	self assert: ((self methodNamesDefinedIn: file) includes:
+			 'PVComputeKernel>>rebindBuffer:atBinding:')
 ]
 
 { #category : 'tests' }

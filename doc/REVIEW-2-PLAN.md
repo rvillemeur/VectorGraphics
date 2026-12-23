@@ -1,0 +1,91 @@
+# VectorGraphics — second architecture and code review
+
+Written 2026-12-23, against `9e5fac1`. The review read VectorGraphics and PharoVulkan together. This
+document holds the VectorGraphics findings. The verdict, the rules both projects share and the
+single order of work are in `PharoVulkan/doc/REVIEW-3-PLAN.md`; the point numbers below are its
+numbers.
+
+Point 2 is done. Nothing else here has been started.
+
+## Baseline
+
+Coverage of the driver-free packages. Some tests fail only under instrumentation, so the figures
+are low estimates, `VectorGraphics-Canvas` most of all.
+
+| Package | Methods | Statement nodes |
+|---|---|---|
+| `VectorGraphics-Canvas-Fonts` | 86 % | 83 % |
+| `VectorGraphics-Paths` | 85 % | 89 % |
+| `VectorGraphics-TrueType` | 84 % | 74 % |
+| `VectorGraphics-Canvas` | 79 % | 68 % |
+| `VectorGraphics-Canvas-Raster` | 75 % | 71 % |
+| `VectorGraphics-Engine` | 72 % | 64 % |
+| `VectorGraphics-Canvas-Geometry` | 71 % | 59 % |
+
+The Bloc and Vulkan packages were not measured.
+
+`VectorGraphics-Canvas-Tests` took 631 s; the nine other driver-free packages of the two projects
+took about 12 s together. A fast group and a slow group would let the fast one run on every change.
+
+## Point 2 — the extension files that redefine PharoVulkan
+
+`VkAccess2.extension.st` and `VkPipelineStage2.extension.st`, in `VectorGraphics-Vulkan`, define
+`shaderReadBit`, `shaderWriteBit` and `computeShaderBit`. PharoVulkan generates the same methods
+since its commit `7d7198e`. The image already gives them to PharoVulkan, so the package reads as
+modified; committing it removes the two files.
+
+Then add a gate: no extension of this project may redefine a method PharoVulkan owns.
+
+**Status.** Done.
+
+- The two files are gone. This project now needs a PharoVulkan that holds `7d7198e`.
+- `VGArchitectureTest` already had a gate against redefinitions, but it asks the image which methods
+  are ours. PharoVulkan was loaded last, so the image filed the three methods under PharoVulkan and
+  the gate saw nothing. `testNoExtensionFileOfThisProjectDefinesAMethodAnotherProjectOwns` reads the
+  files instead, and failed on exactly these three methods before they were removed.
+- The older gate could not see a keyword method either: it searched for the selector followed by a
+  bracket, and the header carries the argument names. Both gates now parse the Tonel file.
+
+## Point 3 — documentation that is wrong
+
+- `CLAUDE.md` says `VectorCanvas` inherits from `Canvas`. Its superclass is `Object`.
+- `CLAUDE.md` said `VGArchitectureTest` holds 60 tests. Corrected with point 2: it holds 81.
+- `README.md` and `CLAUDE.md` disagree on whether PharoVulkan is published.
+- The class comments of `VGCairoContext` and `VGCairoImageSurface` still describe a skeleton.
+- There is no root licence, no `.gitignore` and no continuous integration.
+
+## Point 4 — rules
+
+- Cut `CLAUDE.md` to commands, constraints and traps. The architecture tour goes to
+  `doc/ARCHITECTURE.md`.
+- Bring home the six plans of this project that live in the PharoVulkan working directory, each
+  reduced to a decision record.
+- Rewrite comments that tell history. In `VGTiledFillKernel >> emitEntryGivenInterior:`, 24 lines
+  of 33 are comment.
+- 46 packages is the ceiling. Add one only by merging two others.
+
+## Point 5 — dead code and a broad handler
+
+- No sender was found for `cachedFormDepth`, `setKernPairs:`, `releaseClassCachedState`,
+  `cornerGridPositions`, `defaultFamilyPointSize:`, `toRelative:`, `verticesPerFace` and
+  `overlapBackPosition`. Decide case by case: some may be public API.
+- `VGVulkanBackend >> dispatchOf:during:` catches every `Error`, so a programming mistake reads as
+  a device failure. Narrow it.
+
+## Point 6 — coverage
+
+`VectorGraphics-Engine` comes first, because everything draws through it. The path tests never draw
+the SVG commands H, V, S, Q and T.
+
+## Point 7 — complexity
+
+- `TTFontDescription >> formGlyphForUtf8Byte1:…` and `VectorEngineAbstract >> displayUtf8:…` both
+  decode the glyph record format, with unnamed bytes (204, 128, 129, 205) and factors (0.51, 0.43,
+  0.65). Extract Class: one reader of glyph records.
+- `VGTiledFillEncoding` is 1007 lines with three roles. Extract the decoder first.
+- `VGTiledFillRasteriser class >> supportsKindOf:` and `VGTiledFillSources` test types with
+  `isKindOf:`. Replace Conditional with Polymorphism.
+- `VGFrameProfile` keeps a table of about 50 keys by hand. Derive it, or hold it with a test.
+
+Leave alone: the pixel inner loops, the long Cairo selectors and the generated
+`VGAlexandriePortedExperiments`.
