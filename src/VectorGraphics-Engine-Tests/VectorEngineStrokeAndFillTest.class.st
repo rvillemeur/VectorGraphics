@@ -154,6 +154,31 @@ VectorEngineStrokeAndFillTest >> testAThinStrokeOfTheColorOfTheFillWidensIt [
 ]
 
 { #category : 'tests' }
+VectorEngineStrokeAndFillTest >> testAThinStrokeOverAFillFollowsTheClosingLineToo [
+	"The two are drawn in two passes, and the stroke has to go round the shape the fill closed."
+
+	| draw openPath closedPath |
+	openPath := [ :engine |
+	            engine
+		            abs_MoveTo: 10 @ 10;
+		            abs_LineTo: 50 @ 10;
+		            abs_LineTo: 50 @ 50 ].
+	closedPath := [ :engine |
+	              openPath value: engine.
+	              engine do_ClosePath ].
+	draw := [ :path |
+	        self formDrawing: [ :engine |
+		        engine
+			        strokeWidth: 0.5
+			        color: Color red
+			        fillColor: Color blue
+			        do: [ path value: engine ] ] ].
+	self
+		assert: (draw value: openPath) bits
+		equals: (draw value: closedPath) bits
+]
+
+{ #category : 'tests' }
 VectorEngineStrokeAndFillTest >> testNeitherStrokeNorFillDrawsNothing [
 
 	{ nil. self transparentRed } do: [ :none |

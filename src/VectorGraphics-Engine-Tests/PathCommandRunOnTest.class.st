@@ -31,6 +31,25 @@ PathCommandRunOnTest >> makeAbsolute: aCommandClass points: anArray [
 ]
 
 { #category : 'tests' }
+PathCommandRunOnTest >> testARelativeConstructorBuildsARelativeCommand [
+
+	| canvas |
+	canvas := self canvas.
+	(PathMoveToCommand toRelative: 5 @ 7) runOn: canvas.
+	self assert: canvas lastSelector equals: #multiMoveTo:points:.
+	self assert: canvas lastArguments first.
+	self assert: canvas lastArguments second asArray equals: { 5 @ 7 }.
+	(PathCurveToCommand toRelative: 5 @ 6 control1: 1 @ 2 control2: 3 @ 4) runOn: canvas.
+	self
+		assert: canvas lastSelector
+		equals: #multiCurveTo:toPoints:control1Points:control2Points:.
+	self assert: canvas lastArguments first.
+	self
+		assert: (canvas lastArguments allButFirst collect: [ :each | each asArray ]) asArray
+		equals: { { 5 @ 6 }. { 1 @ 2 }. { 3 @ 4 } }
+]
+
+{ #category : 'tests' }
 PathCommandRunOnTest >> testArcRunOn [
 
 	| cmd canvas rs xr pts arcs inc |

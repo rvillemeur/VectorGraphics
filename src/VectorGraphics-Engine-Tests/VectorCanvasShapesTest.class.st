@@ -211,6 +211,23 @@ VectorCanvasShapesTest >> testARectangleRoundedAtTheTopKeepsItsBottomCorners [
 ]
 
 { #category : 'tests' }
+VectorCanvasShapesTest >> testARoundedCornerBulgesBeyondTheLineThatWouldCutIt [
+	"A corner joined by a straight line covers none of these points."
+
+	canvas fillColor: Color black do: [
+		canvas roundTopRectangleMinX: 10 maxX: 50 minY: 10 maxY: 50 rx: 15 ry: 15 ].
+	self assertBlackAt: { 16 @ 16. 44 @ 16 }.
+	canvas := VectorCanvas onForm: (form := self newWhiteForm).
+	canvas fillColor: Color black do: [
+		canvas roundBottomRectangleMinX: 10 maxX: 50 minY: 10 maxY: 50 rx: 15 ry: 15 ].
+	self assertBlackAt: { 16 @ 44. 44 @ 44 }.
+	canvas := VectorCanvas onForm: (form := self newWhiteForm).
+	canvas fillColor: Color black do: [
+		canvas roundRectangleMinX: 10 maxX: 50 minY: 10 maxY: 50 rx: 15 ry: 15 ].
+	self assertBlackAt: { 16 @ 16. 44 @ 16. 16 @ 44. 44 @ 44 }
+]
+
+{ #category : 'tests' }
 VectorCanvasShapesTest >> testARoundedRectangleLosesItsFourCorners [
 
 	canvas
