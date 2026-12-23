@@ -1,7 +1,7 @@
 "
 One recorded frame of the tiled fill subset, written out as the flat buffers a dispatch uploads: one buffer a binding of `VGTiledFillKernel`, held by `VGTiledFillBuffers`, which knows how large each of them is and nothing of what a record inside one holds. The words and the floats are kept in buffers of their own so that a kernel never bitcasts one into the other. The layout is class-side and nowhere else — one method a stride, one method a field — so the kernel of the next step and the writer here read the same names. Coordinates narrow to single floats here, because that is what the device computes in.
 
-I also decode myself. `grid`, `touchedTileIndexes`, `touchedTileCount`, `binnedEntryCount` and `entriesOfTileAt:` are the five messages `VGTiledFillRasteriser` sends whatever it draws, and `entriesOfTileAt:` rebuilds its entries out of the buffers alone, as `VGFillEntry` holding a `VGPixelPaint`. So the rasteriser of the first step draws a frame from the encoding and from nothing else, and a test holds the layout against the same frame narrowed to single floats before any kernel exists. A header carries the premultiplied source pixel, the operator code, the fill rule code, the aliased flag, the alpha byte and the window of edges; a tile record carries the tile, its corner in whole pixels and the window of entry references, in tile order, so a row is found by a halving search here and handed to a workgroup there.
+My `decoder` reads the buffers back, and its inspector tabs show what they hold. `grid`, `touchedTileIndexes`, `touchedTileCount`, `binnedEntryCount` and `entriesOfTileAt:` are the five messages `VGTiledFillRasteriser` sends whatever it draws; the last is answered by the decoder, which rebuilds the entries out of the buffers alone, as `VGFillEntry` holding a `VGPixelPaint`. So the rasteriser of the first step draws a frame from the encoding and from nothing else, and a test holds the layout against the same frame narrowed to single floats before any kernel exists. A header carries the premultiplied source pixel, the operator code, the fill rule code, the aliased flag, the alpha byte and the window of edges; a tile record carries the tile, its corner in whole pixels and the window of entry references, in tile order, so a row is found by a halving search here and handed to a workgroup there.
 
 The frame is encoded for one surface format, which `targetFormat` names: the source pixel and the alpha byte are quantised while they are written.
 "
@@ -85,14 +85,6 @@ VGTiledFillEncoding class >> gradientClassAtTag: aCode [
 	 read from a table of mine, so a gradient added to the hierarchy needs no edit here."
 
 	^ VGGradientPaint allSubclasses detect: [ :each | each paintTag = aCode ]
-]
-
-{ #category : 'layout' }
-VGTiledFillEncoding class >> maskBytesShownPerEntry [
-	"How many alpha bytes of a mask the Masks tab lists beside the count of them. A glyph mask
-	 carries hundreds and a row of a table holds a few."
-
-	^ 8
 ]
 
 { #category : 'instance creation' }
@@ -227,23 +219,9 @@ VGTiledFillEncoding >> encodeBinnedBy: aBlock [
 	^ self setBinning: (self timeStage: #bin during: aBlock)
 ]
 
-{ #category : 'accessing' }
+{ #category : 'tiles' }
 VGTiledFillEncoding >> entriesOfTileAt: anIndex [
-	"The entries of that tile, rebuilt from the buffers and in the order the references hold
-	 them. A tile the frame does not touch has no record and no entry. The identifier is read
-	 out of the reference, because the reference also carries the interior flag."
-
-	| row base table references first |
-	row := self rowOfTileAt: anIndex.
-	row ifNil: [ ^ #(  ) ].
-	table := buffers tileTable.
-	references := buffers entryRefs.
-	base := (row - 1) * VGTiledFillLayout tileRecordWords.
-	first := table at: base + VGTiledFillLayout referenceOffsetField.
-	^ (1 to: (table at: base + VGTiledFillLayout referenceCountField)) collect: [
-		  :position |
-		  self entryAt: (VGTiledFillLayout identifierOfReference:
-				   (references at: first + position)) ]
+	^ decoder entriesOfTileAt: anIndex
 ]
 
 { #category : 'decoding' }
@@ -261,29 +239,6 @@ VGTiledFillEncoding >> entryRefs [
 	^ buffers entryRefs
 ]
 
-{ #category : 'describing' }
-VGTiledFillEncoding >> entryRows [
-	"Every header beside the entry it decodes to, so that the words and their meaning are read
-	 together. Each row asks the decoder rather than restating the layout, and the count of
-	 shapes is the fill and the shapes of its clip together."
-
-	| headers |
-	headers := buffers headers.
-	^ (1 to: self entryCount) collect: [ :index |
-		  | base entry |
-		  base := (index - 1) * VGTiledFillLayout entryHeaderWords.
-		  entry := self entryAt: index.
-		  {
-			  index.
-			  (headers at: base + VGTiledFillLayout sourcePixelField) printStringHex.
-			  entry operator.
-			  entry segments fillRule.
-			  entry segments isAliased.
-			  (headers at: base + VGTiledFillLayout alphaByteField).
-			  (headers at: base + VGTiledFillLayout shapeCountField).
-			  entry clip bounds } ]
-]
-
 { #category : 'accessing' }
 VGTiledFillEncoding >> grid [
 	^ grid
@@ -292,113 +247,6 @@ VGTiledFillEncoding >> grid [
 { #category : 'accessing' }
 VGTiledFillEncoding >> headers [
 	^ buffers headers
-]
-
-{ #category : 'inspecting' }
-VGTiledFillEncoding >> inspectorEntries: aBuilder [
-	<inspectorPresentationOrder: 11 title: 'Entries'>
-	"Every header of the frame, decoded: the premultiplied pixel, the operator, the fill rule,
-	 whether the fill is aliased, the alpha byte the mask is scaled by, how many shapes it is read through
-	 and the clip rectangle it is trimmed to."
-	^ aBuilder newTable
-		  addColumn: (SpStringTableColumn
-				   title: 'Entry'
-				   evaluated: [ :each | (each at: 1) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Pixel'
-				   evaluated: [ :each | each at: 2 ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Operator'
-				   evaluated: [ :each | (each at: 3) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Fill rule'
-				   evaluated: [ :each | (each at: 4) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Aliased'
-				   evaluated: [ :each | (each at: 5) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Alpha byte'
-				   evaluated: [ :each | (each at: 6) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Shapes'
-				   evaluated: [ :each | (each at: 7) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Clip'
-				   evaluated: [ :each | (each at: 8) printString ]);
-		  items: self entryRows;
-		  yourself
-]
-
-{ #category : 'inspecting' }
-VGTiledFillEncoding >> inspectorEntriesContext: aContext [
-	aContext active: buffers isNotNil
-]
-
-{ #category : 'inspector' }
-VGTiledFillEncoding >> inspectorMasks: aBuilder [
-	<inspectorPresentationOrder: 14 title: 'Masks'>
-	"The mask buffers as the kernel reads them: the rectangle written for each entry and the
-	 bytes that lie under it, read back out of the buffers themselves. An entry that carries no
-	 mask has an empty rectangle and no bytes at all, which is how one code path draws a fill and
-	 a blit alike."
-
-	^ aBuilder newTable
-		  addColumn: (SpStringTableColumn
-				   title: 'Entry'
-				   evaluated: [ :each | (each at: 1) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Rectangle'
-				   evaluated: [ :each | (each at: 2) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Bytes'
-				   evaluated: [ :each | (each at: 3) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Alphas'
-				   evaluated: [ :each | (each at: 4) printString ]);
-		  items: self maskRows;
-		  yourself
-]
-
-{ #category : 'inspector' }
-VGTiledFillEncoding >> inspectorMasksContext: aContext [
-	aContext active: buffers isNotNil
-]
-
-{ #category : 'inspector' }
-VGTiledFillEncoding >> inspectorPaints: aBuilder [
-	<inspectorPresentationOrder: 12 title: 'Paints'>
-	"Every paint of the frame read back out of the paint buffer: the class its tag resolves to,
-	 the tag itself, the extend mode, the number of stops, the matrix and the type-specific
-	 fields of its block."
-	^ aBuilder newTable
-		  addColumn: (SpStringTableColumn
-				   title: 'Entry'
-				   evaluated: [ :each | (each at: 1) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Paint'
-				   evaluated: [ :each | each at: 2 ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Tag'
-				   evaluated: [ :each | (each at: 3) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Extend'
-				   evaluated: [ :each | (each at: 4) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Stops'
-				   evaluated: [ :each | (each at: 5) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Matrix'
-				   evaluated: [ :each | (each at: 6) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Geometry'
-				   evaluated: [ :each | (each at: 7) printString ]);
-		  items: self paintRows;
-		  yourself
-]
-
-{ #category : 'inspector' }
-VGTiledFillEncoding >> inspectorPaintsContext: aContext [
-	aContext active: buffers isNotNil
 ]
 
 { #category : 'inspector' }
@@ -437,64 +285,6 @@ VGTiledFillEncoding >> inspectorPhasesContext: aContext [
 	aContext active: self isRecordingStages
 ]
 
-{ #category : 'inspector' }
-VGTiledFillEncoding >> inspectorStops: aBuilder [
-	<inspectorPresentationOrder: 13 title: 'Stops'>
-	"The stop buffer as the kernel searches it: the entry a stop belongs to, its place in that
-	 entry, its offset, its four unpremultiplied channels and the premultiplied pixel they
-	 quantise to. The tab is empty where no paint of the frame carries a stop."
-	^ aBuilder newTable
-		  addColumn: (SpStringTableColumn
-				   title: 'Entry'
-				   evaluated: [ :each | (each at: 1) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Stop'
-				   evaluated: [ :each | (each at: 2) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Offset'
-				   evaluated: [ :each | (each at: 3) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Channels'
-				   evaluated: [ :each | (each at: 4) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Pixel'
-				   evaluated: [ :each | (each at: 5) printStringHex ]);
-		  items: self stopRows;
-		  yourself
-]
-
-{ #category : 'inspector' }
-VGTiledFillEncoding >> inspectorStopsContext: aContext [
-	aContext active: buffers isNotNil
-]
-
-{ #category : 'inspecting' }
-VGTiledFillEncoding >> inspectorTileTable: aBuilder [
-	<inspectorPresentationOrder: 10 title: 'Tile table'>
-	"The tile table as it was written: which tile each row owns, where that tile starts in whole
-	 pixels, and the window of entry references inside it."
-	^ aBuilder newTable
-		  addColumn: (SpStringTableColumn
-				   title: 'Tile'
-				   evaluated: [ :each | (each at: 1) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'Corner'
-				   evaluated: [ :each | (each at: 2) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'References from'
-				   evaluated: [ :each | (each at: 3) printString ]);
-		  addColumn: (SpStringTableColumn
-				   title: 'References'
-				   evaluated: [ :each | (each at: 4) printString ]);
-		  items: self tileTableRows;
-		  yourself
-]
-
-{ #category : 'inspecting' }
-VGTiledFillEncoding >> inspectorTileTableContext: aContext [
-	aContext active: buffers isNotNil
-]
-
 { #category : 'writing' }
 VGTiledFillEncoding >> maskByteCountOf: anEntry [
 	"The alpha bytes the mask of an entry takes, which an entry that is not a blit has none of."
@@ -510,22 +300,6 @@ VGTiledFillEncoding >> maskBytes [
 { #category : 'accessing' }
 VGTiledFillEncoding >> maskRects [
 	^ buffers maskRects
-]
-
-{ #category : 'inspecting' }
-VGTiledFillEncoding >> maskRows [
-	"One entry a row, with the rectangle and the bytes of its mask read back out of the mask
-	 buffers. The bytes are counted and the first of them listed, because a glyph carries
-	 hundreds and a row of a table holds a few."
-
-	^ (1 to: self entryCount) collect: [ :index |
-		  | bytes |
-		  bytes := decoder maskBytesOfEntryAt: index.
-		  {
-			  index.
-			  (decoder maskRectangleOfEntryAt: index).
-			  bytes size.
-			  (bytes first: (bytes size min: self class maskBytesShownPerEntry)) } ]
 ]
 
 { #category : 'initialization' }
@@ -563,32 +337,6 @@ VGTiledFillEncoding >> offsetsOf: aCollection [
 		  (#sourcePixels -> sources offsets) }
 ]
 
-{ #category : 'describing' }
-VGTiledFillEncoding >> paintRows [
-	"Every paint of the frame as the buffers describe it: the class the tag resolves to, the
-	 extend mode, how many stops it carries, and the two halves of its block that mean something
-	 to a reader - the matrix and the type-specific fields, which are the ones after the filter.
-	 Each row asks the decoder and the paint for the name of a code, so nothing here restates the
-	 layout."
-
-	| headers |
-	headers := buffers headers.
-	^ (1 to: self entryCount) collect: [ :index |
-		  | base paint block |
-		  base := (index - 1) * VGTiledFillLayout entryHeaderWords.
-		  paint := decoder paintOfEntryAt: index.
-		  block := decoder blockOfEntryAt: index.
-		  {
-			  index.
-			  paint class name.
-			  (headers at: base + VGTiledFillLayout paintTagField).
-			  (VGPaint extendFor: (block at: VGPaint extendFieldIndex) truncated).
-			  (headers at: base + VGTiledFillLayout stopCountField).
-			  (VGPaint matrixFieldIndices collect: [ :field | block at: field ]).
-			  ((VGPaint filterFieldIndex + 1 to: VGTiledFillLayout paintBlockFloats)
-				   collect: [ :field | block at: field ]) } ]
-]
-
 { #category : 'accessing' }
 VGTiledFillEncoding >> paints [
 	^ buffers paints
@@ -612,27 +360,9 @@ VGTiledFillEncoding >> refShapes [
 	^ buffers refShapes
 ]
 
-{ #category : 'accessing' }
+{ #category : 'tiles' }
 VGTiledFillEncoding >> rowOfTileAt: anIndex [
-	"The row of the table that owns that tile, or nil. The records are written in tile order, so
-	 a halving search finds one; on the device no search happens at all, because a workgroup is
-	 handed the row it owns."
-
-	| low high table |
-	low := 1.
-	high := self touchedTileCount.
-	table := buffers tileTable.
-	[ low <= high ] whileTrue: [
-		| middle found |
-		middle := low + high // 2.
-		found := table at:
-			         (middle - 1) * VGTiledFillLayout tileRecordWords
-			         + VGTiledFillLayout tileIndexField.
-		found = anIndex ifTrue: [ ^ middle ].
-		found < anIndex
-			ifTrue: [ low := middle + 1 ]
-			ifFalse: [ high := middle - 1 ] ].
-	^ nil
+	^ decoder rowOfTileAt: anIndex
 ]
 
 { #category : 'private' }
@@ -689,25 +419,6 @@ VGTiledFillEncoding >> stopCountOf: anEntry [
 		  ifFalse: [ 0 ]
 ]
 
-{ #category : 'inspecting' }
-VGTiledFillEncoding >> stopRows [
-	"Every stop of every gradient of the frame, in the order the buffer holds them, with the
-	 pixel its channels quantise to beside it. That pixel is the stop lookup table the kernel
-	 searches, so a stop whose bytes drift from the software path is visible here."
-
-	^ (1 to: self entryCount) inject: OrderedCollection new into: [ :rows :index |
-		  | stopsOfEntry |
-		  stopsOfEntry := decoder stopsOfEntryAt: index.
-		  stopsOfEntry doWithIndex: [ :stop :ordinal |
-			  rows add: {
-					  index.
-					  ordinal.
-					  stop key.
-					  stop value.
-					  (self class targetFormat pixelForRgba: stop value) } ].
-		  rows ]
-]
-
 { #category : 'accessing' }
 VGTiledFillEncoding >> stops [
 	^ buffers stops
@@ -727,21 +438,9 @@ VGTiledFillEncoding >> tileTable [
 	^ buffers tileTable
 ]
 
-{ #category : 'describing' }
+{ #category : 'tiles' }
 VGTiledFillEncoding >> tileTableRows [
-	"The table as a workgroup reads it, one row a touched tile."
-
-	| table |
-	table := buffers tileTable.
-	^ (1 to: self touchedTileCount) collect: [ :row |
-		  | base |
-		  base := (row - 1) * VGTiledFillLayout tileRecordWords.
-		  {
-			  (table at: base + VGTiledFillLayout tileIndexField).
-			  ((table at: base + VGTiledFillLayout tileLeftField)
-			   @ (table at: base + VGTiledFillLayout tileTopField)).
-			  (table at: base + VGTiledFillLayout referenceOffsetField).
-			  (table at: base + VGTiledFillLayout referenceCountField) } ]
+	^ decoder tileTableRows
 ]
 
 { #category : 'writing' }
@@ -755,18 +454,12 @@ VGTiledFillEncoding >> totalEdgeCountOf: anEntry [
 
 { #category : 'tiles' }
 VGTiledFillEncoding >> touchedTileCount [
-	^ buffers tileTable size / VGTiledFillLayout tileRecordWords
+	^ decoder touchedTileCount
 ]
 
-{ #category : 'accessing' }
+{ #category : 'tiles' }
 VGTiledFillEncoding >> touchedTileIndexes [
-	"The tiles the frame touches, read from the table itself."
-
-	| table |
-	table := buffers tileTable.
-	^ (1 to: self touchedTileCount) collect: [ :row |
-		  table at:
-			  (row - 1) * VGTiledFillLayout tileRecordWords + VGTiledFillLayout tileIndexField ]
+	^ decoder touchedTileIndexes
 ]
 
 { #category : 'testing' }

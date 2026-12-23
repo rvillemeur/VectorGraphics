@@ -152,7 +152,7 @@ VGTiledFillExamples class >> dispatchOfThreeShapesOnThisMachine [
 { #category : 'examples' }
 VGTiledFillExamples class >> encodingOfABlitAndASolidFill [
 	"A blit of a mask at an offset and a solid rectangle beside it, written out as the buffers a
-	 dispatch uploads. The Masks tab reads the rectangle and the alphas of the blit back out of
+	 dispatch uploads. The Masks tab of its decoder reads the rectangle and the alphas of the blit back out of
 	 the mask buffers and shows the solid fill carrying an empty rectangle and no bytes, which is
 	 how one kind of entry reaches the device for both of them."
 
@@ -171,8 +171,8 @@ VGTiledFillExamples class >> encodingOfABlitAndASolidFill [
 { #category : 'examples' }
 VGTiledFillExamples class >> encodingOfAGradientAndASolidFill [
 	"A linear gradient of three uneven stops over the whole frame and a solid rectangle on top of it,
-	 written out as the buffers a dispatch uploads. The Paints tab reads the gradient back out of the
-	 paint buffer and the Stops tab reads its three stops; the solid fill is there so that both kinds of
+	 written out as the buffers a dispatch uploads. The Paints tab of its decoder reads the gradient back out of the
+	 paint buffer and its Stops tab reads its three stops; the solid fill is there so that both kinds of
 	 paint are in one frame, as a real one has them."
 	<sampleInstance>
 	| surface pattern |
@@ -197,7 +197,7 @@ VGTiledFillExamples class >> encodingOfAGradientAndASolidFill [
 { #category : 'examples' }
 VGTiledFillExamples class >> encodingOfThreeShapes [
 	"The same three fills, binned and then written out as the buffers a dispatch uploads. The
-	 Tile table and Entries tabs read the buffers back, and the rasteriser draws this encoding
+	 Tile table and Entries tabs of its decoder read the buffers back, and the rasteriser draws this encoding
 	 as readily as it draws a binning."
 	<sampleInstance>
 	| surface |
