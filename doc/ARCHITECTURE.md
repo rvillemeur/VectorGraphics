@@ -44,7 +44,7 @@ order is what makes the engine readable.
 
 | Layer | Example | What it adds |
 |---|---|---|
-| `abs_…` / `rel_…` | `abs_EllipseCenter:radiusX:radiusY:rotationAngle:start:sweep:` | takes points, keeps the SVG state: `pathCurrentX` and `pathCurrentY`, `previousCallX` and `previousCallY`, and the reflected control point `previousCallControlX` and `previousCallControlY` |
+| `abs_…` / `rel_…` | `abs_EllipseCenter:radiusX:radiusY:rotationAngle:start:sweep:` | takes points, keeps the SVG state: `pathCurrentX` and `pathCurrentY`, `previousCallX` and `previousCallY`, and the control point a smooth curve reflects, `previousCallControlX` and `previousCallControlY`, with the kind of curve that left it, `previousCallCurve` |
 | `basic…` | `basicCubicBezierToX:y:control1X:y:control2X:y:` | takes numbers, applies the transformation, decides how many hops the curve needs |
 | `prim…` | `primLineFromX:y:toX:y:hops:incrementX:incrementY:` | walks the figure in sub-pixel hops; the only layer that writes the buffers |
 | end of path | `do_ClosePath`, `finishPath:` | closes the figure if asked, grows the blend box, then blends |

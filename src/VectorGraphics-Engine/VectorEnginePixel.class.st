@@ -157,10 +157,7 @@ VectorEnginePixel >> finishPath: ensureClosePath [
 	pathFirstY := 0.0.
 	pathCurrentX := 0.0.
 	pathCurrentY := 0.0.
-	previousCallX := 0.0.
-	previousCallY := 0.0.
-	previousCallControlX := previousCallX.
-	previousCallControlY := previousCallY
+	self previousCallEndedAt: 0.0 @ 0.0
 ]
 
 { #category : 'private' }

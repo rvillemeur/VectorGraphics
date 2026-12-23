@@ -13,8 +13,9 @@ Drawing methods are prefixed `abs_` (absolute coordinates) or `rel_` (relative).
 All path state is managed in instVars:
 - `pathCurrentX/Y`       — current pen position, updated by every drawing operation
 - `pathFirstX/Y`         — position of the most recent `abs_MoveTo:`, used by `do_ClosePath`
-- `previousCallX/Y`      — previous call's endpoint, used by smooth Bézier commands
-- `previousCallControlX/Y` — previous control point, used by smooth quadratic commands
+- `previousCallX/Y`      — previous call's endpoint, where a relative command starts
+- `previousCallControlX/Y` — previous control point, reflected by a smooth curve
+- `previousCallCurve`    — #cubic, #quadratic or nil: a smooth curve reflects only its own kind
 - `hopsPerPixel`         — sub-pixel sampling density (higher = smoother curves, slower)
 
 ## Stroke/fill entry points
@@ -62,7 +63,8 @@ Class {
 		'previousCallX',
 		'previousCallY',
 		'previousCallControlX',
-		'previousCallControlY'
+		'previousCallControlY',
+		'previousCallCurve'
 	],
 	#category : 'VectorGraphics-Engine-Kernel',
 	#package : 'VectorGraphics-Engine',
@@ -91,7 +93,8 @@ VectorEngineAbstract >> abs_ArcTo: aPoint radiusX: mrx radiusY: mry angleOfXAxis
 		radiusY: mry
 		angleOfXAxis: theta
 		largeFlag: doLargerArc
-		sweepFlag: useIncreasingAngles
+		sweepFlag: useIncreasingAngles.
+	self previousCallEndedAt: aPoint
 ]
 
 { #category : 'paths - absolute coordinates' }
@@ -111,10 +114,10 @@ VectorEngineAbstract >> abs_CircleCenter: aPoint radius: mr [
 { #category : 'paths - absolute coordinates' }
 VectorEngineAbstract >> abs_CubicBezierSmoothTo: aPoint control2: c2 [
 
-	| mirroredControl |
-	mirroredControl := previousCallX + (previousCallX - previousCallControlX)
-		@ (previousCallY + (previousCallY - previousCallControlY)).
-	self abs_CubicBezierTo: aPoint control1: mirroredControl control2: c2
+	self
+		abs_CubicBezierTo: aPoint
+		control1: (self reflectedControlAfter: #cubic)
+		control2: c2
 ]
 
 { #category : 'paths - absolute coordinates' }
@@ -127,10 +130,7 @@ VectorEngineAbstract >> abs_CubicBezierTo: aPoint control1: c1 control2: c2 [
 		y: c1 y
 		control2X: c2 x
 		y: c2 y.
-	previousCallX := aPoint x.
-	previousCallY := aPoint y.
-	previousCallControlX := c2 x.
-	previousCallControlY := c2 y
+	self previousCallEndedAt: aPoint control: c2 curve: #cubic
 ]
 
 { #category : 'paths - absolute coordinates' }
@@ -178,10 +178,7 @@ VectorEngineAbstract >> abs_EllipseCenter: aPoint radiusX: mrx radiusY: mry rota
 VectorEngineAbstract >> abs_LineTo: aPoint [
 
 	self basicLineToX: aPoint x y: aPoint y.
-	previousCallX := aPoint x.
-	previousCallY := aPoint y.
-	previousCallControlX := previousCallX.
-	previousCallControlY := previousCallY
+	self previousCallEndedAt: aPoint
 ]
 
 { #category : 'paths - absolute coordinates' }
@@ -200,19 +197,15 @@ VectorEngineAbstract >> abs_LineToY: yTo [
 VectorEngineAbstract >> abs_MoveTo: aPoint [
 
 	self basicMoveToX: aPoint x y: aPoint y.
-	previousCallX := aPoint x.
-	previousCallY := aPoint y.
-	previousCallControlX := previousCallX.
-	previousCallControlY := previousCallY
+	self previousCallEndedAt: aPoint
 ]
 
 { #category : 'paths - absolute coordinates' }
 VectorEngineAbstract >> abs_QuadraticBezierSmoothTo: aPoint [
 
-	| mirroredControl |
-	mirroredControl := previousCallX + (previousCallX - previousCallControlX)
-		@ (previousCallY + (previousCallY - previousCallControlY)).
-	self abs_QuadraticBezierTo: aPoint control: mirroredControl
+	self
+		abs_QuadraticBezierTo: aPoint
+		control: (self reflectedControlAfter: #quadratic)
 ]
 
 { #category : 'paths - absolute coordinates' }
@@ -223,10 +216,7 @@ VectorEngineAbstract >> abs_QuadraticBezierTo: aPoint control: cPoint [
 		y: aPoint y
 		controlX: cPoint x
 		y: cPoint y.
-	previousCallX := aPoint x.
-	previousCallY := aPoint y.
-	previousCallControlX := cPoint x.
-	previousCallControlY := cPoint y
+	self previousCallEndedAt: aPoint control: cPoint curve: #quadratic
 ]
 
 { #category : 'accessing' }
@@ -454,10 +444,7 @@ VectorEngineAbstract >> do_ClosePath [
 	"abs/rel meaningless here"
 
 	self basicClosePath.
-	previousCallX := pathCurrentX.
-	previousCallY := pathCurrentY.
-	previousCallControlX := previousCallX.
-	previousCallControlY := previousCallY
+	self previousCallEndedAt: pathCurrentX @ pathCurrentY
 ]
 
 { #category : 'stroke & fill' }
@@ -497,10 +484,7 @@ VectorEngineAbstract >> initializePath [
 	pathFirstY := 0.
 	pathCurrentX := 0.0.
 	pathCurrentY := 0.0.
-	previousCallX := 0.0.
-	previousCallY := 0.0.
-	previousCallControlX := previousCallX.
-	previousCallControlY := previousCallY.
+	self previousCallEndedAt: 0.0 @ 0.0.
 	self newTrajectoryFragment
 ]
 
@@ -567,6 +551,25 @@ VectorEngineAbstract >> newTrajectoryFragment [
 
 ]
 
+{ #category : 'private' }
+VectorEngineAbstract >> previousCallEndedAt: aPoint [
+	"Record a command that leaves no control point for a smooth curve to reflect."
+
+	self previousCallEndedAt: aPoint control: aPoint curve: nil
+]
+
+{ #category : 'private' }
+VectorEngineAbstract >> previousCallEndedAt: aPoint control: cPoint curve: aSymbolOrNil [
+	"The kind of curve is kept because SVG reflects a control point only of a curve of the same
+	degree."
+
+	previousCallX := aPoint x.
+	previousCallY := aPoint y.
+	previousCallControlX := cPoint x.
+	previousCallControlY := cPoint y.
+	previousCallCurve := aSymbolOrNil
+]
+
 { #category : 'primitive algorithms' }
 VectorEngineAbstract >> primArcCenterX: cx centerY: cy radiusX: rx radiusY: ry start: startAngle rotationCos: thetaCos rotationSin: thetaSin hops: hops angleDelta: d [
 ^self subclassResponsibility
@@ -612,6 +615,16 @@ VectorEngineAbstract >> pvtStrokeColor: aColor [
 VectorEngineAbstract >> pvtStrokeWidth: aNumber [
 
 	strokeWidth := aNumber
+]
+
+{ #category : 'private' }
+VectorEngineAbstract >> reflectedControlAfter: aSymbol [
+	"The first control point of a smooth curve: the last one of the previous command mirrored about
+	the current point, or the current point itself after a command of another kind."
+
+	previousCallCurve == aSymbol ifFalse: [ ^ previousCallX @ previousCallY ].
+	^ previousCallX + (previousCallX - previousCallControlX)
+	  @ (previousCallY + (previousCallY - previousCallControlY))
 ]
 
 { #category : 'paths - relative coordinates' }
