@@ -120,4 +120,3 @@ image loaded by Metacello.
 | `doc/USAGE.md` | The three levels of use, and the experiment corpus |
 | `doc/ARCHITECTURE.md` | How the packages work inside |
 | `doc/decisions/` | What was decided, why, and what was refused |
-| `doc/REVIEW-2-PLAN.md` | The live plan |
