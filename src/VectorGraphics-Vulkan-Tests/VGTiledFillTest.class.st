@@ -1,11 +1,8 @@
 "
-I hold the parity tests of the tiled fill rasteriser of unit 2.3, which draws a recorded frame tile
-by tile and pixel by pixel the way the GPU kernel does.
-The software backend is the oracle: a frame drawn through the tiles has to carry the same bytes as
-the same frame drawn through the software backend, because the software backend is what phase 1
-measured against live Cairo.
-I compare whole Forms rather than coverage numbers, so a difference in the quantisation or in the
-compositing fails here as readily as a difference in the geometry.
+I hold the parity tests of the tiled fill rasteriser, which draws a recorded frame tile by tile and pixel by pixel the way the GPU kernel
+does. The software backend is the oracle: a frame drawn through the tiles has to carry the same bytes as the same frame drawn through the
+software backend, because the software backend is what the conformance corpus measures against live Cairo. I compare whole Forms rather
+than coverage numbers, so a difference in the quantisation or in the compositing fails here as readily as a difference in the geometry.
 "
 Class {
 	#name : 'VGTiledFillTest',
@@ -26,19 +23,18 @@ VGTiledFillTest class >> degenerateGradientFrameNames [
 
 { #category : 'constants' }
 VGTiledFillTest class >> fillCaseCount [
-	"Counted over the corpus: thirty of the forty-one cases are fills the subset draws. Unit 2.3
-	 drew twenty-two of them, fills of a solid colour inside a rectangular clip, unit 2.4 added
-	 the two gradient cases, unit 2.7 added clip-circle by drawing a clip cut out by shapes, and
-	 unit 2.9 added the five that fill through a surface paint. Of the eleven left, seven record a
-	 blit and are gated by VGTiledBlitTest, and four carry a mesh paint, which no unit draws yet."
+	"Counted over the corpus: thirty of the forty-one cases are fills the subset draws. They cover solid
+	 fills, the gradient cases, a clip cut out by shapes and the fills through a surface paint. Of the
+	 eleven left, seven record a blit and are gated by VGTiledBlitTest, and four carry a mesh paint,
+	 which no unit draws yet."
 
 	^ 30
 ]
 
 { #category : 'constants' }
 VGTiledFillTest class >> gradientFrameCount [
-	"The frames VGGradientFrameFixture holds. Asserted wherever they are drawn, so that a frame
-	 dropped from the fixture cannot quietly narrow the gate of unit 2.4."
+	"The frames VGGradientFrameFixture holds. Asserted wherever they are drawn, so that a frame dropped
+	 from the fixture cannot quietly narrow this gate."
 
 	^ 15
 ]
@@ -214,17 +210,14 @@ VGTiledFillTest >> testAFrameNotReadBackAtOnceHasOnTheDeviceThePixelsAFrameReadB
 
 { #category : 'tests' }
 VGTiledFillTest >> testAFramePaysOneQueueSubmissionWhateverItsTileCount [
-	"The fixed cost of a frame on the device — one command buffer allocated, one submission,
-	 one wait on its fence — is paid once however many tiles the frame touches, because the
-	 whole grid goes down in a single dispatch. Unit 3.8 measured that cost at 0.18 to 0.47 ms
-	 against a background frame whose dispatch is 4.1 ms, and the small share it makes holds
-	 only while each of the three counts below is one: a shape that splits the frame into two
-	 dispatches pays the fixed cost twice, and the plan's accounting would have to be redone.
-	 The dispatch is counted in the steps of a frame and no longer in the method a caller
-	 sends, because since unit 7.5 the two drawing methods share those steps. Since unit 7.6
-	 the frame records its own command buffer rather than asking the kernel for one, so that
-	 the fill of its destination rides in the same submission; the count below is of that
-	 submission."
+	"The fixed cost of a frame on the device — one command buffer allocated, one submission, one wait on
+	 its fence — is paid once however many tiles the frame touches, because the whole grid goes down in a
+	 single dispatch. That cost is a small share of a frame, and it stays small only while each of the
+	 three counts below is one: a shape that splits the frame into two dispatches pays the fixed cost
+	 twice. The dispatch is counted in the steps of a frame and not in the method a caller sends, because
+	 the two drawing methods share those steps. The frame records its own command buffer rather than
+	 asking the kernel for one, so that the fill of its destination rides in the same submission; the
+	 count below is of that submission."
 	| sendsOf |
 	sendsOf := [ :aMethod :aSelector |
 	           (aMethod ast allChildren select: [ :each |
@@ -248,12 +241,11 @@ VGTiledFillTest >> testAFramePaysOneQueueSubmissionWhateverItsTileCount [
 
 { #category : 'tests' }
 VGTiledFillTest >> testAFrameThatClearsOnTheDeviceStillPaysOneSubmission [
-	"Unit 7.5 cleared the destination in a submission of its own, so a frame that ends on the
-	 device paid two where every other frame pays one: the fill and the dispatch. The fill is
-	 recorded into the command buffer of the dispatch now, so such a frame pays one submission
-	 like the rest. The barrier between them is not optional and is counted here: the fill is a
-	 transfer write and the kernel reads those pixels through a storage buffer, and without the
-	 barrier the shader may read what the fill has not written yet."
+	"Clearing the destination in a submission of its own would make a frame that ends on the device pay
+	 two where every other frame pays one. The fill is recorded into the command buffer of the dispatch
+	 now, so such a frame pays one submission like the rest. The barrier between them is not optional and
+	 is counted here: the fill is a transfer write and the kernel reads those pixels through a storage
+	 buffer, and without the barrier the shader may read what the fill has not written yet."
 	| sendsOf |
 	sendsOf := [ :aMethod :aSelector |
 	           (aMethod ast allChildren select: [ :each |
@@ -282,13 +274,12 @@ VGTiledFillTest >> testAFrameThatClearsOnTheDeviceStillPaysOneSubmission [
 
 { #category : 'tests' }
 VGTiledFillTest >> testAFrameThatIsNotAWholeNumberOfTilesDrawsOnTheDeviceWhatTheSoftwareBackendDraws [
-	"A frame whose extent is not a multiple of the tile size leaves the tiles of its last column
-	 and of its last row short, and the invocations of such a workgroup that fall past the frame
-	 have no pixel of their own to draw. They run the entry loop and reach its barriers all the
-	 same, because a barrier one invocation of a workgroup reaches and another does not is
-	 undefined behaviour, and the records every invocation reads out of workgroup storage are
-	 only there once those barriers have been passed. So this frame is what says the staging of
-	 unit 3.2 is synchronised in control flow the whole workgroup runs."
+	"A frame whose extent is not a multiple of the tile size leaves the tiles of its last column and of
+	 its last row short, and the invocations of such a workgroup that fall past the frame have no pixel
+	 of their own to draw. They run the entry loop and reach its barriers all the same, because a barrier
+	 one invocation of a workgroup reaches and another does not is undefined behaviour, and the records
+	 every invocation reads out of workgroup storage are only there once those barriers have been passed.
+	 So this frame is what says the staging is synchronised in control flow the whole workgroup runs."
 
 	| draw extent comparison |
 	self hasDevice ifFalse: [ ^ self ].
@@ -496,11 +487,11 @@ VGTiledFillTest >> testAnEmptyFrameLeavesEverySurfacePixelAlone [
 
 { #category : 'tests - encoding' }
 VGTiledFillTest >> testAnEncodedEntryCarriesItsOwnPaintAndItsStops [
-	"What the header and the two paint buffers hold of a fill: the tag of its paint, the sixteen
-	 floats of its coefficient block as the paint itself holds them, and, for a gradient, every
-	 stop as an offset and four unpremultiplied channels narrowed to single floats. A solid paint
-	 carries no stop and keeps the source pixel unit 2.3 gave it, because one pixel is less for
-	 the kernel to read than a block it would find the same colour in."
+	"What the header and the two paint buffers hold of a fill: the tag of its paint, the sixteen floats
+	 of its coefficient block as the paint itself holds them, and, for a gradient, every stop as an
+	 offset and four unpremultiplied channels narrowed to single floats. A solid paint carries no stop
+	 and keeps its source pixel, because one pixel is less for the kernel to read than a block it would
+	 find the same colour in."
 
 	| frames |
 	frames := (self gradientFrames collect: [ :each | each value ])
@@ -827,11 +818,11 @@ VGTiledFillTest >> testEveryFieldOfARecordIsOneBasedWithinItsStrideAndNamedOnce 
 
 { #category : 'tests - device' }
 VGTiledFillTest >> testEveryFillCaseOfTheCorpusDrawsOnTheDeviceWhatTheSoftwareBackendDraws [
-	"The gate of unit 2.3. Every case of the corpus the subset draws, drawn on the device and by
-	 the software backend on the same frame and compared premultiplied: no pixel farther than the
-	 tolerance in any channel, and at most the measured count of pixels differing at all.
-	 One context draws all of them, and it is the session's: a device costs 37 to 52 ms to open
-	 and a frame does not. A machine with no device has nothing to compare and holds nothing."
+	"Every case of the corpus the subset draws, drawn on the device and by the software backend on the
+	 same frame and compared premultiplied: no pixel farther than the tolerance in any channel, and at
+	 most the measured count of pixels differing at all. One context draws all of them, and it is the
+	 session's: a device costs 37 to 52 ms to open and a frame does not. A machine with no device has
+	 nothing to compare and holds nothing."
 
 	self hasDevice ifFalse: [ ^ self ].
 	self fillCasesDo: [ :case :draw |
@@ -840,10 +831,10 @@ VGTiledFillTest >> testEveryFillCaseOfTheCorpusDrawsOnTheDeviceWhatTheSoftwareBa
 
 { #category : 'tests' }
 VGTiledFillTest >> testEveryFillCaseOfTheCorpusDrawsTheSameBytesAsTheSoftwareBackend [
-	"The gate of unit 2.3. The oracle is the software backend and not Cairo: that backend already
-	 held against Cairo on all forty-one cases in phase one, so matching it is both necessary and
-	 sufficient. Every case the subset refuses belongs to a later unit, and fillCasesDo: asserts
-	 the count, so a subset quietly narrowed by a later change fails here."
+	"The oracle is the software backend and not Cairo: that backend already held against Cairo on all
+	 forty-one cases in phase one, so matching it is both necessary and sufficient. Every case the subset
+	 refuses belongs to a later unit, and fillCasesDo: asserts the count, so a subset quietly narrowed by
+	 a later change fails here."
 
 	self fillCasesDo: [ :case :draw |
 		self
@@ -853,10 +844,8 @@ VGTiledFillTest >> testEveryFillCaseOfTheCorpusDrawsTheSameBytesAsTheSoftwareBac
 
 { #category : 'tests' }
 VGTiledFillTest >> testEveryFillCaseOfTheCorpusDrawsTheSameBytesFromTheBuffersAsFromItsOwnEntries [
-	"The gate of the encoding, over the same cases the first step holds against the software
-	 backend. The oracle is the frame narrowed to single floats, because that is what the buffers
-	 can hold; what a single float costs against the software backend is measured in the last
-	 step of unit 2.4 and not here."
+	"The gate of the encoding, over the same cases the first step holds against the software backend. The
+	 oracle is the frame narrowed to single floats, because that is what the buffers can hold."
 
 	self fillCasesDo: [ :case :draw |
 		self
@@ -908,14 +897,12 @@ VGTiledFillTest >> testEveryGradientFrameDrawsTheSameBytesFromTheBuffersAloneAsF
 
 { #category : 'tests - device' }
 VGTiledFillTest >> testEveryGradientFrameOfTheFixtureDrawsOnTheDeviceWhatTheSoftwareBackendDraws [
-	"The gate of unit 2.4. Every gradient frame of the fixture, drawn on the device and by the
-	 software backend on the same frame, holds to the same tolerance and the same per-case count
-	 as the corpus; and against a software frame whose stops are narrowed to f32 first it is byte
-	 for byte identical, which is the sharper half of the gate: the kernel evaluates a paint and
-	 searches a stop list to the same bytes as the rasteriser, and what the loose half allows is
-	 the narrowing of the stop and not the evaluation.
-	 One context draws all of them, which is the session's. A machine with no device holds
-	 nothing."
+	"Every gradient frame of the fixture, drawn on the device and by the software backend on the same
+	 frame, holds to the same tolerance and the same per-case count as the corpus; and against a software
+	 frame whose stops are narrowed to f32 first it is byte for byte identical, which is the sharper half
+	 of the gate: the kernel evaluates a paint and searches a stop list to the same bytes as the
+	 rasteriser, and what the loose half allows is the narrowing of the stop and not the evaluation. One
+	 context draws all of them, which is the session's. A machine with no device holds nothing."
 
 	| drawn |
 	self hasDevice ifFalse: [ ^ self ].
@@ -946,11 +933,10 @@ VGTiledFillTest >> testEveryGradientFrameOfTheFixtureDrawsOnTheDeviceWhatTheSoft
 
 { #category : 'tests - gradients' }
 VGTiledFillTest >> testEveryGradientFrameOfTheFixtureDrawsTheSameBytesAsTheSoftwareBackend [
-	"The gate of the first step of unit 2.4 over the frames the corpus does not draw: the four
-	 extend modes, three stops, a hard edge inside the ramp, the two degenerate gradients, a
-	 pattern matrix, both radial geometries, and a gradient meeting an operator, a constant alpha
-	 and a fractional clip. Each of them is in the subset, because a frame the subset refuses
-	 would hold nothing here."
+	"The gate over the frames the corpus does not draw: the four extend modes, three stops, a hard edge
+	 inside the ramp, the two degenerate gradients, a pattern matrix, both radial geometries, and a
+	 gradient meeting an operator, a constant alpha and a fractional clip. Each of them is in the subset,
+	 because a frame the subset refuses would hold nothing here."
 
 	self gradientFrames do: [ :each |
 		| extent |
@@ -1305,11 +1291,10 @@ VGTiledFillTest >> testTheSourceOperatorDrawsTheSameBytesAsTheSoftwareBackend [
 
 { #category : 'tests' }
 VGTiledFillTest >> testTheSubsetHoldsAFillOfASolidColourAGradientOrASurfaceAndNothingElse [
-	"What the kernel can draw, which unit 2.4 widened from a solid colour to a gradient and unit
-	 2.9 to a surface. A frame outside the subset is not drawn wrongly: it is refused here, so
-	 that the backend can hand it to the failover whole. A clip cut out by shapes is in the subset
-	 since unit 2.7, so the shaped frame here holds the fact that a shape in the clip refuses
-	 nothing on its own; a mesh paint is what is left outside it."
+	"What the kernel can draw: a solid colour, a gradient or a surface. A frame outside the subset is not
+	 drawn wrongly: it is refused here, so that the backend can hand it to the failover whole. A clip cut
+	 out by shapes is in the subset, so the shaped frame here holds the fact that a shape in the clip
+	 refuses nothing on its own; a mesh paint is what is left outside it."
 
 	| solid gradient surfacePaint mesh shaped |
 	solid := self

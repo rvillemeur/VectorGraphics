@@ -166,8 +166,8 @@ TTFontMetadataReader class >> fsSelectionObliqueMask [
 
 { #category : 'accessing' }
 TTFontMetadataReader class >> glyfTableTag [
-	"The table holding TrueType outlines. A font without it carries CFF outlines, which this
-	 project draws since FONT-PLAN section 8."
+	"The table holding TrueType outlines. A font without it carries CFF outlines, which this project
+	 draws too."
 
 	^ 'glyf'
 ]

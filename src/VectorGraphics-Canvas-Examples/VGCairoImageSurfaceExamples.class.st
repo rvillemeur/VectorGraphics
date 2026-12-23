@@ -1,7 +1,7 @@
 "
-I hold the unit 1.1 examples: the ARGB32 target, a surface that borrows a host buffer with a
-padded stride, and an A8 mask. Each example rebuilds its surface and paints it, so one click from
-the browser opens an inspector whose Picture and Layout tabs show what the unit delivers.
+I hold the examples of the image surface: the ARGB32 target, a surface that borrows a host buffer with a
+padded stride, and an A8 mask. Each example rebuilds its surface and paints it, so one click from the
+browser opens an inspector whose Picture and Layout tabs show what the unit delivers.
 "
 Class {
 	#name : 'VGCairoImageSurfaceExamples',

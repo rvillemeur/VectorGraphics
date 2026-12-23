@@ -19,12 +19,11 @@ Class {
 
 { #category : 'testing' }
 VGVulkanDriverSdl2Host class >> isSupported [
-	"Exactly the case my superclass misses: SDL2 is there and driving windows, but the installed
-	 driver is PharoVulkan's subclass of OSSDL2Driver rather than that class itself, and the
-	 superclass compares class names. Answering true any wider than this would leave two SDL2
-	 hosts supported at once, and the registry would then pick between them by order alone.
-	 The second half is unit 7.1's: while presenting is opted into, VGVulkanPresentHost answers
-	 for the driver in my place, so the three of us still partition."
+	"Exactly the case my superclass misses: SDL2 is there and driving windows, but the installed driver
+	 is PharoVulkan's subclass of OSSDL2Driver rather than that class itself, and the superclass compares
+	 class names. Answering true any wider than this would leave two SDL2 hosts supported at once, and
+	 the registry would then pick between them by order alone. While presenting is opted into,
+	 VGVulkanPresentHost answers for the driver in my place, so the three of us still partition."
 
 	^ self respondsToVulkanDriver and: [ VGVulkanPresentHost isEnabled not ]
 ]

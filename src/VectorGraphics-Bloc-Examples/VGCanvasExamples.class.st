@@ -65,10 +65,9 @@ VGCanvasExamples class >> canvasOnASmallSurface [
 { #category : 'examples' }
 VGCanvasExamples class >> metricsOfARunMeasuredThroughTheCanvas [
 	<sampleInstance>
-	"The measuring site of unit 4.3: a run laid out with one of our fonts, measured through the
-	 canvas of this project. The canvas asks the context it holds, the context asks the font,
-	 and the six numbers come back in the record the canvas owns. No FreeType face and no Cairo
-	 scaled font take part."
+	"The measuring site: a run laid out with one of our fonts, measured through the canvas of this
+	 project. The canvas asks the context it holds, the context asks the font, and the six numbers come
+	 back in the record the canvas owns. No FreeType face and no Cairo scaled font take part."
 
 	| font |
 	font := self scaledFontForTheDefaultFace.
@@ -116,13 +115,11 @@ VGCanvasExamples class >> scaledFontAnUnmodifiedCanvasAnswers [
 { #category : 'examples' }
 VGCanvasExamples class >> scaledFontForTheDefaultFace [
 	<sampleInstance>
-	"The scaled font the canvas answers for the face Bloc hands it with a size. The face is the
-	 default face of one of our font managers, which is what Bloc has to hand over since the
-	 manager posed for the image is ours: it carries its own bytes, so the canvas passes it
-	 straight to VGScaledFont and nothing is bridged. Until unit 5.2 of the font plan the face
-	 was a FreeType handle and this example showed the bytes being matched back out of the
-	 manager''s entries. The manager is built here rather than posed, because an example changes
-	 nothing in the image it runs in."
+	"The scaled font the canvas answers for the face Bloc hands it with a size. The face is the default
+	 face of one of our font managers, which is what Bloc has to hand over since the manager posed for
+	 the image is ours: it carries its own bytes, so the canvas passes it straight to VGScaledFont and
+	 nothing is bridged. The manager is built here rather than posed, because an example changes nothing
+	 in the image it runs in."
 
 	^ self canvasOnASmallSurface
 		  scaledFontForFace: VGFontManager newWithDefaultFaces defaultFace

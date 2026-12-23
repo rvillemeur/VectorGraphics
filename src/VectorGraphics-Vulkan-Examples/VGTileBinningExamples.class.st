@@ -1,6 +1,5 @@
 "
-I hold the examples of unit 2.2: a tile grid, a frame binned into it, and the census of the
-reference frame.
+I hold the examples: a tile grid, a frame binned into it, and the census of the reference frame.
 
 Each is one click from the browser and each rebuilds its object, so a change to the binning shows up
 the next time an example is opened. `censusOfTheReferenceFrame` is the frame the tile size was
@@ -21,14 +20,13 @@ Class {
 { #category : 'examples' }
 VGTileBinningExamples class >> binningOfTheReferenceFrameWithItsPhasesTimed [
 	<sampleInstance>
-	"The reference frame of unit 1.11 binned with the clock on, which is what the Phases tab
-	 reads: the bounding box of each entry, the tiles and super tiles it reaches, the questions
-	 about what it covers whole, and the writing of the references. The interior phase is the one
-	 worth looking at. It is seven tenths of the measured microseconds, and that is already with
-	 a super tile of sixteen tiles asked before the tiles are, which is what makes the phase the
-	 lever the next unit goes after.
-	 The clock is read four times an entry here, so the whole costs about twice what a binning a
-	 running tool builds costs; the shares are what the tab is read for, not the total."
+	"The reference frame binned with the clock on, which is what the Phases tab reads: the bounding box
+	 of each entry, the tiles and super tiles it reaches, the questions about what it covers whole, and
+	 the writing of the references. The interior phase is the one worth looking at. It is seven tenths of
+	 the measured microseconds, and that is already with a super tile of sixteen tiles asked before the
+	 tiles are, which is what makes the phase the lever the next unit goes after. The clock is read four
+	 times an entry here, so the whole costs about twice what a binning a running tool builds costs; the
+	 shares are what the tab is read for, not the total."
 	| profile canvas surface |
 	profile := VGFrameProfile new.
 	canvas := profile newCanvas.
@@ -92,9 +90,9 @@ VGTileBinningExamples class >> censusOfTheReferenceFrame [
 { #category : 'examples' }
 VGTileBinningExamples class >> tileGridOfTheReferenceFrame [
 	<sampleInstance>
-	"The grid the reference frame of unit 1.11 is cut into at the default tile size: fifty columns
-	 by thirty-eight rows, the last row short because six hundred does not divide by sixteen. The
-	 Tiles tab lists every tile with the bounds it really answers, and the Super tiles tab the
-	 groups of sixteen a binning asks about before it asks about the tiles inside them."
+	"The grid the reference frame is cut into at the default tile size: fifty columns by thirty-eight
+	 rows, the last row short because six hundred does not divide by sixteen. The Tiles tab lists every
+	 tile with the bounds it really answers, and the Super tiles tab the groups of sixteen a binning asks
+	 about before it asks about the tiles inside them."
 	^ VGTileGrid extent: VGFrameProfile referenceExtent
 ]

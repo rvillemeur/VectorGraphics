@@ -1,9 +1,8 @@
 "
-I hold the unit 1.9 export examples: a finished PDF page and a finished SVG page.
-Each page is written into a memory file system rather than onto disk, because an example is run
-by a click in the browser and by the example tests, and neither should leave a file behind.
-One click opens an inspector whose Document tab shows the document that was written and whose
-Picture tab shows the pixels it carries.
+I hold the export examples: a finished PDF page and a finished SVG page. Each page is written into a
+memory file system rather than onto disk, because an example is run by a click in the browser and by
+the example tests, and neither should leave a file behind. One click opens an inspector whose
+Document tab shows the document that was written and whose Picture tab shows the pixels it carries.
 "
 Class {
 	#name : 'VGCairoExportSurfaceExamples',

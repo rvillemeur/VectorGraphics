@@ -18,8 +18,8 @@ Class {
 
 { #category : 'constants' }
 VGGradientPaint class >> stopTableSize [
-	"The size of the optional lookup table of rule 2. Phase 1 evaluates the stops instead, because
-	 a table that quantises the offset drifts from live Cairo, so this number serves a shader
+	"The size of the optional lookup table of rule 2. The software backend evaluates the stops instead,
+	 because a table that quantises the offset drifts from live Cairo, so this number serves a shader
 	 only."
 
 	^ 256
@@ -171,11 +171,11 @@ VGGradientPaint >> rgbaInPaintSpace: aPoint [
 
 { #category : 'converting' }
 VGGradientPaint >> stopTable [
-	"The stop lookup table of rule 2: two hundred and fifty-six entries of four bytes, entry n
-	 holding the channels at offset n over two hundred and fifty-five. Phase 2 hands this to a
-	 shader as a one-dimensional texture. Phase 1 never reads it, because live Cairo evaluates a
-	 gradient exactly and not through a table: on a ramp of nought to two thousand and forty-eight
-	 pixel sixty-three reads eight, where a table of this size answers seven."
+	"The stop lookup table of rule 2: two hundred and fifty-six entries of four bytes, entry n holding
+	 the channels at offset n over two hundred and fifty-five. A shader can read this as a
+	 one-dimensional texture. The software backend never reads it, because live Cairo evaluates a
+	 gradient exactly and not through a table: on a ramp of nought to two thousand and forty-eight pixel
+	 sixty-three reads eight, where a table of this size answers seven."
 
 	| size table |
 	size := self class stopTableSize.

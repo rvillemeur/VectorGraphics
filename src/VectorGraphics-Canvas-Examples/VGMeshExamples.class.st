@@ -2,8 +2,6 @@
 I hold the one-click examples for the mesh patterns, the paint a mesh builds and the raster behind it.
 
 A mesh pattern is a pattern made of patches. Each patch is a closed path of up to four sides with a colour at each corner, and Cairo runs the colour over the surface the sides bound by interpolating the corners in both of the patch's parameters. Each of my examples rebuilds its object on every call and asserts nothing. Between them they show the four shapes a patch can take: straight sides, three sides with the fourth closed for us, curved sides, and sides that fold the patch over itself.
-
-Unit 1.12 of VECTORCANVAS-PLAN.md builds what I show.
 "
 Class {
 	#name : 'VGMeshExamples',

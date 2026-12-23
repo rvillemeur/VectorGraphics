@@ -29,14 +29,13 @@ Class {
 
 { #category : 'constants' }
 VGTileGrid class >> defaultTileExtent [
-	"Sixteen pixels square, measured and not guessed.
-	 VGTileBinningCensus class >> referenceOccupancyByTileExtent bins the reference frame of unit
-	 1.11 at eight, sixteen and thirty-two: eight gives 7500 tiles and 14436 binned entries,
-	 sixteen gives 1900 and 3803, thirty-two gives 475 and 1167. The redundant pixel work barely
-	 moves between eight and sixteen — 924k entry-pixels against 973k — while the number of
-	 dispatches falls fourfold, and thirty-two costs a fifth more of that work again. Sixteen
-	 square is also 256 work items, a whole multiple of the 64 a workgroup of the coverage kernel
-	 holds, which VGTileBinningTest requires."
+	"Sixteen pixels square, measured and not guessed. VGTileBinningCensus class >>
+	 referenceOccupancyByTileExtent bins the reference frame at eight, sixteen and thirty-two: eight
+	 gives 7500 tiles and 14436 binned entries, sixteen gives 1900 and 3803, thirty-two gives 475 and
+	 1167. The redundant pixel work barely moves between eight and sixteen — 924k entry-pixels against
+	 973k — while the number of dispatches falls fourfold, and thirty-two costs a fifth more of that work
+	 again. Sixteen square is also 256 work items, a whole multiple of the 64 a workgroup of the coverage
+	 kernel holds, which VGTileBinningTest requires."
 
 	^ 16 @ 16
 ]

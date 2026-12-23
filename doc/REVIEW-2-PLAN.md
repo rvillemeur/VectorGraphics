@@ -5,7 +5,7 @@ document holds the VectorGraphics findings. The verdict, the rules both projects
 single order of work are in `PharoVulkan/doc/REVIEW-3-PLAN.md`; the point numbers below are its
 numbers.
 
-Points 2 and 3 are done. Nothing else here has been started.
+Points 2 to 4 are done. Nothing else here has been started.
 
 ## Baseline
 
@@ -72,7 +72,7 @@ now answers the first plain one.
 findDefaultFontPath` raises `OrderedCollection did not understand #source` instead of the error it
 means to raise, because `ifNotEmpty:` answers the collection itself when it is empty.
 
-## Point 4 — rules
+## Point 4 — rules, done
 
 - Cut `CLAUDE.md` to commands, constraints and traps. The architecture tour goes to
   `doc/ARCHITECTURE.md`.
@@ -81,6 +81,10 @@ means to raise, because `ifNotEmpty:` answers the collection itself when it is e
 - Rewrite comments that tell history. In `VGTiledFillKernel >> emitEntryGivenInterior:`, 24 lines
   of 33 are comment.
 - 46 packages is the ceiling. Add one only by merging two others.
+
+`doc/decisions/` holds the records. Unit numbers stay in the skeleton machinery and in the
+conformance corpus, where they are data: `VGCairoInventory class >> planUnits` declares them. The
+message of `VGNotYetImplemented` still names `VECTORCANVAS-PLAN.md`; point 5 removes that class.
 
 ## Point 5 — dead code and a broad handler
 

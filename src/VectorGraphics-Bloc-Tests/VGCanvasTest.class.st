@@ -37,9 +37,9 @@ VGCanvasTest >> inkBoxOf: aForm [
 { #category : 'running' }
 VGCanvasTest >> ourClassesOverride: aSelector from: aBehavior upTo: anUpstreamBehavior [
 	"Whether one of our own canvases on the stretch from `aBehavior` up to Alexandrie's, that one
-	 excluded, implements the selector. Since unit 5.1 the stretch is two classes: `VGCanvas`
-	 itself and the abstract `VGFontCanvas` it shares with `VGAeCanvas`, which holds the font
-	 methods. Where the override sits is a design decision; that it exists is the seam."
+	 excluded, implements the selector. The stretch is two classes: `VGCanvas` itself and the abstract
+	 `VGFontCanvas` it shares with `VGAeCanvas`, which holds the font methods. Where the override sits is
+	 a design decision; that it exists is the seam."
 
 	^ (aBehavior withAllSuperclasses copyUpTo: anUpstreamBehavior) anySatisfy: [ :each |
 		  each includesSelector: aSelector ]
@@ -108,12 +108,11 @@ VGCanvasTest >> testARadialGradientSourceIsOurOwnPattern [
 
 { #category : 'tests' }
 VGCanvasTest >> testARunMeasuredThroughTheCanvasCarriesOurOwnExtents [
-	"Unit 4.3 of the font plan, the measuring site. The canvas asks the context it holds for the
-	 extents of a laid out run and reads six numbers back; a font of ours answers them from its
-	 own metrics, with no FreeType face and no Cairo scaled font in the way. The run holds a
-	 space, which inks nothing, so the inked box and the advance cannot agree by accident.
-	 The record the canvas fills holds doubles, so our exact fractions come back rounded to the
-	 nearest double and the numbers are compared as floats."
+	"The measuring site. The canvas asks the context it holds for the extents of a laid out run and reads
+	 six numbers back; a font of ours answers them from its own metrics, with no FreeType face and no
+	 Cairo scaled font in the way. The run holds a space, which inks nothing, so the inked box and the
+	 advance cannot agree by accident. The record the canvas fills holds doubles, so our exact fractions
+	 come back rounded to the nearest double and the numbers are compared as floats."
 
 	| font glyphs ours metrics advances |
 	font := self scaledFontOfTheFixture.
@@ -189,10 +188,9 @@ VGCanvasTest >> testAnUnmodifiedCanvasAnswersOneOfOurScaledFontsForOneOfOurFaces
 	 asked here by its own class on purpose, so the test cannot slide onto VGCanvas without
 	 showing it.
 
-	 The matrix is the one the inherited method builds, an AeCairoMatrix scaling by the size, and
-	 it is handed to our scaled font unchanged. Nothing asks the font for its extents: the
-	 inherited canvas carries AeCairoFontOptions, which do not understand hintsMetrics, and
-	 teaching the text path to accept them belongs to unit 4."
+	 The matrix is the one the inherited method builds, an AeCairoMatrix scaling by the size, and it is
+	 handed to our scaled font unchanged. Nothing asks the font for its extents: the inherited canvas
+	 carries AeCairoFontOptions, which do not understand hintsMetrics."
 
 	| canvas face font |
 	canvas := AeCanvas extent: 10 @ 10.
@@ -208,13 +206,12 @@ VGCanvasTest >> testAnUnmodifiedCanvasAnswersOneOfOurScaledFontsForOneOfOurFaces
 
 { #category : 'tests' }
 VGCanvasTest >> testNoMethodOfThisProjectRecoversTheBytesBehindAFreeTypeFace [
-	"A FreeType face carries a family name and a style name and no bytes, so every route from one
-	 to a face of ours had to look the two names up in a foreign font registry. Unit 5.2 of the
-	 font plan took that bridge away: the manager posed for the image is ours, so the face Bloc
-	 hands a canvas is already one of ours and there is nothing to recover. These six selectors
-	 are the bridge, and this project implements none of them any more. The scan is image-wide and
-	 then kept to our own packages, because upstream implements newForFace: too, on its own Cairo
-	 font face, and that one is not ours to delete."
+	"A FreeType face carries a family name and a style name and no bytes, so every route from one to a
+	 face of ours had to look the two names up in a foreign font registry. The manager posed for the
+	 image is ours, so the face Bloc hands a canvas is already one of ours and there is nothing to
+	 recover. These six selectors are the bridge, and this project implements none of them any more. The
+	 scan is image-wide and then kept to our own packages, because upstream implements newForFace: too,
+	 on its own Cairo font face, and that one is not ours to delete."
 
 	| dead strays |
 	dead := #( #newForFace: #bytesForFamilyName:styleName:
@@ -264,11 +261,9 @@ VGCanvasTest >> testOnlyTheOverriddenMethodsBuildACairoObject [
 
 { #category : 'tests' }
 VGCanvasTest >> testTheBackendViewIsOfferedByBothCanvasesAndCountsTheirScaledFonts [
-	"The Backend tab describes what a canvas draws with: the surface, the device scale, our font
-	 options and the scaled fonts it has cached. All four are the business of `VGFontCanvas`
-	 since unit 5.1, so both canvases offer the tab and both answer the same rows. `VGCanvas`
-	 carried one row more until unit 5.2, counting the faces the FreeType bridge had cached;
-	 the bridge is gone, so the override that appended that row is gone with it."
+	"The Backend tab describes what a canvas draws with: the surface, the device scale, our font options
+	 and the scaled fonts it has cached. All four are the business of `VGFontCanvas`, so both canvases
+	 offer the tab and both answer the same rows."
 
 	| builder |
 	builder := SpPresenterBuilder newApplication: SpApplication new.
@@ -332,12 +327,9 @@ VGCanvasTest >> testTheScaledFontAnUnmodifiedCanvasAnswersMeasuresThroughAlexand
 
 { #category : 'tests' }
 VGCanvasTest >> testTheScaledFontCarriesTheVeryFaceBlocHandedTheCanvas [
-	"Bloc asks the canvas for a scaled font by handing over a face and a size. Until unit 5.2 of
-	 the font plan that face was a FreeType handle, which carries a family name and a style name
-	 and no bytes, so the canvas had to find the bytes it was registered from and read them back;
-	 the test that stood here asserted those recovered bytes. The manager posed for the image is
-	 ours now, so the face is already one of ours and the canvas passes it through untouched. The
-	 font matrix is the plain scale by the size, as Cairo builds it."
+	"Bloc asks the canvas for a scaled font by handing over a face and a size. The manager posed for the
+	 image is ours now, so the face is already one of ours and the canvas passes it through untouched.
+	 The font matrix is the plain scale by the size, as Cairo builds it."
 
 	| canvas face font |
 	canvas := VGCanvas extent: 10 @ 10.
@@ -350,11 +342,11 @@ VGCanvasTest >> testTheScaledFontCarriesTheVeryFaceBlocHandedTheCanvas [
 
 { #category : 'tests' }
 VGCanvasTest >> testTheSeamsViewOfEveryCanvasOfOursMarksThePulledUpFontMethodsAsOverridden [
-	"The Seams tab answers, per upstream selector, whether a canvas of ours replaces it. Unit 5.1
-	 moved the three font methods to `VGFontCanvas`, so a tab that only asked the class it was
-	 opened on would report the font seam as a hole on `VGCanvas` and would not be offered at all
-	 on `VGAeCanvas`, which does not descend from `VGCanvas`. `initializeFontOptions` is the one
-	 builder we deliberately leave upstream, so it stays marked as not overridden."
+	"The Seams tab answers, per upstream selector, whether a canvas of ours replaces it. The three font
+	 methods are on `VGFontCanvas`, so a tab that only asked the class it was opened on would report the
+	 font seam as a hole on `VGCanvas` and would not be offered at all on `VGAeCanvas`, which does not
+	 descend from `VGCanvas`. `initializeFontOptions` is the one builder we deliberately leave upstream,
+	 so it stays marked as not overridden."
 
 	| builder |
 	builder := SpPresenterBuilder newApplication: SpApplication new.
@@ -408,13 +400,12 @@ VGCanvasTest >> testTheShadowSurfaceIsOurOwnBlurredAlphaSurface [
 
 { #category : 'tests' }
 VGCanvasTest >> testTheUpstreamCreationSelectorsStillExist [
-	"These eight methods are the whole seam. Five of them build a Cairo object by naming its
-	 class. `scaledFontForFace:size:` reaches Cairo without naming it, by sending
-	 `newCairoFontFace` to the FreeType face. The two quality setters assign a shared
-	 `AeCairoFontOptions`, whose four fields are foreign calls, so they are replaced rather than
-	 the record. An upstream rename has to be noticed here, and not in a window that silently
-	 draws nothing. The three font ones sit on `VGFontCanvas` since unit 5.1, so the override is
-	 looked for over the pair rather than on `VGCanvas` alone."
+	"These eight methods are the whole seam. Five of them build a Cairo object by naming its class.
+	 `scaledFontForFace:size:` reaches Cairo without naming it, by sending `newCairoFontFace` to the
+	 FreeType face. The two quality setters assign a shared `AeCairoFontOptions`, whose four fields are
+	 foreign calls, so they are replaced rather than the record. An upstream rename has to be noticed
+	 here, and not in a window that silently draws nothing. The three font ones sit on `VGFontCanvas`, so
+	 the override is looked for over the pair rather than on `VGCanvas` alone."
 
 	| classSide instanceSide |
 	classSide := #( #extent: ).

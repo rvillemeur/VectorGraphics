@@ -167,9 +167,9 @@ VGCairoState >> printOn: aStream [
 
 { #category : 'accessing' }
 VGCairoState >> scaledFont [
-	"The font every text verb draws through, or nil when none was selected. Cairo's own default
-	 is a toy face at size ten; we have no font discovery before unit 1.10, so a context starts
-	 with no font and a text verb says so."
+	"The font every text verb draws through, or nil when none was selected. Cairo's own default is a toy
+	 face at size ten; this layer discovers no font, so a context starts with no font and a text verb
+	 says so."
 
 	^ scaledFont
 ]

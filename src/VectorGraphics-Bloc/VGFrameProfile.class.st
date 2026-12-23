@@ -76,10 +76,9 @@ VGFrameProfile class >> labelInset [
 
 { #category : 'stages' }
 VGFrameProfile class >> packageAndTagKeys [
-	"Every package and tag pair of this project, read from the organiser. These are the keys the
-	 stage table has to have and the only ones it may have. The list of packages is the one the
-	 static proof of unit 1.10 scans, so the test packages are left out: nothing in a test runs
-	 inside a profiled frame."
+	"Every package and tag pair of this project, read from the organiser. These are the keys the stage
+	 table has to have and the only ones it may have. The list of packages is the one the static proof
+	 scans, so the test packages are left out: nothing in a test runs inside a profiled frame."
 
 	^ (VGCairoReferenceScanner projectPackageNames flatCollect: [ :packageName |
 		   (PackageOrganizer default packageNamed: packageName) definedClasses
@@ -131,29 +130,24 @@ VGFrameProfile class >> sceneStage [
 
 { #category : 'accessing' }
 VGFrameProfile class >> stageByPackageAndTag [
-	"The stage each package and tag of this project belongs to, keyed by `'<package>/<tag>'`. The
-	 tag is the unit rather than the class, so a class moved between tags moves stage with it and
-	 nothing here has to be touched; `VGFrameProfileTest` holds these keys against the organiser.
-	 A tag name travels with its classes, so the split of the canvas into three packages of
-	 2026-11 re-keyed these entries and changed no stage: `Path`, `Paint` and `Display list` are
-	 a tag of the canvas and a tag of its renderer both, and the two halves of each are the
-	 same stage. The three units of FONTS-LOAD-PLAN re-keyed them again and changed no stage
-	 either: the geometry left the canvas, the reference scan left it too, and the cairo text
-	 route left the Bloc renderer for `VectorGraphics-Bloc-Text`.
-	 The stages are the frame read as a pipeline. `canvasApi` is the drawing verbs and the state
-	 they keep, `transforms` the matrices they multiply, `pathAndStroke` the flattening and the
-	 stroke outlines, `displayList` the recording and the draining of a frame and the binning of
-	 a recorded frame into tiles, `coverage` the rasteriser that says how much of a pixel a shape
-	 covers, `paintSource` the colour a pattern answers at a pixel, `compositing` the operators,
-	 and `pixelAccess` the surface and its pixel format, which is both the reading and writing of
-	 a pixel and the byte arithmetic that quantises a colour or a coverage into one. Then `text`,
-	 `blur` and `handover`. `text` holds the four tags of `VectorGraphics-TrueType` as well as
-	 the font layer of the canvas, because `VGFontFace` reads a face and its glyphs through that
-	 layer. `harness` is this class, which runs inside the frame it measures. `notInTheFrame` is
-	 code that cannot appear in a frame: the exporters, the reflection and inventory helpers, the
-	 examples, the package manifests, the budget measurement that weighs a device round trip
-	 against a frame of this profile, and the pure Pharo rasteriser and path commands of
-	 `VectorGraphics-Engine` and `VectorGraphics-Paths`, which no frame of this profile enters."
+	"The stage each package and tag of this project belongs to, keyed by `'<package>/<tag>'`. The tag is
+	 the unit rather than the class, so a class moved between tags moves stage with it and nothing here
+	 has to be touched; `VGFrameProfileTest` holds these keys against the organiser. A tag name travels
+	 with its classes: `Path`, `Paint` and `Display list` are a tag of the canvas and a tag of its
+	 renderer both, and the two halves of each are the same stage. The stages are the frame read as a
+	 pipeline. `canvasApi` is the drawing verbs and the state they keep, `transforms` the matrices they
+	 multiply, `pathAndStroke` the flattening and the stroke outlines, `displayList` the recording and
+	 the draining of a frame and the binning of a recorded frame into tiles, `coverage` the rasteriser
+	 that says how much of a pixel a shape covers, `paintSource` the colour a pattern answers at a pixel,
+	 `compositing` the operators, and `pixelAccess` the surface and its pixel format, which is both the
+	 reading and writing of a pixel and the byte arithmetic that quantises a colour or a coverage into
+	 one. Then `text`, `blur` and `handover`. `text` holds the four tags of `VectorGraphics-TrueType` as
+	 well as the font layer of the canvas, because `VGFontFace` reads a face and its glyphs through that
+	 layer. `harness` is this class, which runs inside the frame it measures. `notInTheFrame` is code
+	 that cannot appear in a frame: the exporters, the reflection and inventory helpers, the examples,
+	 the package manifests, the budget measurement that weighs a device round trip against a frame of
+	 this profile, and the pure Pharo rasteriser and path commands of `VectorGraphics-Engine` and
+	 `VectorGraphics-Paths`, which no frame of this profile enters."
 	^ Dictionary newFrom: {
 			  ('VectorGraphics-Canvas/Context' -> #canvasApi).
 			  ('VectorGraphics-Canvas/Skeleton' -> #canvasApi).
@@ -293,9 +287,9 @@ VGFrameProfile >> cardBorderWithout: aSymbolOrNil [
 
 { #category : 'building' }
 VGFrameProfile >> cardPaintWithout: aSymbolOrNil [
-	"What a card is filled with: the vertical gradient of the reference scene, or its first
-	 stop alone where the gradient is the part left out. A flat colour is read once a shape
-	 and a gradient once a pixel, which is the difference unit 3.13 prices."
+	"What a card is filled with: the vertical gradient of the reference scene, or its first stop alone
+	 where the gradient is the part left out. A flat colour is read once a shape and a gradient once a
+	 pixel, which is the difference VGFrameRecordComparison prices."
 	aSymbolOrNil = #gradient ifTrue: [ ^ Color white ].
 	^ BlLinearGradientPaint vertical stops: {
 			  (0 -> Color white).
@@ -524,16 +518,15 @@ VGFrameProfile >> newScene [
 { #category : 'building' }
 VGFrameProfile >> newSceneWithout: aSymbolOrNil [
 	"A frame of what a real tool draws: a filled background, and cards in a grid, each a rounded
-	 rectangle with a vertical gradient, a stroked border and a text label. Between them the four
-	 things that cost in a software rasteriser are all present — curved edges, a gradient read per
-	 pixel, a stroke outline, and glyphs through the atlas. Each of those four can be left out by
-	 name, which is how unit 3.13 prices it.
-	 The root is a VGMeasuredScene stamped with the renderer class that is posed while it is
-	 built, which is the kit measuring its text: a reader who opens it draws it through that kit
-	 and not through whichever one the image has posed.
-	 The layout is forced rather than settled by a space, because this tree is never attached to
-	 one: that is also what `BlElement >> aeAsForm` does with a detached element, so the critique
-	 Renraku raises here is the same one that method carries."
+	 rectangle with a vertical gradient, a stroked border and a text label. Between them the four things
+	 that cost in a software rasteriser are all present — curved edges, a gradient read per pixel, a
+	 stroke outline, and glyphs through the atlas. Each of those four can be left out by name, which is
+	 how VGFrameRecordComparison prices it. The root is a VGMeasuredScene stamped with the renderer class
+	 that is posed while it is built, which is the kit measuring its text: a reader who opens it draws it
+	 through that kit and not through whichever one the image has posed. The layout is forced rather than
+	 settled by a space, because this tree is never attached to one: that is also what `BlElement >>
+	 aeAsForm` does with a detached element, so the critique Renraku raises here is the same one that
+	 method carries."
 
 	| root |
 	root := (VGMeasuredScene measuredBy: BlHostRenderer preferableClass)
@@ -659,9 +652,9 @@ VGFrameProfile >> sceneForRendererClass: aRendererClass [
 
 { #category : 'building' }
 VGFrameProfile >> sceneForRendererClass: aRendererClass without: aSymbolOrNil [
-	"The reference scene with one part of it left out, laid out through the renderer class
-	 given as sceneForRendererClass: lays the whole scene out. Unit 3.13 prices a part of a
-	 frame by recording the scene without it and subtracting; nil leaves nothing out."
+	"The reference scene with one part of it left out, laid out through the renderer class given as
+	 sceneForRendererClass: lays the whole scene out. VGFrameRecordComparison prices a part of a frame by
+	 recording the scene without it and subtracting; nil leaves nothing out."
 	^ self withRendererClass: aRendererClass during: [
 		  self newSceneWithout: aSymbolOrNil ]
 ]

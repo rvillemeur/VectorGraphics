@@ -40,8 +40,8 @@ VGCairoContextExamples class >> contextWithAStarPathPending [
 { #category : 'examples' }
 VGCairoContextExamples class >> linearGradientPatternClass [
 	<sampleInstance>
-	"The pattern classes are the third of the three Cairo objects AeCanvas drives. Inspecting the
-	 class shows the constructors unit 1.5 owes."
+	"The pattern classes are the third of the three Cairo objects AeCanvas drives. Inspecting the class
+	 shows the constructors."
 
 	^ VGCairoLinearGradientPattern
 ]

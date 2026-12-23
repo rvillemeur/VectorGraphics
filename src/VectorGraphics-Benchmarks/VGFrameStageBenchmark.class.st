@@ -1,7 +1,7 @@
 "
-I am the frame budget of unit 3.0: the same three frames my superclass measures, measured again with every stage of the dispatch timed apart and with Cairo drawing the same picture beside them.
-The stages are the ones VGTiledFillDispatch names — the encode, the module, the buffers allocated, the pipeline prepared, the upload, the dispatch itself, the readback and the release — and they are timed inside the frame a tool really draws rather than in a copy of it: the dispatch I measure with is one that was asked to record its stages, and nothing else about the frame differs.
-The Cairo figure is measured here and not quoted, through VGFrameDrawingKit's Alexandrie kit, so that one draw method a frame draws both sides. `report` answers the whole table for the three frames in one call, which is what the plan's phase 3 is written against; `stageRows` and `inspectorStages:` show one frame's stages.
+I am the frame budget: the same three frames my superclass measures, measured again with every stage of the dispatch timed apart and with Cairo drawing the same picture beside them. The stages are the ones VGTiledFillDispatch names — the encode, the module, the buffers allocated, the pipeline prepared, the upload, the dispatch itself, the readback and the release — and they are
+timed inside the frame a tool really draws rather than in a copy of it: the dispatch I measure with is one that was asked to record its stages, and nothing else about the frame differs. The Cairo figure is measured here and not quoted, through VGFrameDrawingKit's Alexandrie kit, so that one draw method a frame draws both sides. `report` answers the whole table for the three frames
+in one call; `stageRows` and `inspectorStages:` show one frame's stages.
 "
 Class {
 	#name : 'VGFrameStageBenchmark',
@@ -17,18 +17,17 @@ Class {
 
 { #category : 'instance creation' }
 VGFrameStageBenchmark class >> onTheThreeFrames [
-	"Every frame of the budget, measured, cheapest first. This is the one call the gate of unit
-	 3.0 asks for: three frames, each with its stages, its Cairo figure and its software figure."
+	"Every frame of the budget, measured, cheapest first. Three frames, each with its stages, its Cairo
+	 figure and its software figure."
 
 	^ self frameNames collect: [ :each | (self frameName: each) run ]
 ]
 
 { #category : 'reporting' }
 VGFrameStageBenchmark class >> phaseLabels [
-	"My superclass's phases, with the three unit 3.0 adds: the compute context a session creates
-	 once, which a frame of a running tool does not pay again, the same dispatch with the stage
-	 clock on, and Cairo over the same picture, which is what the whole of phase 3 is measured
-	 against. The order is the order a frame pays them, and Cairo sits beside the software path
+	"My superclass's phases, with three more: the compute context a session creates once, which a frame
+	 of a running tool does not pay again, the same dispatch with the stage clock on, and Cairo over the
+	 same picture. The order is the order a frame pays them, and Cairo sits beside the software path
 	 because both are whole frames and neither is a phase of ours."
 
 	^ {
@@ -43,9 +42,9 @@ VGFrameStageBenchmark class >> phaseLabels [
 
 { #category : 'reporting' }
 VGFrameStageBenchmark class >> report [
-	"The whole of unit 3.0's gate in one call: the three frames measured, each with its stages
-	 and its Cairo figure, and the visit census of each beneath it. The lines are joined with a
-	 carriage return built at run time, because this project's source holds no line feed."
+	"The three frames measured, each with its stages and its Cairo figure, and the visit census of each
+	 beneath it. The lines are joined with a carriage return built at run time, because this project's
+	 source holds no line feed."
 
 	^ String streamContents: [ :stream |
 		  self onTheThreeFrames do: [ :benchmark |
@@ -127,12 +126,11 @@ VGFrameStageBenchmark >> inspectorVisitsContext: aContext [
 
 { #category : 'measuring' }
 VGFrameStageBenchmark >> measureCairoFrame [
-	"The same picture drawn by Cairo on this machine, through the Alexandrie kit, so that the
-	 gap phase 3 is written about is measured here and not quoted. The surface is built once
-	 outside the clock, as our own surface is: what is compared is the drawing of a frame and
-	 not the allocation of the pixels it is drawn on. Cairo draws as it is asked rather than
-	 recording, so one phase is the whole frame, and the flush is inside it because that is
-	 where a pending operation of theirs would be paid."
+	"The same picture drawn by Cairo on this machine, through the Alexandrie kit, so that the gap between
+	 the two is measured here and not quoted. The surface is built once outside the clock, as our own
+	 surface is: what is compared is the drawing of a frame and not the allocation of the pixels it is
+	 drawn on. Cairo draws as it is asked rather than recording, so one phase is the whole frame, and the
+	 flush is inside it because that is where a pending operation of theirs would be paid."
 
 	| kit surface |
 	kit := VGFrameDrawingKit alexandrie.
@@ -188,14 +186,13 @@ VGFrameStageBenchmark >> reportRows [
 
 { #category : 'running' }
 VGFrameStageBenchmark >> run [
-	"Everything one call of unit 3.0 measures: what the frame costs off the device, what the
-	 context of a session costs, the frame on the device, its stages apart, the same frame
-	 through Cairo and the same frame through the software path. The Cairo and the software
-	 frames are measured whether a device answered or not, because the gap between them is the
-	 reason phase 3 exists and a machine with no driver can still report it.
-	 The context row is the cost of opening the device of a session, measured on a session of my
-	 own: unit 3.1 made it a cost a tool pays once and not once a frame, which is only visible
-	 where the opening is timed apart from the frames."
+	"Everything one call measures: what the frame costs off the device, what the context of a session
+	 costs, the frame on the device, its stages apart, the same frame through Cairo and the same frame
+	 through the software path. The Cairo and the software frames are measured whether a device answered
+	 or not, because the gap between them is what a reader looks for and a machine with no driver can
+	 still report it. The context row is the cost of opening the device of a session, measured on a
+	 session of my own: a tool pays it once and not once a frame, which is only visible where the opening
+	 is timed apart from the frames."
 
 	| session |
 	self measureEncoding.
@@ -262,8 +259,8 @@ VGFrameStageBenchmark >> stagedFrameMilliseconds [
 
 { #category : 'reporting' }
 VGFrameStageBenchmark >> verdictRows [
-	"The bottom line unit 3.6 is read for: the whole frame beside Cairo's and how many times
-	 the two differ, which a reader would otherwise compute from the rows above by hand."
+	"The bottom line: the whole frame beside Cairo's and how many times the two differ, which a reader
+	 would otherwise compute from the rows above by hand."
 	| rows |
 	rows := OrderedCollection new.
 	self wholeFrameMilliseconds ifNotNil: [ :whole |

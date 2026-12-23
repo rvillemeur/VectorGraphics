@@ -5,7 +5,7 @@ Bloc asks a canvas for a scaled font before it measures or draws any text, and t
 
 My two subclasses part on what draws the pixels, not on what reads the fonts: `VGCanvas` draws them with this project's rasteriser, `VGAeCanvas` leaves them to Cairo.
 
-I am abstract. The face Bloc hands over is already one of ours, because the font manager posed for the image is ours, so I hand it to the scaled font untouched. Until unit 5.2 of the font plan a subclass could be handed a FreeType face instead, and `fontFaceFor:` was mine to ask and theirs to answer; that was the last thing my subclasses parted on in the font path.
+I am abstract. The face Bloc hands over is already one of ours, because the font manager posed for the image is ours, so I hand it to the scaled font untouched.
 "
 Class {
 	#name : 'VGFontCanvas',
@@ -81,9 +81,9 @@ VGFontCanvas class >> lowQualityTolerance [
 
 { #category : 'seam' }
 VGFontCanvas class >> ourClassesBelowAlexandrie [
-	"My class and the ones above it, up to Alexandrie's canvas, that one excluded: the stretch of
-	 the hierarchy that holds our own overrides. Since unit 5.1 of the font plan it is two classes
-	 under `VGCanvas` and under `VGAeCanvas`, and one under `VGFontCanvas` itself."
+	"My class and the ones above it, up to Alexandrie's canvas, that one excluded: the stretch of the
+	 hierarchy that holds our own overrides. It is two classes under `VGCanvas` and under `VGAeCanvas`,
+	 and one under `VGFontCanvas` itself."
 
 	^ self withAllSuperclasses copyUpTo: AeCanvas
 ]
@@ -225,10 +225,8 @@ VGFontCanvas >> scaledFontForFace: aFace size: size [
 	 The inherited method also returns from inside the `ifAbsentPut:` block, so its cache never
 	 fills and every text run rebuilds its scaled font; the cache works here.
 
-	 The face is used as it arrives. Until unit 5.2 of the font plan a subclass could be handed a
-	 FreeType face instead, and `fontFaceFor:` was where it said how it recovered the bytes
-	 behind one; the manager posed for the image is ours now, so what arrives is already one of
-	 our faces."
+	 The face is used as it arrives. The manager posed for the image is ours, so what arrives is already
+	 one of our faces."
 
 	^ scaledFontCache
 		  at: {

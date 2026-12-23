@@ -1,9 +1,6 @@
 "
-I count the interior question of a tile binning: of every (entry, super tile) and (entry, tile)
-pair of the three frames of VGFrameDeviceBenchmark, where the question stopped inside
-VGFillEntry >> coversEveryPixelOf:. I hold no clock. Unit 3.12 measured 4.313 ms of the
-reference frame's binning in that predicate, seven tenths of it, and unit 3.12 also learned that
-a profiler misattributes it; so the stages are counted before anything is timed, and
+I count the interior question of a tile binning: of every (entry, super tile) and (entry, tile) pair of the three frames of VGFrameDeviceBenchmark, where the question stopped inside
+VGFillEntry >> coversEveryPixelOf:. I hold no clock. That predicate is most of the cost of a binning, and a profiler misattributes it; so the stages are counted before anything is timed, and
 VGInteriorQuestionBudget times apart only the stages this table says are paid for.
 
 Read me through #rows, one VGInteriorQuestionCensusRow per frame per extent, and ask a row

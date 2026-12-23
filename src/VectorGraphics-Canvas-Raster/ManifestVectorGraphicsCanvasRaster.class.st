@@ -26,12 +26,10 @@ Tags:
 - `Display list` — `VGCairoSurfaceMask`, the mask entry a drain writes through.
 - `Manifest` — this comment and the Renraku rule configuration.
 
-This package names no other package of this project. It read a class of
-`VectorGraphics-Canvas` in four methods until section 8 of `CANVAS-SPLIT-PLAN.md` removed those
-references: the default antialias is a constant of this package now and the colour conversion
-is a `Color` extension it owns. It does require `VectorGraphics-Canvas-Geometry` to load, because
-the two extension methods it owns on `VGPath` cannot be installed before that class exists.
-`VectorGraphics-Canvas-Raster-Examples` holds a runnable example per subject.
+This package names no other package of this project. The default antialias is a constant of this package and the colour conversion
+is a `Color` extension it owns. It does require `VectorGraphics-Canvas-Geometry` to load, because the two extension methods it
+owns on `VGPath` cannot be installed before that class exists. `VectorGraphics-Canvas-Raster-Examples` holds a runnable example
+per subject.
 "
 Class {
 	#name : 'ManifestVectorGraphicsCanvasRaster',

@@ -49,12 +49,12 @@ VGTiledFillRasteriser class >> supportedOperators [
 
 { #category : 'testing' }
 VGTiledFillRasteriser class >> supports: aDisplayList [
-	"The frames I can draw: a fill of a solid colour or of a gradient, and a blit of either
-	 through its mask, inside any clip the engine can build, under one of the three operators the
-	 fill cases of the conformance corpus ask for. A clip cut out by shapes is drawn as the
-	 shapes of the entry are, which unit 2.7 settled. Everything else — a surface or a mesh
-	 paint, or an operator that writes where no source covers — belongs to a later unit, and a
-	 backend that meets one owes VGBackendFailure rather than a frame half drawn."
+	"The frames I can draw: a fill of a solid colour or of a gradient, and a blit of either through its
+	 mask, inside any clip the engine can build, under one of the three operators the fill cases of the
+	 conformance corpus ask for. A clip cut out by shapes is drawn as the shapes of the entry are.
+	 Everything else — a surface or a mesh paint, or an operator that writes where no source covers —
+	 belongs to a later unit, and a backend that meets one owes VGBackendFailure rather than a frame half
+	 drawn."
 
 	^ aDisplayList entries allSatisfy: [ :each | self supportsEntry: each ]
 ]

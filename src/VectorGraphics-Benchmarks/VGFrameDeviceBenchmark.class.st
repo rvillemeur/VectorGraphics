@@ -1,8 +1,7 @@
 "
-I measure what a whole window sized frame costs on the Vulkan device against what the same frame costs on the software backend, which is the question the gate of unit 2.3 leaves open: the tiled rasteriser is gated on conformance cases of sixty four pixels square, and a frame of a real window is two hundred times that area.
-Two frames are measured, both of them inside the subset the device draws today: the background frame, one solid fill over the whole extent, and the cards frame, the twelve cards of VGFrameProfile with a rectangular clip, a vertical gradient and a stroked border each.
-Three times a frame are recorded without a device: the encoding, the SPIR-V the kernel builds for the tile extent, and the counts of the frame. The fourth, the whole dispatch, needs one, and it holds the build, the upload, the wait and the readback. measureSoftwareFrame adds the fifth, and pixelsEqual records that both paths drew the same bytes, because a fast frame that draws the wrong picture is not a measurement.
-What the device cannot draw at all is counted by VGTiledFillSupportCensus and not here.
+I measure what a whole window sized frame costs on the Vulkan device against what the same frame costs on the software backend, which is the question the gate leaves open: the tiled rasteriser is gated on conformance cases of sixty four pixels square, and a frame of a real window is two hundred times that area. Two frames are measured, both of them inside the subset the device draws today: the background frame, one
+solid fill over the whole extent, and the cards frame, the twelve cards of VGFrameProfile with a rectangular clip, a vertical gradient and a stroked border each. Three times a frame are recorded without a device: the encoding, the SPIR-V the kernel builds for the tile extent, and the counts of the frame. The fourth, the whole dispatch, needs one, and it holds the build, the upload, the wait and the readback.
+measureSoftwareFrame adds the fifth, and pixelsEqual records that both paths drew the same bytes, because a fast frame that draws the wrong picture is not a measurement. What the device cannot draw at all is counted by VGTiledFillSupportCensus and not here.
 "
 Class {
 	#name : 'VGFrameDeviceBenchmark',
@@ -41,8 +40,8 @@ VGFrameDeviceBenchmark class >> cardBoxAt: anIndex [
 { #category : 'constants' }
 VGFrameDeviceBenchmark class >> defaultRepeats [
 	"Three passes a frame, the first of them thrown away as warm-up. A whole frame costs tens of
-	 milliseconds on the device and seconds on the software path, so the ten repeats unit 2.1
-	 measures a buffer copy over would buy a little less noise for half a minute of waiting."
+	 milliseconds on the device and seconds on the software path, so the ten repeats a buffer copy is
+	 measured over would buy a little less noise for half a minute of waiting."
 
 	^ 3
 ]
@@ -150,18 +149,16 @@ VGFrameDeviceBenchmark class >> drawReferenceOn: aContext using: aKit recordingI
 
 { #category : 'drawing' }
 VGFrameDeviceBenchmark class >> drawReferenceOn: aContext using: aKit recordingInto: aTimingsOrNil without: aSymbolOrNil [
-	"The frame unit 1.11 profiles, drawn through the kit's renderer onto the surface that context
-	 records on: eight hundred by six hundred, with gradients, strokes, glyphs and blits in it,
-	 which is the frame a backend is really asked to draw. A scene draws on a canvas and not on a
-	 context, so the canvas is built over the surface the context was made for and the entries
-	 reach the one display list either way.
-	 The scene is laid out through the kit's renderer class, because a text span measured on one
-	 backend keeps that backend scaled font and the other backend cannot draw it.
-	 One part of the scene can be left out by name — unit 3.13 prices the glyphs, the strokes,
-	 the gradients and the cards of a frame by recording it without them and subtracting. nil
-	 leaves nothing out.
-	 Three phases of unit 3.11: the canvas, the scene — the layout, where text is measured and
-	 where the font manager is posed — and the recording of the entries."
+	"The reference frame, drawn through the kit's renderer onto the surface that context records on:
+	 eight hundred by six hundred, with gradients, strokes, glyphs and blits in it, which is the frame a
+	 backend is really asked to draw. A scene draws on a canvas and not on a context, so the canvas is
+	 built over the surface the context was made for and the entries reach the one display list either
+	 way. The scene is laid out through the kit's renderer class, because a text span measured on one
+	 backend keeps that backend scaled font and the other backend cannot draw it. One part of the scene
+	 can be left out by name — VGFrameRecordComparison prices the glyphs, the strokes, the gradients and
+	 the cards of a frame by recording it without them and subtracting. nil leaves nothing out. Three
+	 phases are timed: the canvas, the scene — the layout, where text is measured and where the font
+	 manager is posed — and the recording of the entries."
 	| canvas scene |
 	canvas := self timeDrawing: #canvas into: aTimingsOrNil during: [
 		          | built |
@@ -191,8 +188,8 @@ VGFrameDeviceBenchmark class >> drawingStageNames [
 
 { #category : 'constants' }
 VGFrameDeviceBenchmark class >> extentOfItsFrames [
-	"The extent unit 1.11 profiles, so that the device, the software path and the numbers already
-	 in the plan all speak about one picture."
+	"The extent of the reference frame, so that the device, and the software path speak about one
+	 picture."
 
 	^ VGFrameProfile referenceExtent
 ]
@@ -230,19 +227,18 @@ VGFrameDeviceBenchmark class >> frameName: aSymbol repeats: anInteger extent: an
 
 { #category : 'constants' }
 VGFrameDeviceBenchmark class >> frameNames [
-	"The frames I measure, cheapest first. The last of them is the scene unit 1.11 profiles
-	 itself, which unit 2.7 made drawable on the device."
+	"The frames I measure, cheapest first. The last of them is the reference scene itself."
 
 	^ #( #background #cards #reference )
 ]
 
 { #category : 'accessing' }
 VGFrameDeviceBenchmark class >> fullScreenExtent [
-	"A surface the size of a screen, which is the other extent the census of unit 3.10 is read
-	 at. The picture is the same one: every frame of the budget is drawn at extentOfItsFrames,
-	 so what this extent varies is the surface and the grid of tiles over it and not the entries
-	 binned into them. That is the question it answers — whether the host half of a frame is
-	 paid for the area it covers or for the entries it carries."
+	"A surface the size of a screen, which is the other extent the census is read at. The picture is the
+	 same one: every frame of the budget is drawn at extentOfItsFrames, so what this extent varies is the
+	 surface and the grid of tiles over it and not the entries binned into them. That is the question it
+	 answers — whether the host half of a frame is paid for the area it covers or for the entries it
+	 carries."
 
 	^ 1920 @ 1080
 ]
@@ -258,19 +254,17 @@ VGFrameDeviceBenchmark class >> onTheBackgroundFrame [
 
 { #category : 'instance creation' }
 VGFrameDeviceBenchmark class >> onTheCardsFrame [
-	"The reference scene of unit 1.11 with the two things the device cannot draw yet taken out of
-	 it: the corners of a card are square, so its clip is a rectangle, and the cards carry no
-	 labels, so the frame holds no glyph blit. What is left is the work a real window of lists
-	 and palettes is mostly made of."
+	"The reference scene with the two things the device cannot draw yet taken out of it: the corners of a
+	 card are square, so its clip is a rectangle, and the cards carry no labels, so the frame holds no
+	 glyph blit. What is left is the work a real window of lists and palettes is mostly made of."
 
 	^ self frameName: #cards
 ]
 
 { #category : 'instance creation' }
 VGFrameDeviceBenchmark class >> onTheReferenceFrame [
-	"The reference scene of unit 1.11 as it really is, with its rounded cards, its gradients and
-	 its labels: the first frame of a real window the device draws whole, which is what unit 2.7
-	 bought."
+	"The reference scene as it really is, with its rounded cards, its gradients and its labels: a frame
+	 of a real window the device draws whole."
 
 	^ self frameName: #reference
 ]
@@ -605,10 +599,9 @@ VGFrameDeviceBenchmark >> measureOn: aSession [
 
 { #category : 'measuring' }
 VGFrameDeviceBenchmark >> measureSoftwareFrame [
-	"The other side of the comparison, measured on this machine and in this session rather than
-	 quoted from unit 1.11, and drained by the failover backend by name: a preference set
-	 elsewhere in the session would otherwise send this frame to the device and the comparison
-	 would be of the device with itself."
+	"The other side of the comparison, measured on this machine and in this session rather than quoted,
+	 and drained by the failover backend by name: a preference set elsewhere in the session would
+	 otherwise send this frame to the device and the comparison would be of the device with itself."
 
 	| surface |
 	surface := self newSurfaceOnBackend: VGBackend failover.

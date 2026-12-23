@@ -2,10 +2,8 @@
 I hold the examples of `VGAeRenderer`, the host renderer Bloc chooses when the image draws
 through Cairo and reads its fonts from this project.
 
-One example answers a renderer prepared for a host space, and one answers a space holding text
-that has been opened and drawn into a buffer of pixels with no window present. The second is the
-route of unit 5.1 end to end: Cairo rasterised the frame, and the glyphs in it came from our own
-scaled fonts.
+One example answers a renderer prepared for a host space, and one answers a space holding text that has been opened and drawn into a buffer of pixels with no window present. The
+second is the route end to end: Cairo rasterised the frame, and the glyphs in it came from our own scaled fonts.
 "
 Class {
 	#name : 'VGAeRendererExamples',
@@ -17,17 +15,15 @@ Class {
 
 { #category : 'examples' }
 VGAeRendererExamples class >> openWindowWithTextDrawnByCairo [
-	"The deliverable of unit 5.3: a real window of this machine, every pixel of it rasterised by
-	 Cairo, with the glyphs read and scaled by this project and no FreeType face anywhere in the
-	 route. Click it and read the two lines; close the window and the image is as it was.
-	 The window has to outlive this method, so the renderer and the font manager cannot be put
-	 back in an `ensure:`: a frame resolves its faces through `AeFontManager globalInstance`
-	 again on every repaint. They are put back when the window closes instead, with
-	 `uninstallGloballyRestoring:`, which forgets the manager this project posed as well as
-	 putting back the one that was there: the record alone is enough for the next measurement to
-	 pose ours again, beside whatever renderer is then in place.
-	 The font directory Pharo ships is scanned on top of the manager's default faces, because
-	 that is where Cascadia Code is, which the scene names."
+	"A real window of this machine, every pixel of it rasterised by Cairo, with the glyphs read and
+	 scaled by this project and no FreeType face anywhere in the route. Click it and read the two lines;
+	 close the window and the image is as it was. The window has to outlive this method, so the renderer
+	 and the font manager cannot be put back in an `ensure:`: a frame resolves its faces through
+	 `AeFontManager globalInstance` again on every repaint. They are put back when the window closes
+	 instead, with `uninstallGloballyRestoring:`, which forgets the manager this project posed as well as
+	 putting back the one that was there: the record alone is enough for the next measurement to pose
+	 ours again, beside whatever renderer is then in place. The font directory Pharo ships is scanned on
+	 top of the manager's default faces, because that is where Cascadia Code is, which the scene names."
 
 	<sampleInstance>
 	| previousRenderer previousManager space |

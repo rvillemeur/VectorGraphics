@@ -1,10 +1,8 @@
 "
 I count the interior questions one frame of the budget asks, at one extent.
 
-A binning asks of every (entry, tile) pair whether the entry covers every pixel of the tile, and
-since unit 3.12 it asks that of a super tile of sixteen tiles before it asks the tiles inside it.
-I walk the same descent from outside the binning and count the questions it asks, so that unit
-3.14 knows how many there are before it tries to make them cheaper. I read no clock:
+A binning asks of every (entry, tile) pair whether the entry covers every pixel of the tile, and it asks that of a super tile of sixteen tiles before it asks the tiles inside it.
+I walk the same descent from outside the binning and count the questions it asks, so that a reader knows how many there are before trying to make them cheaper. I read no clock:
 VGInteriorQuestionBudget is what times the stages of one question apart.
 "
 Class {
@@ -125,10 +123,10 @@ VGInteriorQuestionCensusRow >> countBlit: anEntry [
 
 { #category : 'counting' }
 VGInteriorQuestionCensusRow >> countEntry: anEntry stagedBy: aBlock [
-	"The descent of VGTileBinning >> bin:at:inSuperTileAt:of:, with that block asked for the
-	 stages each question paid, the one it stopped at last. A super tile covered whole marks
-	 every tile of it with no question of its own, which is the gain unit 3.12 built and the
-	 reason a tile question is counted apart from a super tile one."
+	"The descent of VGTileBinning >> bin:at:inSuperTileAt:of:, with that block asked for the stages each
+	 question paid, the one it stopped at last. A super tile covered whole marks every tile of it with no
+	 question of its own, which is the gain of a super tile and the reason a tile question is counted
+	 apart from a super tile one."
 	| box |
 	box := anEntry boundingBox.
 	(grid superTileIndexesIntersecting: box) do: [ :superIndex |

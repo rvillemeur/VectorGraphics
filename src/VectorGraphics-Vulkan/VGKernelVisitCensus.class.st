@@ -1,7 +1,7 @@
 "
-I count what the tiled fill kernel does to a frame, without dispatching it: the tiles it runs a workgroup for, the references those workgroups walk, the records every invocation reads, the sub-rows it sweeps and the edges those sweeps read.
-Beside each count I answer the count the same picture needs — one sweep a sub-row rather than one a pixel of its row, one read of a record a workgroup rather than one an invocation — so the redundancy phase 3 removes is a measured ratio and not an estimate. The ratios come out as the width of a tile and as the invocations of a tile, both asked of the grid and of the kernel's own local size.
-Everything is read out of the buffers an encoding wrote, as a workgroup reads them, so a count here is of the frame the device would really draw. An interior reference — one the binning marked as covering the whole of its tile — is visited and read but never swept, which is what the kernel does with it.
+I count what the tiled fill kernel does to a frame, without dispatching it: the tiles it runs a workgroup for, the references those workgroups walk, the records every invocation reads, the sub-rows it sweeps and the edges those sweeps read. Beside each count I answer the count the same picture needs — one sweep a sub-row rather than one a pixel of its row, one read of a
+record a workgroup rather than one an invocation — so the redundancy is a measured ratio and not an estimate. The ratios come out as the width of a tile and as the invocations of a tile, both asked of the grid and of the kernel's own local size. Everything is read out of the buffers an encoding wrote, as a workgroup reads them, so a count here is of the frame the device
+would really draw. An interior reference — one the binning marked as covering the whole of its tile — is visited and read but never swept, which is what the kernel does with it.
 "
 Class {
 	#name : 'VGKernelVisitCensus',
@@ -33,18 +33,17 @@ VGKernelVisitCensus >> edgeReads [
 
 { #category : 'accessing' }
 VGKernelVisitCensus >> edgeVisits [
-	"Pairs of an edge and a tile: every edge the blocks of the swept references name, counted
-	 once a reference. This is the walk unit 2.7 shortened, and it is what a sweep of a tile
-	 reads once over."
+	"Pairs of an edge and a tile: every edge the blocks of the swept references name, counted once a
+	 reference. This is what a sweep of a tile reads once over."
 
 	^ counts at: #edgeVisits
 ]
 
 { #category : 'reading' }
 VGKernelVisitCensus >> edgesOfBlock: aBlock shapes: aCount [
-	"The edges the records of that block name, summed over its shapes. A record of a band names
-	 only the edges of its shape that reach the rows of its row of tiles, which is what unit 2.7
-	 narrowed, so this is the run a sweep of that tile really walks."
+	"The edges the records of that block name, summed over its shapes. A record of a band names only the
+	 edges of its shape that reach the rows of its row of tiles, so this is the run a sweep of that tile
+	 really walks."
 
 	^ (aBlock to: aBlock + aCount - 1) inject: 0 into: [ :sum :record |
 		  sum + (encoding shapes at:
@@ -134,9 +133,8 @@ VGKernelVisitCensus >> printOn: aStream [
 
 { #category : 'reporting' }
 VGKernelVisitCensus >> ratioRowsInto: aCollection [
-	"The three counts phase 3 is about, each with what the kernel does, what the picture needs
-	 and the factor between them. A frame that needs nothing of a kind answers no factor rather
-	 than a division by nought."
+	"The three counts, each with what the kernel does, what the picture needs and the factor between
+	 them. A frame that needs nothing of a kind answers no factor rather than a division by nought."
 
 	{
 		{ 'sub-row sweeps'. self subRowSweeps. self neededSubRowSweeps }.
@@ -153,10 +151,9 @@ VGKernelVisitCensus >> ratioRowsInto: aCollection [
 
 { #category : 'counting' }
 VGKernelVisitCensus >> recordReads [
-	"How many records the kernel reads. A record staged in workgroup storage is read once a
-	 workgroup, by the one invocation that writes its slot; a shape record past the capacity of
-	 the staged block is read by every invocation of the tile for itself, which is what the
-	 kernel did with every record before unit 3.2."
+	"How many records the kernel reads. A record staged in workgroup storage is read once a workgroup, by
+	 the one invocation that writes its slot; a shape record past the capacity of the staged block is
+	 read by every invocation of the tile for itself."
 
 	^ (counts at: #stagedRecordReads)
 	  + ((counts at: #unstagedRecordReads) * self invocationsPerTile)

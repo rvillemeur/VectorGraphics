@@ -120,22 +120,19 @@ VGFontManager class >> initialize [
 { #category : 'inspector' }
 VGFontManager class >> inspectorInstallation: aBuilder [
 	<inspectorPresentationOrder: 1 title: 'Installation'>
-	"Whether this project has posed a font manager as the one Bloc asks for its faces, and
-	 which one. Says that and nothing else: what the manager knows — its families, its entries,
-	 the faces it has built — is what its own State view says, so a reader dives into the row
-	 rather than reading a second copy of those counts that could disagree with the first.
-	 Reads my own slots only, through the accessors: sending AeFontManager globalInstance would
-	 build a complete FreeType manager at the moment a reader opens an inspector, which is the
-	 opposite of what this unit is for. A reader who wants the real route asks
-	 AeFontManager globalInstance in a playground and accepts that it builds one.
-	 The second row is the fact #ensureUpstreamHoldsMine keeps true: a reader who emptied
-	 upstream's slot sees it false here until the next measurement or drawing poses the
-	 route again.
-	 The third row is the cache of unit 3.11, asked through #hasDefaultFaces so that reading it
-	 builds nothing: a manager of the machine's fonts costs a scan of every font installed,
-	 116 ms here, and a reader who opens this view has not asked for one.
-	 A row is a VGInspectorRow rather than an Association, so that opening the first row opens
-	 the posed manager itself."
+	"Whether this project has posed a font manager as the one Bloc asks for its faces, and which one.
+	 Says that and nothing else: what the manager knows — its families, its entries, the faces it has
+	 built — is what its own State view says, so a reader dives into the row rather than reading a second
+	 copy of those counts that could disagree with the first. Reads my own slots only, through the
+	 accessors: sending AeFontManager globalInstance would build a complete FreeType manager at the
+	 moment a reader opens an inspector, which is the opposite of what this unit is for. A reader who
+	 wants the real route asks AeFontManager globalInstance in a playground and accepts that it builds
+	 one. The second row is the fact #ensureUpstreamHoldsMine keeps true: a reader who emptied upstream's
+	 slot sees it false here until the next measurement or drawing poses the route again. The third row
+	 is the cache, asked through #hasDefaultFaces so that reading it builds nothing: a manager of the
+	 machine's fonts costs a scan of every font installed, 116 ms here, and a reader who opens this view
+	 has not asked for one. A row is a VGInspectorRow rather than an Association, so that opening the
+	 first row opens the posed manager itself."
 
 	^ aBuilder newTable
 		  items: {
@@ -262,12 +259,11 @@ VGFontManager class >> restoreUpstreamManager: aFontManagerOrNil [
 
 { #category : 'system startup' }
 VGFontManager class >> startUp: isResuming [
-	"Put my manager back after upstream nils its slot. I am registered at GUI priority 115 and
-	 upstream at 110, and a category starts its handlers by rising priority, so this runs after
-	 its reset and before AeCanvas initialises its font options at 120.
-	 The manager kept here is the one the dead session held. It answers nothing of that session:
-	 every reader of it checks the session first and rebuilds its catalogue, which is what unit
-	 3.4 is for."
+	"Put my manager back after upstream nils its slot. I am registered at GUI priority 115 and upstream
+	 at 110, and a category starts its handlers by rising priority, so this runs after its reset and
+	 before AeCanvas initialises its font options at 120. The manager kept here is the one the dead
+	 session held. It answers nothing of that session: every reader of it checks the session first and
+	 rebuilds its catalogue."
 
 	isResuming ifFalse: [ ^ self ].
 	self ensureUpstreamHoldsMine
@@ -302,14 +298,12 @@ VGFontManager class >> uninstallGloballyRestoring: aFontManagerOrNil [
 
 { #category : 'instance creation' }
 VGFontManager class >> withDefaultFaces [
-	"The one manager of this machine's fonts the image shares, built the first time anybody asks
-	 for it. Building one meets every font the machine has installed, which is 116 ms here and
-	 was paid once a frame before unit 3.11: posing the faces of this project built a manager
-	 every time, and that scan was 86 per cent of what drawing the reference frame cost.
-	 Shared rather than built per reader, and safe to share across sessions: a manager built
-	 this way rebuilds its catalogue when the session changes, which every reader of it asks
-	 through. A reader that wants a manager of its own asks newWithDefaultFaces, which is what
-	 a test of the scan itself does."
+	"The one manager of this machine's fonts the image shares, built the first time anybody asks for it.
+	 Building one meets every font the machine has installed, which costs more than drawing a frame, so
+	 the shared one is kept. Shared rather than built per reader, and safe to share across sessions: a
+	 manager built this way rebuilds its catalogue when the session changes, which every reader of it
+	 asks through. A reader that wants a manager of its own asks newWithDefaultFaces, which is what a
+	 test of the scan itself does."
 
 	^ sharedInstance ifNil: [ sharedInstance := self newWithDefaultFaces ]
 ]
@@ -488,10 +482,9 @@ VGFontManager >> inspectionFacesContext: aContext [
 { #category : 'inspecting' }
 VGFontManager >> inspectorCache: aBuilder [
 	<inspectorPresentationOrder: 5 title: 'Cache'>
-	"The faces something has drawn with, and what each one parsed out of its font. Every row
-	 asks the face itself, so a row cannot claim a font was read that was not: a glyph count and
-	 an em square come from the font's own tables. The faces are kept for the session, as unit
-	 1.4 decided, so this table only grows."
+	"The faces something has drawn with, and what each one parsed out of its font. Every row asks the
+	 face itself, so a row cannot claim a font was read that was not: a glyph count and an em square come
+	 from the font's own tables. The faces are kept for the session, so this table only grows."
 
 	^ aBuilder newTable
 		  items: (self faceByEntryCache values asArray sorted:
@@ -678,11 +671,11 @@ VGFontManager >> scanDefaultDirectoriesAndChooseDefaultFaces [
 
 { #category : 'scanning' }
 VGFontManager >> scanDirectory: aFileReference [
-	"Meet every file under this directory. The catalogue hands each one to its reader and reads
-	 no file name, where upstream drives an AeFontScanner whose shouldIgnoreFile: decides from
-	 the name and the extension. Decision 6 of unit 1.4 of the font plan: one rule is enough,
-	 and it is the rejection by content, so a font with an unexpected name is read and a file
-	 that is not a font becomes a rejected entry rather than a file silently passed over."
+	"Meet every file under this directory. The catalogue hands each one to its reader and reads no file
+	 name, where upstream drives an AeFontScanner whose shouldIgnoreFile: decides from the name and the
+	 extension. One rule is enough, and it is the rejection by content, so a font with an unexpected name
+	 is read and a file that is not a font becomes a rejected entry rather than a file silently passed
+	 over."
 
 	^ self catalogue scanDirectory: aFileReference
 ]

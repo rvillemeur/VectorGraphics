@@ -27,11 +27,11 @@ VGVulkanRoundTripExamples class >> coverageKernel [
 { #category : 'examples' }
 VGVulkanRoundTripExamples class >> roundTripOnThisMachine [
 	<sampleInstance>
-	"One click: both sides of the gate of unit 2.1 measured on this machine. The three device
-	 numbers are each averaged over the repeats with a warm-up pass thrown away, and the software
-	 frame is the reference frame of unit 1.11 drawn on the pure Pharo path, so the comparison is
-	 two measurements of one picture in one session. Opening a device costs a second or two, and a
-	 machine with no device answers the reason it has none."
+	"One click: both sides of the gate measured on this machine. The three device numbers are each
+	 averaged over the repeats with a warm-up pass thrown away, and the software frame is the reference
+	 frame drawn on the pure Pharo path, so the comparison is two measurements of one picture in one
+	 session. Opening a device costs a second or two, and a machine with no device answers the reason it
+	 has none."
 
 	^ VGVulkanRoundTrip reference runGate
 ]

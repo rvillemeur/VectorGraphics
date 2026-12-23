@@ -73,19 +73,17 @@ VGRendererExamples class >> offscreenTextMeasurer [
 
 { #category : 'examples' }
 VGRendererExamples class >> openWindowWithTextDrawnWithoutCairo [
-	"A real window of this machine drawn by this project alone: no Cairo anywhere, our own
-	 glyphs, our own compositing. Click it and read the two lines; close the window and the
-	 image is as it was. It proves nothing about FONT-PLAN, which is about the Cairo route, and
-	 it is kept as the sibling of `VGAeRendererExamples class >>
-	 openWindowWithTextDrawnByCairo` because the same faces serve both.
-	 The window has to outlive this method, so the renderer and the font manager cannot be put
-	 back in an `ensure:`: a frame resolves its faces through `AeFontManager globalInstance`
-	 again on every repaint. They are put back when the window closes instead, with
-	 `uninstallGloballyRestoring:`, which forgets the manager this project posed as well as
-	 putting back the one that was there: the record alone is enough for the next measurement to
-	 pose ours again, beside whatever renderer is then in place.
-	 The font directory Pharo ships is scanned on top of the manager's default faces, because
-	 that is where Cascadia Code is, which the scene names."
+	"A real window of this machine drawn by this project alone: no Cairo anywhere, our own glyphs, our
+	 own compositing. Click it and read the two lines; close the window and the image is as it was. It
+	 says nothing about the Cairo route. It is the sibling of `VGAeRendererExamples class >>
+	 openWindowWithTextDrawnByCairo` because the same faces serve both. The window has to outlive this
+	 method, so the renderer and the font manager cannot be put back in an `ensure:`: a frame resolves
+	 its faces through `AeFontManager globalInstance` again on every repaint. They are put back when the
+	 window closes instead, with `uninstallGloballyRestoring:`, which forgets the manager this project
+	 posed as well as putting back the one that was there: the record alone is enough for the next
+	 measurement to pose ours again, beside whatever renderer is then in place. The font directory Pharo
+	 ships is scanned on top of the manager's default faces, because that is where Cascadia Code is,
+	 which the scene names."
 
 	<sampleInstance>
 	| previousRenderer previousManager space |

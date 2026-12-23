@@ -1,12 +1,10 @@
 "
-I hold the export surfaces of unit 1.9: the PDF and SVG pages Bloc's BAPdfExporter and
-BASvgExporter ask Alexandrie for with #extent:to:.
-I write every page into a memory file system, so a test leaves nothing on disk, and I read the
-written document back as bytes and compare what it carries against the pixels of the surface
-itself.
-Cairo emits vector drawing operators into these two formats and we embed one raster image per
-page, so these tests are about the document our writer produces, not about matching Cairo byte
-for byte, which no raster page can do.
+I hold the export surfaces: the PDF and SVG pages Bloc's BAPdfExporter and BASvgExporter ask
+Alexandrie for with #extent:to:. I write every page into a memory file system, so a test leaves
+nothing on disk, and I read the written document back as bytes and compare what it carries against
+the pixels of the surface itself. Cairo emits vector drawing operators into these two formats and we
+embed one raster image per page, so these tests are about the document our writer produces, not
+about matching Cairo byte for byte, which no raster page can do.
 "
 Class {
 	#name : 'VGCairoExportSurfaceTest',

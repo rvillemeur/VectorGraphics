@@ -1,5 +1,5 @@
 "
-I check the conformance harness itself, not the engine. I state four facts about VGConformanceCorpus: every case has a unique name, every case names a unit that VECTORCANVAS-PLAN.md declares, every unit that owes painting selectors has at least one case, and every case stops on a selector whose unit is no later than the unit the case is filed under. The last fact is the gate for unit 1.0: a case must fail by raising VGNotYetImplemented and naming the unit that owes the selector, never with a doesNotUnderstand or any other error. As the units land, the same test keeps the corpus honest, because a case that suddenly draws to the end reports no blocking failure and a case that blocks later than it should names the selector it tripped on.
+I check the conformance harness itself, not the engine. I state four facts about VGConformanceCorpus: every case has a unique name, every case names a unit that `VGCairoInventory class >> planUnits` declares, every unit that owes painting selectors has at least one case, and every case stops on a selector whose unit is no later than the unit the case is filed under. The last fact is the gate for unit 1.0: a case must fail by raising VGNotYetImplemented and naming the unit that owes the selector, never with a doesNotUnderstand or any other error. As the units land, the same test keeps the corpus honest, because a case that suddenly draws to the end reports no blocking failure and a case that blocks later than it should names the selector it tripped on.
 "
 Class {
 	#name : 'VGConformanceTest',
@@ -286,15 +286,14 @@ VGConformanceTest >> testTheComparisonPremultipliesTheStoredBytesAndNotAFraction
 
 { #category : 'tests' }
 VGConformanceTest >> testTheExperimentsPortedFromAlexandrieReadTheirFontWithNoFreeType [
-	"The experiments ported from `AlexandrieCairoExperiment` picked their font the way Alexandrie
-	 does: three of them reset the global font manager of the image and read a family out of it,
-	 two opened a FreeType face on an embedded font class, and all five handed the result to the
-	 bridge `VGFontFace class >> newForFace:`. They read a `TTFontCatalogue` of their own, or the
-	 bytes an embedded font class carries, since unit 5.2 of the font plan, so the port owes that
-	 bridge nothing and opens no FreeType library. Resetting the upstream global instance is
-	 looked for as well, because it takes the posed manager of the whole image down with it
-	 whatever the method then does with the face. `AeFontManager` is named here rather than
-	 `VGFontManager`, which no copy may name either: that rule belongs to `VGArchitectureTest`,
+	"The experiments ported from `AlexandrieCairoExperiment` picked their font the way Alexandrie does:
+	 three of them reset the global font manager of the image and read a family out of it, two opened a
+	 FreeType face on an embedded font class, and all five handed the result to the bridge `VGFontFace
+	 class >> newForFace:`. They read a `TTFontCatalogue` of their own, or the bytes an embedded font
+	 class carries,, so the port owes that bridge nothing and opens no FreeType library. Resetting the
+	 upstream global instance is looked for as well, because it takes the posed manager of the whole
+	 image down with it whatever the method then does with the face. `AeFontManager` is named here rather
+	 than `VGFontManager`, which no copy may name either: that rule belongs to `VGArchitectureTest`,
 	 since the Cairo groups load this package and bring no Bloc package."
 
 	| freeTypeNames freeTypeSelectors strays |
@@ -328,9 +327,8 @@ VGConformanceTest >> testTheMeshCasesCoverEverySideAndFoldOfAPatch [
 { #category : 'accessing' }
 VGConformanceTest >> unitsWithNoSkeletonLeft [
 	"The units whose selectors are all written: no method of the replacement still raises the
-	 not-yet-implemented error naming them. Asked of the code rather than kept as a list, so it
-	 cannot say a unit is done while a selector of it is still a skeleton. The replacement is
-	 three packages since the split of 2026-11, and a skeleton may be in any of them."
+	 not-yet-implemented error naming them. Asked of the code rather than kept as a list, so it cannot
+	 say a unit is done while a selector of it is still a skeleton. A skeleton may be in any of them."
 
 	| pending |
 	pending := (#( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Raster'

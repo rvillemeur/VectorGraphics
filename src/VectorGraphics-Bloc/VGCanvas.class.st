@@ -7,12 +7,10 @@ reach the backend by building one of its objects, and I override exactly those s
 build a surface, the two that build a gradient pattern, the one that builds the blurred alpha
 surface of a shadow, and the one that builds a scaled font.
 
-The sixth is the awkward one. It names no Cairo class at all; it sends `newCairoFontFace` to the
-face Bloc hands over, so the Cairo call hides inside the face, and a face of ours answers itself.
-Unit 5.1 of the font plan moved that override up into `VGFontCanvas`, which I share with
-`VGAeCanvas`, and unit 5.2 took the bridge behind it away: the font manager posed for the image is
-ours, so the face arrives carrying its own bytes and there is nothing to match against a foreign
-font registry any more.
+The sixth is the awkward one. It names no Cairo class at all; it sends `newCairoFontFace` to the face Bloc
+hands over, so the Cairo call hides inside the face, and a face of ours answers itself. That override is on
+`VGFontCanvas`, which I share with `VGAeCanvas`: the font manager posed for the image is ours, so the face
+arrives carrying its own bytes and there is nothing to match against a foreign font registry.
 
 My instance side holds no state of its own: everything I override reads the inherited instance
 variables, which is the point — the canvas stays Alexandrie's and only the objects change.

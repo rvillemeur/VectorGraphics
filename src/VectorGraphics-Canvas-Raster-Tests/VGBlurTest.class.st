@@ -1,5 +1,5 @@
 "
-I gate unit 1.9: the Gaussian blur that a shadow is made of.
+I gate the Gaussian blur that a shadow is made of.
 
 A shadow is an alpha-only surface with the element's geometry drawn on it and then blurred, so the blur is the whole of the picture's softness and a byte of difference is visible. Alexandrie blurs with three passes of a box blur, after the reference implementation its class comment names, and I hold our filter to Alexandrie's own output byte for byte on identical input, because the arithmetic is integer and deterministic and nothing about it has to be approximated.
 "

@@ -1,8 +1,8 @@
 "
-I state the facts of the unit 1.2 matrix: that it composes in Cairo's order, that it maps
-points the way Cairo maps them, that inverting a singular matrix reports a status instead of
-signalling, and that six numbers decide equality. Several of my tests use the live
-AeCairoMatrix as their oracle and skip when Alexandrie is absent.
+I state the facts of the matrix: that it composes in Cairo's order, that it maps points the way
+Cairo maps them, that inverting a singular matrix reports a status instead of signalling, and that
+six numbers decide equality. Several of my tests use the live AeCairoMatrix as their oracle and skip
+when Alexandrie is absent.
 "
 Class {
 	#name : 'VGCairoMatrixTest',
@@ -146,8 +146,8 @@ VGCairoMatrixTest >> testLinearPartDropsTheTranslationAndKeepsTheMapping [
 
 { #category : 'tests' }
 VGCairoMatrixTest >> testMappedCornersMatchTheCairoMatrix [
-	"What the gate asks of a rotated and sheared shape, at the only level unit 1.2 can ask it: every
-	 corner of the rectangle lands where Cairo lands it. The shape itself arrives with unit 1.3."
+	"What the gate asks of a rotated and sheared shape: every corner of the rectangle lands where Cairo
+	 lands it."
 	| ours theirs |
 	VGCairoInventory isLiveCairoAvailable ifFalse: [ ^ self skip ].
 	ours := self rotatedAndShearedMatrix.
@@ -176,7 +176,7 @@ VGCairoMatrixTest >> testPrintOnNamesTheSixFields [
 
 { #category : 'tests' }
 VGCairoMatrixTest >> testRotatedAndShearedMatrixMatchesTheCairoMatrix [
-	"The unit 1.2 oracle: the same sequence of operations on Cairo's matrix and on ours."
+	"The oracle: the same sequence of operations on Cairo's matrix and on ours."
 	VGCairoInventory isLiveCairoAvailable ifFalse: [ ^ self skip ].
 	self assertMatrix: self rotatedAndShearedMatrix isCloseTo: self cairoRotatedAndShearedMatrix
 ]

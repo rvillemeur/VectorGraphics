@@ -1,6 +1,6 @@
 "
-I hold the facts of unit 2.2: what a tile grid is, where an entry lands, and that no frame of the
-corpus or of the reference draws a pixel outside the tiles its binning touched.
+I hold the facts: what a tile grid is, where an entry lands, and that no frame of the corpus or of
+the reference draws a pixel outside the tiles its binning touched.
 
 The grid tests are arithmetic and cheap. The two corpus tests draw real frames on the software path,
 which is why they are the slow ones here. `frameOfExtent:drawnWith:` answers a display list caught
@@ -176,10 +176,10 @@ VGTileBinningTest >> testARectangleTouchesTheTilesItOverlapsAndNoOthers [
 
 { #category : 'tests' }
 VGTileBinningTest >> testASuperTileAnEntryEnclosesWholeIsAskedOnceForAllItsTiles [
-	"The lever of unit 3.12: where an entry encloses a whole super tile, the sixteen tiles inside
-	 it are interior without being asked, so one walk over the edges of a shape answers for
-	 sixteen tiles. The frame is one super tile wide, so an entry covering it whole is asked
-	 once and the marks are the same sixteen a tile by tile ask would have made."
+	"The lever: where an entry encloses a whole super tile, the sixteen tiles inside it are interior
+	 without being asked, so one walk over the edges of a shape answers for sixteen tiles. The frame is
+	 one super tile wide, so an entry covering it whole is asked once and the marks are the same sixteen
+	 a tile by tile ask would have made."
 	| grid stub list binning |
 	grid := VGTileGrid extent: 64 @ 64 tileExtent: 16 @ 16.
 	stub := VGCountingCoverageEntryStub coveringEverythingOf: (0 @ 0 corner: 64 @ 64).

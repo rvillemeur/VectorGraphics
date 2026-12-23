@@ -1,5 +1,5 @@
 "
-I hold unit 7.1 of the present plan: a Bloc window opened on PharoVulkan's driver that owns no SDL accelerated renderer and no streaming texture, so that nothing in a frame drawn on it can take the CPU route.
+I test a Bloc window opened on PharoVulkan's driver that owns no SDL accelerated renderer and no streaming texture, so that nothing in a frame drawn on it can take the CPU route.
 
 My first two tests are about which host a space is given, because three SDL2 hosts now answer isSupported and BlHostRegistry sorts hosts by order alone, where all three answer 10: the partition between them has to be exact in every combination of driver and opt-in, not merely under the driver. The rest build a real window, which is what PVGraphicsTest does for the scenes, and close it in the test itself rather than in tearDown, so that one failing assertion cannot leave a window behind.
 "
@@ -64,12 +64,11 @@ VGVulkanPresentHostTest >> testAFrameOfMySpaceReachesMyRendererAndNotTheSurfaceL
 
 { #category : 'tests' }
 VGVulkanPresentHostTest >> testClosingMyHostSpaceDestroysItsChainAndKeepsTheSessionsDevice [
-	"What ends when the space does, and what does not. The chain over the window ends with it,
-	 because its surface names a window that is gone. The device does not: since unit 7.3 it is
-	 the session's one context, which compute frames draw on whether a window exists or not, so
-	 a host space that destroyed it would take the next frame of any kind down with it. This
-	 test replaced the one that asserted the opposite, which was true only while the host space
-	 held a context of its own."
+	"What ends when the space does, and what does not. The chain over the window ends with it, because
+	 its surface names a window that is gone. The device does not: it is the session's one context, which
+	 compute frames draw on whether a window exists or not, so a host space that destroyed it would take
+	 the next frame of any kind down with it. This test replaced the one that asserted the opposite,
+	 which was true only while the host space held a context of its own."
 
 	self withPresentingHostSpaceDo: [ :hostSpace |
 		| chain context |
@@ -104,10 +103,10 @@ VGVulkanPresentHostTest >> testExactlyOneSdl2HostIsSupportedInEveryCombination [
 
 { #category : 'tests - presenting' }
 VGVulkanPresentHostTest >> testMyHostSpacePresentsFramesThatCycleThroughItsSwapchainImages [
-	"Unit 7.2 through the host space rather than through the chain directly: the method Bloc's
-	 renderer will send in 7.4 is presentFrameFor:scaleFactor:during:, and it has to acquire an
-	 image, hand that image to the block and present it. More frames than the swapchain holds,
-	 so an index that never comes round shows up here."
+	"The present chain, through the host space rather than directly: the method the renderer sends is
+	 presentFrameFor:scaleFactor:during:, and it has to acquire an image, hand that image to the block
+	 and present it. More frames than the swapchain holds, so an index that never comes round shows up
+	 here."
 
 	self withPresentingHostSpaceDo: [ :hostSpace |
 		| indexes imagesSeen chain |
@@ -225,11 +224,10 @@ VGVulkanPresentHostTest >> testThePhysicalSizeOfMyHostSpaceComesFromTheVulkanDra
 
 { #category : 'tests' }
 VGVulkanPresentHostTest >> testThePresentContextOfMyHostSpaceIsTheOneDeviceOfTheSession [
-	"Unit 7.3a: one device does compute and presentation both, so the context a host space
-	 presents through is the session's own and not a second one opened beside it. The fixture
-	 opens the session's context first, which is the compute-only one; asking the host space for
-	 its context is what releases that and rebuilds the presenting one, and both then answer the
-	 same object."
+	"One device does compute and presentation both, so the context a host space presents through is the
+	 session's own and not a second one opened beside it. The fixture opens the session's context first,
+	 which is the compute-only one; asking the host space for its context is what releases that and
+	 rebuilds the presenting one, and both then answer the same object."
 
 	self withPresentingHostSpaceDo: [ :hostSpace |
 		self

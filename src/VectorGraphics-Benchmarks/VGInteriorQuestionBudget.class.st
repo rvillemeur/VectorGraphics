@@ -25,9 +25,9 @@ Class {
 
 { #category : 'accessing' }
 VGInteriorQuestionBudget class >> defaultPasses [
-	"Twenty passes a loop, as unit 3.13's comparison takes: nothing here opens a device, a pass
-	 of one loop costs under a millisecond, and the figures are read as differences of floors,
-	 which are only worth as much as the noise left in each of them."
+	"Twenty passes a loop, as VGFrameRecordComparison takes: nothing here opens a device, a pass of one
+	 loop costs under a millisecond, and the figures are read as differences of floors, which are only
+	 worth as much as the noise left in each of them."
 	^ 20
 ]
 
@@ -44,8 +44,7 @@ VGInteriorQuestionBudget class >> overFrames: aFrameNameCollection extent: anExt
 
 { #category : 'instance creation' }
 VGInteriorQuestionBudget class >> overTheThreeFrames [
-	"Every frame of the budget at the extent they are drawn for, over the default passes. This
-	 is the reading unit 3.14 is decided on."
+	"Every frame of the budget at the extent they are drawn for, over the default passes."
 	^ self
 		  overFrames: VGFrameDeviceBenchmark frameNames
 		  extent: VGFrameDeviceBenchmark extentOfItsFrames

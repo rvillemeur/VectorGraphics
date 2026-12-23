@@ -1,5 +1,5 @@
 "
-I am the gate of unit 2.6: a blit, which is Cairo cairo_mask_surface, drawn by the tiled rasteriser and by the device. A blit carries a mask surface and not a path, so its coverage is the coverage of its own clip scaled by the alpha of the mask, and what I hold is that the three ways of drawing one - the software backend, the buffers of an encoding and the device - agree byte for byte. A glyph reaches the backend as a blit, which is what makes this the unlock the profiled frame waits on.
+I am the gate: a blit, which is Cairo cairo_mask_surface, drawn by the tiled rasteriser and by the device. A blit carries a mask surface and not a path, so its coverage is the coverage of its own clip scaled by the alpha of the mask, and what I hold is that the three ways of drawing one - the software backend, the buffers of an encoding and the device - agree byte for byte. A glyph reaches the backend as a blit, which is what makes this the unlock the profiled frame waits on.
 "
 Class {
 	#name : 'VGTiledBlitTest',
@@ -185,10 +185,9 @@ VGTiledBlitTest >> testABlitDrawsTheSameBytesAsTheSoftwareBackend [
 
 { #category : 'tests' }
 VGTiledBlitTest >> testABlitInAShapedClipIsDrawnAndNotRefused [
-	"The refusal a blit of the profiled frame used to meet: every glyph of it is clipped to the
-	 rounded rectangle of its card. Unit 2.6 owed that the reason named was the clip and not the
-	 kind; unit 2.7 draws the clip, so the entry is refused for nothing at all and the census
-	 names no reason but the supported one."
+	"The refusal a blit of the profiled frame used to meet: every glyph of it is clipped to the rounded
+	 rectangle of its card. Neither its kind nor its clip refuses it, so the entry is refused for nothing
+	 at all and the census names no reason but the supported one."
 
 	| entry census |
 	entry := self blitEntryOfFrame: [ :context |
@@ -277,12 +276,11 @@ VGTiledBlitTest >> testAnEntryOfNeitherKindIsRefusedForItsKindAndNamedSo [
 
 { #category : 'tests - device' }
 VGTiledBlitTest >> testEveryBlitCaseOfTheCorpusDrawsOnTheDeviceWhatTheSoftwareBackendDraws [
-	"The gate of unit 2.6 over the corpus: every case the subset draws that records a blit, drawn
-	 on the device and by the software backend on the same frame, holds to the tolerance the fill
-	 cases set. A glyph run is such a case, which is the half of the stated gate the corpus can
-	 answer; the surface patterns of the corpus are refused for their paint and wait on unit 2.9.
-	 One context draws all of them, which is the session's. A machine with no device holds
-	 nothing."
+	"The gate over the corpus: every case the subset draws that records a blit, drawn on the device and
+	 by the software backend on the same frame, holds to the tolerance the fill cases set. A glyph run is
+	 such a case, which is the half of the stated gate the corpus can answer; the surface patterns of the
+	 corpus have a test class of their own, VGTiledSurfacePaintTest. One context draws all of them, which
+	 is the session's. A machine with no device holds nothing."
 
 	self hasDevice ifFalse: [ ^ self ].
 	self blitCasesDo: [ :case :draw |
@@ -291,9 +289,9 @@ VGTiledBlitTest >> testEveryBlitCaseOfTheCorpusDrawsOnTheDeviceWhatTheSoftwareBa
 
 { #category : 'tests' }
 VGTiledBlitTest >> testEveryBlitCaseOfTheCorpusDrawsTheSameBytesAsTheSoftwareBackend [
-	"The gate of this unit on the corpus. The oracle is the software backend and not Cairo: that
-	 backend already held against Cairo on all forty-one cases in phase one, at the tolerances
-	 phase 1 set for a glyph run, so matching it is both necessary and sufficient here."
+	"The gate of this unit on the corpus. The oracle is the software backend and not Cairo: the
+	 conformance corpus holds that backend against Cairo, at the tolerances set for a glyph run, so
+	 matching it is both necessary and sufficient here."
 
 	self blitCasesDo: [ :case :draw |
 		self

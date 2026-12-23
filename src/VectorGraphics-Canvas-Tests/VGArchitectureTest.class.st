@@ -70,44 +70,36 @@ VGArchitectureTest class >> allowedDependencies [
 			  "The abstract documentation gate the four concrete ones subclass. It reads its
 			   package from the subclass hook and the organiser, so it names no package of ours."
 			  'VectorGraphics-Tests' -> #(  ).
-			  "The canvas, in four packages: three since the split of 2026-11 and the geometry
-			   leaf since unit 3 of FONTS-LOAD-PLAN. VectorGraphics-Canvas is the API a drawing
-			   is written against and the display list it records; VectorGraphics-Canvas-Raster
-			   is the renderer that turns that list into pixels, which needs no device, no
-			   library and no window; VectorGraphics-Canvas-Fonts is the font and glyph layer, a
-			   leaf above the font reader that names nothing else of this project;
-			   VectorGraphics-Canvas-Geometry holds the path and the matrix both routes measure
-			   and map with.
-			   The renderer names no package of this project. The four references it made to
-			   the canvas were the deferred review point of the split, and unit 8 removed
-			   them: the default antialias is a constant of the renderer itself and the colour
-			   conversion is a Color extension the renderer owns."
+			  "The canvas, in four packages: the interface, the renderer, the font layer and the geometry.
+	 VectorGraphics-Canvas is the API a drawing is written against and the display list it records;
+	 VectorGraphics-Canvas-Raster is the renderer that turns that list into pixels, which needs no
+	 device, no library and no window; VectorGraphics-Canvas-Fonts is the font and glyph layer, a leaf
+	 above the font reader that names nothing else of this project; VectorGraphics-Canvas-Geometry holds
+	 the path and the matrix both routes measure and map with. The renderer names no package of this
+	 project. The default antialias is a constant of the renderer itself and the colour conversion is a
+	 Color extension the renderer owns."
 			  'VectorGraphics-Canvas'
 			  -> #( 'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Canvas-Geometry'
 				    'VectorGraphics-Canvas-Raster' ).
 			  'VectorGraphics-Canvas-Raster' -> #( ).
 			  'VectorGraphics-Canvas-Fonts' -> #( 'VectorGraphics-TrueType' ).
-			  "The geometry, a leaf of its own since unit 1 of FONTS-LOAD-PLAN and named for what
-			   it holds since unit 3: a path, its subpaths, the builder that records one, and the
-			   matrix a point is mapped by. It names nothing. The two methods that read the
-			   segments of a rasterised path are extensions the rasteriser owns, and #invert and
-			   #inverted are extensions the canvas owns, because the status they answer is a
-			   class of VectorGraphics-Canvas. The cairo route loads this package without the
-			   canvas, which is what the plan was for."
+			  "The geometry, a leaf of its own: a path, its subpaths, the builder that records one, and the matrix
+	 a point is mapped by. It names nothing. The two methods that read the segments of a rasterised path
+	 are extensions the rasteriser owns, and #invert and #inverted are extensions the canvas owns,
+	 because the status they answer is a class of VectorGraphics-Canvas. The cairo route loads this
+	 package without the canvas."
 			  'VectorGraphics-Canvas-Geometry' -> #(  ).
 			  'VectorGraphics-Canvas-Geometry-Examples'
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Geometry' ).
 			  'VectorGraphics-Canvas-Geometry-Tests'
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Geometry'
 				    'VectorGraphics-Canvas-Raster' ).
-			  "Each of the three has its examples and its tests package, as of unit 6.6 of the
-			   split: a test or an examples class belongs to the package of its subject, so the
-			   layering the trio has is the layering its mirrors have.
-			   An examples class names its subject. These examples open the conformance corpora,
-			   the Form comparison and the font lifetime, which live in VectorGraphics-Conformance
-			   since the review of 2026-11. The one edge left from the examples to the test
-			   package is VGArchitectureExamples, whose subject is the architecture gate itself,
-			   and it is the half of that cycle the baseline leaves out."
+			  "Each of the three has its examples and its tests package: a test or an examples class belongs to the
+	 package of its subject, so the layering the trio has is the layering its mirrors have. An examples
+	 class names its subject. These examples open the conformance corpora, the Form comparison and the
+	 font lifetime, which live in VectorGraphics-Conformance. The one edge left from the examples to the
+	 test package is VGArchitectureExamples, whose subject is the architecture gate itself, and it is the
+	 half of that cycle the baseline leaves out."
 			  'VectorGraphics-Canvas-Examples'
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Geometry'
 				    'VectorGraphics-Canvas-Geometry-Examples'
@@ -134,55 +126,49 @@ VGArchitectureTest class >> allowedDependencies [
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Geometry'
 				    'VectorGraphics-Canvas-Raster' 'VectorGraphics-Conformance'
 				    'VectorGraphics-Reflection' ).
-			  "The font examples of the canvas ask the reader's own examples which OpenType font to
-			   read, and name no other package of the reader since 2026-12-21.
-			   TrueTypeExamples class >> openTypeFontPath is where this project decides that: the
-			   file the repository carries wherever a checkout is, and a scan of the machine's own
-			   fonts elsewhere, asked of the font catalogue, which is where this project states
-			   where a platform keeps its fonts. A directory list of their own had made these
-			   examples examples of one machine, and a scan of their own left this layer reading a
-			   machine font while the reader read the carried file. An examples package naming
-			   another is the shape VectorGraphics-Bloc-Text-Examples already has."
+			  "The font examples of the canvas ask the reader's own examples which OpenType font to read, and name
+	 no other package of the reader. TrueTypeExamples class >> openTypeFontPath is where this project
+	 decides that: the file the repository carries wherever a checkout is, and a scan of the machine's
+	 own fonts elsewhere, asked of the font catalogue, which is where this project states where a
+	 platform keeps its fonts. A directory list of their own had made these examples examples of one
+	 machine, and a scan of their own left this layer reading a machine font while the reader read the
+	 carried file. An examples package naming another is the shape VectorGraphics-Bloc-Text-Examples
+	 already has."
 			  'VectorGraphics-Canvas-Fonts-Examples'
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
 				    'VectorGraphics-Canvas-Geometry'
 				    'VectorGraphics-Conformance'
 				    'VectorGraphics-TrueType-Examples' ).
-			  "The font tests of the canvas name the font reader and its fixtures since the
-			   glyph source of review point 4: the flags of a composite glyph record are
-			   TTGlyfGlyphSource's constants now, and VGFontBytesFixture, which builds a font
-			   byte by byte, moved to VectorGraphics-TrueType-Tests so the tests of a source can
-			   read it too."
+			  "The font tests of the canvas name the font reader and its fixtures: the flags of a composite glyph
+	 record are TTGlyfGlyphSource's constants, and VGFontBytesFixture, which builds a font byte by byte,
+	 is in VectorGraphics-TrueType-Tests so the tests of a source can read it too."
 			  'VectorGraphics-Canvas-Fonts-Tests'
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
 				    'VectorGraphics-Canvas-Fonts-Examples'
 				    'VectorGraphics-Canvas-Geometry'
 				    'VectorGraphics-Conformance' 'VectorGraphics-Reflection'
 				    'VectorGraphics-TrueType' 'VectorGraphics-TrueType-Tests' ).
-			  "The reference scan, a leaf of its own since unit 2 of FONTS-LOAD-PLAN. It reads the
-			   compiled methods of a package and answers the classes of another project they
-			   name, so it is a tool every layer may ask and it names nothing itself. It left the
-			   canvas because the cairo route reads it through VGFontCanvas, and the canvas is
-			   not on that route."
+			  "The reference scan, a leaf of its own. It reads the compiled methods of a package and answers the
+	 classes of another project they name, so it is a tool every layer may ask and it names nothing
+	 itself. It is apart from the canvas because the cairo route reads it through VGFontCanvas, and the
+	 canvas is not on that route."
 			  'VectorGraphics-Reflection' -> #(  ).
 			  'VectorGraphics-Reflection-Examples' -> #( 'VectorGraphics-Reflection' ).
-			  "The Bloc renderer of the software canvas: it names the canvas, the rasteriser and
-			   the reference scan, and since unit 3 of FONTS-LOAD-PLAN nothing of the cairo
-			   route. VGCanvas has its superclass in VectorGraphics-Bloc-Text, so the baseline
-			   declares that edge and this table cannot: a superclass is not a reference a method
-			   makes. The examples and the tests name that route, because a canvas example
-			   installs a font manager before it draws text, and they name no renderer class:
-			   they build a canvas and let it name the renderer."
+			  "The Bloc renderer of the software canvas: it names the canvas, the rasteriser and the reference
+	 scan, and nothing of the cairo route. VGCanvas has its superclass in VectorGraphics-Bloc-Text, so
+	 the baseline declares that edge and this table cannot: a superclass is not a reference a method
+	 makes. The examples and the tests name that route, because a canvas example installs a font manager
+	 before it draws text, and they name no renderer class: they build a canvas and let it name the
+	 renderer."
 			  'VectorGraphics-Bloc'
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Raster'
 				    'VectorGraphics-Reflection' ).
-			  "The Bloc examples name the canvas and the geometry since 2026-12-21, where
-			   VGShapedRun joined them: a run shaped by HarfBuzz and drawn by this project''s
-			   own rasteriser names VGCairoImageSurface, VGCairoSurfaceFormat and VGCairoMatrix.
-			   An examples package that names the canvas is the shape
-			   VectorGraphics-Canvas-Fonts-Examples already has, and putting the run here keeps
-			   that edge out of VectorGraphics-Bloc-Text, whose group loads the cairo text route
-			   with no part of this project''s canvas behind it."
+			  "The Bloc examples name the canvas and the geometry, because of VGShapedRun: a run shaped by HarfBuzz
+	 and drawn by this project''s own rasteriser names VGCairoImageSurface, VGCairoSurfaceFormat and
+	 VGCairoMatrix. An examples package that names the canvas is the shape
+	 VectorGraphics-Canvas-Fonts-Examples already has, and putting the run here keeps that edge out of
+	 VectorGraphics-Bloc-Text, whose group loads the cairo text route with no part of this project''s
+	 canvas behind it."
 			  'VectorGraphics-Bloc-Examples'
 			  -> #( 'VectorGraphics-Bloc' 'VectorGraphics-Bloc-Text'
 				    'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
@@ -194,18 +180,15 @@ VGArchitectureTest class >> allowedDependencies [
 				    'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Canvas-Geometry'
 				    'VectorGraphics-Canvas-Raster' 'VectorGraphics-Reflection'
 				    'VectorGraphics-TrueType' ).
-			  "The cairo text route, eight classes and ten extension methods on the classes of
-			   Alexandrie, which both canvases of this project share: the canvas that answers a
-			   scaled font of ours, the font manager posed in the slot every face is resolved
-			   through, and the cairo canvas, offscreen, renderer, context and font that draw text
-			   with it. It names the font layer, the geometry, the font reader and the reference
-			   scan, and no canvas, no rasteriser and no other Bloc package of this project, which
-			   is what the fonts group loads it for. Its mirrors name VectorGraphics-Bloc, where
-			   the headless host a measuring run poses lives.
-			   It is a package of its own since unit 3 of FONTS-LOAD-PLAN, where the eight classes
-			   left VectorGraphics-Bloc and the install hook stayed behind in
-			   VectorGraphics-Bloc-FontEngine: VectorGraphics-Bloc needs this route for the
-			   superclass of VGCanvas, and loading the software canvas must pose nothing."
+			  "The cairo text route, eight classes and ten extension methods on the classes of Alexandrie, which
+	 both canvases of this project share: the canvas that answers a scaled font of ours, the font manager
+	 posed in the slot every face is resolved through, and the cairo canvas, offscreen, renderer, context
+	 and font that draw text with it. It names the font layer, the geometry, the font reader and the
+	 reference scan, and no canvas, no rasteriser and no other Bloc package of this project, which is
+	 what the fonts group loads it for. Its mirrors name VectorGraphics-Bloc, where the headless host a
+	 measuring run poses lives. It is a package of its own, apart from the install hook in
+	 VectorGraphics-Bloc-FontEngine: VectorGraphics-Bloc needs this route for the superclass of VGCanvas,
+	 and loading the software canvas must pose nothing."
 			  'VectorGraphics-Bloc-Text'
 			  -> #( 'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Canvas-Geometry'
 				    'VectorGraphics-Reflection' 'VectorGraphics-TrueType' ).
@@ -229,25 +212,23 @@ VGArchitectureTest class >> allowedDependencies [
 			  -> #( 'VectorGraphics-Bloc-FontEngine' 'VectorGraphics-Bloc-FontEngine-Examples'
 				    'VectorGraphics-Bloc-Text' 'VectorGraphics-Canvas-Fonts'
 				    'VectorGraphics-TrueType' ).
-			  "The device path reads the frame unit 1.11 profiles, which is drawn through the Bloc
-			   renderer, so binning and the budget name that package as well as the display list.
-			   The three Vulkan sets are read from their Tonel files, since no image this project
-			   is developed in loads them: none of the three names a class of the font layer."
+			  "The device path reads the reference frame, which is drawn through the Bloc renderer, so binning and
+	 the budget name that package as well as the display list. The three Vulkan sets are read from their
+	 Tonel files, since no image this project is developed in loads them: none of the three names a class
+	 of the font layer."
 			  'VectorGraphics-Vulkan'
 			  -> #( 'VectorGraphics-Bloc' 'VectorGraphics-Canvas'
 				    'VectorGraphics-Canvas-Raster' ).
-			  "The budget — the two benchmarks and the drawing kit — lives in
-			   VectorGraphics-Benchmarks, a package of its own since the review of 2026-11, so the
-			   examples that open a benchmark name no test package."
+			  "The budget — the two benchmarks and the drawing kit — lives in VectorGraphics-Benchmarks, a package
+	 of its own, so the examples that open a benchmark name no test package."
 			  'VectorGraphics-Vulkan-Examples'
 			  -> #( 'VectorGraphics-Benchmarks' 'VectorGraphics-Bloc' 'VectorGraphics-Canvas'
 				    'VectorGraphics-Canvas-Raster' 'VectorGraphics-Vulkan' ).
-			  "One edge to a canvas test package: the backend tests draw the frame fixture of the
-			   renderer's tests rather than keeping a second copy of it. VGVulkanExamplesTest
-			   subclasses VGCairoExamplesTest, which is the canvas's, but a superclass is not a
-			   reference a method makes, so that edge is the baseline's to declare and not this
-			   table's. The geometry leaf is named because VGGradientFrameFixture maps a pattern
-			   through VGCairoMatrix, which moved there with unit 3 of FONTS-LOAD-PLAN."
+			  "One edge to a canvas test package: the backend tests draw the frame fixture of the renderer's tests
+	 rather than keeping a second copy of it. VGVulkanExamplesTest subclasses VGCairoExamplesTest, which
+	 is the canvas's, but a superclass is not a reference a method makes, so that edge is the baseline's
+	 to declare and not this table's. The geometry leaf is named because VGGradientFrameFixture maps a
+	 pattern through VGCairoMatrix."
 			  'VectorGraphics-Vulkan-Tests'
 			  -> #( 'VectorGraphics-Benchmarks' 'VectorGraphics-Bloc'
 				    'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Geometry'
@@ -255,15 +236,12 @@ VGArchitectureTest class >> allowedDependencies [
 				    'VectorGraphics-Canvas-Raster-Tests'
 				    'VectorGraphics-Conformance' 'VectorGraphics-Vulkan'
 				    'VectorGraphics-Vulkan-Examples' ).
-			  "Neither of these two holds a TestCase, and both were filed in a -Tests package until
-			   the review of 2026-11, which made an examples package depend on a test package. The
-			   corpus names the canvas it is compared against; the benchmarks name the corpus they
-			   measure and the backends they drive."
-			  "The corpus names the font reader since unit 5.2 of the font plan: the experiments
-			   ported from Alexandrie read their font out of a TTFontCatalogue, where they read it
-			   out of the global FreeType font manager before. It names no Bloc class, because the
-			   canvas groups load it and bring no Bloc package. The benchmarks name no font class:
-			   they measure a frame of the corpus through a backend."
+			  "Neither of these two holds a TestCase, and an examples package opens both, so neither may sit in a
+	 test package. The corpus names the canvas it is compared against; the benchmarks name the corpus
+	 they measure and the backends they drive."
+			  "The corpus names the font reader: the experiments ported from Alexandrie read their font out of a
+	 TTFontCatalogue. It names no Bloc class, because the canvas groups load it and bring no Bloc
+	 package. The benchmarks name no font class: they measure a frame of the corpus through a backend."
 			  'VectorGraphics-Conformance'
 			  -> #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Fonts'
 				    'VectorGraphics-Canvas-Geometry'
@@ -358,13 +336,11 @@ VGArchitectureTest class >> edgesOf: aPackageName [
 
 { #category : 'accessing' }
 VGArchitectureTest class >> edgesTheBaselineCannotDeclare [
-	"The edges allowedDependencies grants and the baseline leaves out. Each is one half of a
-	 cycle: the reverse edge is declared, so declaring this one as well would leave Metacello
-	 with no load order. testEveryEdgeTheBaselineCannotDeclareIsOneHalfOfACycle reads the
-	 reverse out of the baseline, so an edge nobody declared cannot hide here.
-	 The canvas examples name the architecture test their own example opens, which is the
-	 one edge left of the two the split had: the renderer's four references to the canvas
-	 went in unit 8."
+	"The edges allowedDependencies grants and the baseline leaves out. Each is one half of a cycle: the
+	 reverse edge is declared, so declaring this one as well would leave Metacello with no load order.
+	 testEveryEdgeTheBaselineCannotDeclareIsOneHalfOfACycle reads the reverse out of the baseline, so an
+	 edge nobody declared cannot hide here. The canvas examples name the architecture test their own
+	 example opens."
 
 	^ {
 		  ('VectorGraphics-Canvas-Examples' -> 'VectorGraphics-Canvas-Tests') }
@@ -1127,12 +1103,11 @@ VGArchitectureTest >> testEveryPackageOfThisProjectIsScannedByOneOfMyTests [
 
 { #category : 'tests - hierarchy' }
 VGArchitectureTest >> testNoBackendOutsideAProductionPackageIsACandidateForSelection [
-	"VGBackend class >> candidateClasses finds candidates by reflection over the subclasses, so
-	 a fixture that subclasses a real backend and forgets to refuse is ranked with the real
-	 ones and chosen for every surface of the image — which happened during unit 7.4 of
-	 VECTORCANVAS-PRESENT-PLAN.md, where a cleared rejection set left VGFailingDispatchBackendStub
-	 preferred, a stub that fails every frame. Every backend a test or an example package
-	 defines answers false to isCandidate, and this holds the next one to it."
+	"VGBackend class >> candidateClasses finds candidates by reflection over the subclasses, so a fixture
+	 that subclasses a real backend and forgets to refuse is ranked with the real ones and chosen for
+	 every surface of the image: VGFailingDispatchBackendStub, preferred that way, fails every frame.
+	 Every backend a test or an example package defines answers false to isCandidate, and this holds the
+	 next one to it."
 
 	| offenders |
 	offenders := OrderedCollection new.
@@ -1309,14 +1284,12 @@ VGArchitectureTest >> testNoPackageOfTheDefaultGroupNamesAClassOfTheStackItRepla
 { #category : 'tests' }
 VGArchitectureTest >> testNoProductionMethodOfThisProjectReadsTheFontBytesAlexandrieEmbeds [
 	"The font a consumer draws with by default is a file of the machine, read by this project.
-	 Alexandrie-FreeType carries six fonts of its own as byte arrays in classes, and a
-	 production method that names one of them, or that sends scanEmbeddedFonts to register all
-	 six, cannot run in an image loaded without that package — which is the image unit 6 of
-	 FONT-PLAN.md drew in.
-	 Tests, examples, the conformance corpus and the benchmarks are left out on purpose: they
-	 want the same bytes every run, and a font of the machine is not the same on two machines.
-	 The suite therefore still needs Alexandrie-FreeType, and a consumer of the project does
-	 not."
+	 Alexandrie-FreeType carries six fonts of its own as byte arrays in classes, and a production method
+	 that names one of them, or that sends scanEmbeddedFonts to register all six, cannot run in an image
+	 loaded without that package, and this project draws in such an image. Tests, examples, the
+	 conformance corpus and the benchmarks are left out on purpose: they want the same bytes every run,
+	 and a font of the machine is not the same on two machines. The suite therefore still needs
+	 Alexandrie-FreeType, and a consumer of the project does not."
 	| embedded offenders |
 	embedded := AeEmbeddedFontFile withAllSubclasses asArray.
 	offenders := OrderedCollection new.
@@ -1446,25 +1419,21 @@ VGArchitectureTest >> testTheBlocLayerRequiresTheExternalBlocProject [
 
 { #category : 'tests' }
 VGArchitectureTest >> testTheCanvasExampleAndTestGroupsNameNoBlocClass [
-	"The examples and the tests of the canvas load without Bloc too, eight groups of them: six
-	 since unit 6.6 of the split and two since unit 1 of FONTS-LOAD-PLAN, where the path
-	 geometry became a package of its own. The project-wide examples and tests groups span every
-	 layer, so asking for them fetches Bloc and wants PharoVulkan, which a user of the canvas
-	 wants neither of. Most of these groups bring the font reader, because the canvas's font
-	 layer names it, and the conformance corpus, because the examples open it and the gate reads
-	 it. The font examples group brings the reader's example package since 2026-12-21, because
-	 TrueTypeExamples is where this project decides which OpenType font an example reads, and the
-	 canvas tests group brings it through them. The font tests group also brings the font
-	 reader's own test package, and
-	 through them the rasteriser tests, since VGFontBytesFixture moved to
-	 VectorGraphics-TrueType-Tests with the glyph source: the face tests that reject a font
-	 missing a table read that fixture. The geometry tests group brings the font reader through
-	 the canvas, whose live-cairo gate the matrix tests ask before they compare a matrix of
-	 ours with one of Cairo. It brings no corpus. The three test groups bring the reference scan as well, which the
-	 gate and the backend selection read to answer what a package names.
-	 None of it is Bloc. Alexandrie is not asked about here — blocPackageNames says why. A group
-	 that does not exist would pass on an empty scan, so the packages each one must bring in are
-	 named first."
+	"The examples and the tests of the canvas load without Bloc too, eight groups of them, two for each
+	 of the four packages. The project-wide examples and tests groups span every layer, so asking for
+	 them fetches Bloc and wants PharoVulkan, which a user of the canvas wants neither of. Most of these
+	 groups bring the font reader, because the canvas's font layer names it, and the conformance corpus,
+	 because the examples open it and the gate reads it. The font examples group brings the reader's
+	 example package, because TrueTypeExamples is where this project decides which OpenType font an
+	 example reads, and the canvas tests group brings it through them. The font tests group also brings
+	 the font reader's own test package, and through them the rasteriser tests, since VGFontBytesFixture
+	 moved to VectorGraphics-TrueType-Tests with the glyph source: the face tests that reject a font
+	 missing a table read that fixture. The geometry tests group brings the font reader through the
+	 canvas, whose live-cairo gate the matrix tests ask before they compare a matrix of ours with one of
+	 Cairo. It brings no corpus. The three test groups bring the reference scan as well, which the gate
+	 and the backend selection read to answer what a package names. None of it is Bloc. Alexandrie is not
+	 asked about here — blocPackageNames says why. A group that does not exist would pass on an empty
+	 scan, so the packages each one must bring in are named first."
 
 	| scanner expected offenders |
 	scanner := VGCairoReferenceScanner new.
@@ -1547,12 +1516,10 @@ VGArchitectureTest >> testTheCanvasExampleAndTestGroupsNameNoBlocClass [
 
 { #category : 'tests' }
 VGArchitectureTest >> testTheDefaultGroupLoadsTheRasteriserAndTheCanvasAlone [
-	"What `Metacello load: 'VectorGraphics'` brings in, named here so the group cannot grow a
-	 layer back by accident. The rasteriser is four packages since the split and the default
-	 group brings all four, because that is what the one package it replaced held. The canvas
-	 is four packages, three since the split of 2026-11 and the path geometry since unit 1 of
-	 FONTS-LOAD-PLAN, and the group brings all four, for the same reason. Every layer above
-	 them is a group of its own."
+	"What `Metacello load: 'VectorGraphics'` brings in, named here so the group cannot grow a layer back
+	 by accident. The rasteriser is four packages and the default group brings all four, because that is
+	 what the one package it replaced held. The canvas is four packages, and the group brings all four,
+	 for the same reason. Every layer above them is a group of its own."
 
 	self
 		assert: (self class packagesLoadedByGroupNamed: 'default') asSortedCollection asArray
@@ -1663,12 +1630,11 @@ VGArchitectureTest >> testTheFontEngineTestsStayInsideTheirAllowedDependencies [
 
 { #category : 'tests' }
 VGArchitectureTest >> testTheFontsGroupLoadsTheCairoRouteAndNoCanvas [
-	"The point of FONTS-LOAD-PLAN, held here: someone who wants the TrueType engine on cairo
-	 loads `fonts` and gets the reader, the font layer, the geometry, the reference scan, the
-	 cairo route and the engine that poses it. No canvas, no rasteriser, no software renderer
-	 and no Vulkan package, none of which is on that route. The set is named one by one rather
-	 than asserted package by package, so the group cannot grow a layer back unnoticed; this
-	 replaces the looser test of unit 3.7, which named the canvas as part of the route."
+	"Someone who wants the TrueType engine on cairo loads `fonts` and gets the reader, the font layer,
+	 the geometry, the reference scan, the cairo route and the engine that poses it. No canvas, no
+	 rasteriser, no software renderer and no Vulkan package, none of which is on that route. The set is
+	 named one by one rather than asserted package by package, so the group cannot grow a layer back
+	 unnoticed."
 
 	self
 		assert: (self class packagesLoadedByGroupNamed: 'fonts') asSortedCollection asArray

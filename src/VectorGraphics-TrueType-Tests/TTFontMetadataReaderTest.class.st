@@ -47,9 +47,9 @@ TTFontMetadataReaderTest >> testAColourFontIsRejectedThoughItCarriesOutlines [
 
 { #category : 'tests' }
 TTFontMetadataReaderTest >> testAFileThatIsNotAFontIsRejected [
-	"The catalogue of unit 1.4 walks every file in the font directories, as AeFontScanner does,
-	 which skips only dotfiles and names ending .gz. /home/renaud/.fonts/.uuid is 36 bytes of
-	 text and raises SubscriptOutOfBounds today."
+	"The catalogue walks every file in the font directories, as AeFontScanner does, which skips only
+	 dotfiles and names ending .gz. A .uuid file there is a few bytes of text, and must be refused rather
+	 than raise SubscriptOutOfBounds."
 
 	self
 		assert: (TTFontMetadataReader readBytes:
@@ -226,9 +226,8 @@ TTFontMetadataReaderTest >> testAnOpenTypeFontThisImageReachesIsNamedAndNotRejec
 
 { #category : 'tests' }
 TTFontMetadataReaderTest >> testAnOtfFontIsAcceptedBecauseItsCffOutlinesAreDrawn [
-	"101 of the 466 font files on this machine are OTTO: readable names and CFF outlines, which
-	 this project draws since the charstring reader of FONT-PLAN section 8. The face is named
-	 and nothing rejects it."
+	"An OTTO font has readable names and CFF outlines, which this project draws. The face is named and
+	 nothing rejects it."
 
 	| metadata |
 	metadata := TTFontMetadataReader readBytes: TTFontFixtures otfFontBytes.

@@ -1,11 +1,9 @@
 "
-The shaped clip on the device: the frames whose clip is not a rectangle, which unit 2.7 added to the
-subset the tiles draw.
-A clip is a geometric intersection of spans and never a product of coverages, so every test here
-has an oracle that performs that intersection: VGRasteriser for the walk of a pixel and the software
-backend for a frame.
-The degenerate clips no corpus case holds live here as frames of my own - two shapes at once, an
-even-odd shape, a shape that misses the fill and a shape whose edges fall between pixels.
+The shaped clip on the device: the frames whose clip is not a rectangle. A clip is a geometric
+intersection of spans and never a product of coverages, so every test here has an oracle that
+performs that intersection: VGRasteriser for the walk of a pixel and the software backend for a
+frame. The degenerate clips no corpus case holds live here as frames of my own - two shapes at once,
+an even-odd shape, a shape that misses the fill and a shape whose edges fall between pixels.
 "
 Class {
 	#name : 'VGTiledClipTest',
@@ -17,11 +15,10 @@ Class {
 
 { #category : 'constants' }
 VGTiledClipTest class >> clipCaseCount [
-	"The cases of the conformance corpus that clip to a shape and that the subset draws: the
-	 circle a fill is clipped to, and figure-outskirts-outside-translucent-background, whose
-	 second entry fills through a surface paint and so joined the subset at unit 2.9. The number
-	 is asserted wherever the corpus is walked, so a capability lost by a later change cannot pass
-	 as a case quietly skipped."
+	"The cases of the conformance corpus that clip to a shape and that the subset draws: the circle a
+	 fill is clipped to, and figure-outskirts-outside-translucent-background, whose second entry fills
+	 through a surface paint. The number is asserted wherever the corpus is walked, so a capability lost
+	 by a later change cannot pass as a case quietly skipped."
 
 	^ 2
 ]
@@ -245,10 +242,9 @@ VGTiledClipTest >> testAnEncodedClipCarriesEveryShapeItWasCutOutWith [
 
 { #category : 'tests - device' }
 VGTiledClipTest >> testEveryClippedFrameOfMineDrawsOnTheDeviceWhatTheSoftwareBackendDraws [
-	"The gate of unit 2.7 over the frames of my own, which is where the degenerate clips are:
-	 two shapes at once, an even-odd shape, an aliased shape, a clip no fill reaches and the
-	 other two operators of the subset. One context draws all of them, which is the session's. A
-	 machine with no device holds nothing."
+	"The gate over the frames of my own, which is where the degenerate clips are: two shapes at once, an
+	 even-odd shape, an aliased shape, a clip no fill reaches and the other two operators of the subset.
+	 One context draws all of them, which is the session's. A machine with no device holds nothing."
 
 	self hasDevice ifFalse: [ ^ self ].
 	self class clipFrameNames do: [ :name |
@@ -307,10 +303,9 @@ VGTiledClipTest >> testEveryClippedFrameOfMineDrawsTheSameBytesThroughTheTilesAs
 
 { #category : 'tests - device' }
 VGTiledClipTest >> testEveryShapedClipCaseOfTheCorpusDrawsOnTheDeviceWhatTheSoftwareBackendDraws [
-	"The gate of unit 2.7 over the corpus: every case the subset draws that clips to a shape,
-	 drawn on the device and by the software backend on the same frame, holds to the tolerance
-	 the fill cases of unit 2.4 set. One context draws all of them, which is the session's. A
-	 machine with no device holds nothing."
+	"The gate over the corpus: every case the subset draws that clips to a shape, drawn on the device and
+	 by the software backend on the same frame, holds to the tolerance the fill cases set. One context
+	 draws all of them, which is the session's. A machine with no device holds nothing."
 
 	self hasDevice ifFalse: [ ^ self ].
 	self clipCasesDo: [ :case :draw |

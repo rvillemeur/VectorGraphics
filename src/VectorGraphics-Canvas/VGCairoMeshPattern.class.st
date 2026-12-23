@@ -3,7 +3,7 @@ I am the replacement for AeCairoMeshPattern: the pattern a caller builds patch b
 
 Between `beginPatch` and `endPatch` a caller moves to the first corner, names three or four sides with lines and curves, and sets a colour at each corner. `endPatch` closes a patch of fewer than four sides with a straight line and hands it to my paint as a `VGCoonsPatch`; a patch of fewer than three sides is dropped, as Cairo puts its pattern in error and paints nothing. A corner whose colour is never set is transparent black, which is Cairo's own default.
 
-No method of Bloc or of Alexandrie's canvas builds a mesh pattern, so I exist for the Alexandrie experiment corpus and for a caller that names Cairo's own API, which is why unit 1.12 comes last in phase 1.
+No method of Bloc or of Alexandrie's canvas builds a mesh pattern, so I exist for the Alexandrie experiment corpus and for a caller that names Cairo's own API.
 "
 Class {
 	#name : 'VGCairoMeshPattern',

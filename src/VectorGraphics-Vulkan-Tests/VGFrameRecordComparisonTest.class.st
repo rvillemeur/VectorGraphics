@@ -1,5 +1,5 @@
 "
-Tests of `VGFrameRecordComparison`, the parity floor of unit 3.13. A test measures two passes of the cheapest variants rather than the twenty passes of the budget: what it holds is the shape of the comparison — a row a variant an extent, a floor a kit, and the ratio read off the two — and not any figure a machine answers.
+Tests of `VGFrameRecordComparison`, the parity floor. A test measures two passes of the cheapest variants rather than the twenty passes of the budget: what it holds is the shape of the comparison — a row a variant an extent, a floor a kit, and the ratio read off the two — and not any figure a machine answers.
 "
 Class {
 	#name : 'VGFrameRecordComparisonTest',
@@ -106,8 +106,8 @@ VGFrameRecordComparisonTest >> testTheCairoSurfaceOfARowIsTheSameAcrossItsPasses
 
 { #category : 'tests' }
 VGFrameRecordComparisonTest >> testThePartCostOfARowIsTheWholeFrameLessItself [
-	"The subtraction unit 3.13 is built on. The whole row has nothing to be subtracted from, so
-	 it reports no part cost at all."
+	"The subtraction the comparison is built on. The whole row has nothing to be subtracted from, so it
+	 reports no part cost at all."
 	| comparison whole variants |
 	comparison := self twoPassComparison.
 	whole := comparison wholeRows first.
@@ -126,8 +126,8 @@ VGFrameRecordComparisonTest >> testThePartCostOfARowIsTheWholeFrameLessItself [
 
 { #category : 'tests' }
 VGFrameRecordComparisonTest >> testTheRatioOfARowIsItsOwnFloorOverCairos [
-	"The one figure the verdict of unit 3.13 is read off: how many times the recording of a
-	 variant costs what Cairo pays to draw the same picture."
+	"The one figure the verdict is read off: how many times the recording of a variant costs what Cairo
+	 pays to draw the same picture."
 	| row |
 	row := self twoPassComparison rows first.
 	self

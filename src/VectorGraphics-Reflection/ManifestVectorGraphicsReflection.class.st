@@ -16,10 +16,10 @@ Tags:
 - `Reflection` — the scanner, which is all this package holds.
 - `Manifest` — this comment and the Renraku rule configuration.
 
-This package is a leaf: it names no other package of this project, so every layer may require
-it. It left `VectorGraphics-Canvas` in unit 2 of `FONTS-LOAD-PLAN.md`, because the cairo route
-reads the scan through `VGFontCanvas class >> upstreamCairoRows` and must not load the canvas to
-do so. `VectorGraphics-Reflection-Examples` holds a runnable example per subject.
+This package is a leaf: it names no other package of this project, so every layer may require it. It
+is apart from `VectorGraphics-Canvas` because the cairo route reads the scan through `VGFontCanvas
+class >> upstreamCairoRows` and must not load the canvas to do so.
+`VectorGraphics-Reflection-Examples` holds a runnable example per subject.
 "
 Class {
 	#name : 'ManifestVectorGraphicsReflection',

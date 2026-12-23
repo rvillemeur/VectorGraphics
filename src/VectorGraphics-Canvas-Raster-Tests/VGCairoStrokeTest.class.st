@@ -1,5 +1,5 @@
 "
-I hold the facts of unit 1.4: the stroke style a context carries, the caps, joins, dashes and miter limit a stroke is widened with, the tolerance a curve is flattened to and the antialiasing mode a fill is sampled with.
+I hold the facts: the stroke style a context carries, the caps, joins, dashes and miter limit a stroke is widened with, the tolerance a curve is flattened to and the antialiasing mode a fill is sampled with.
 
 Every number I assert is measured against live Cairo through Alexandrie, either in the test itself or in the conformance corpus, so a fact that Cairo changes fails here rather than drifting.
 "
@@ -718,12 +718,11 @@ VGCairoStrokeTest >> testTheAntialiasModeTravelsInsideTheSegments [
 
 { #category : 'tests' }
 VGCairoStrokeTest >> testTheDirectionOfASegmentIsItsDifferenceOverItsLengthForEveryPairOfTheSweep [
-	"The direction of a segment is the difference of its two points divided by the length of
-	 that difference, and nothing when the two points are the same one. Unit 3.15 rewrote the
-	 method to compute the two coordinates without allocating a point for the difference, so
-	 this holds the arithmetic to the formula it replaced over a deterministic sweep: the
-	 halves of both signs, a coordinate off Cairo's fixed grid, a point far from the origin and
-	 zero."
+	"The direction of a segment is the difference of its two points divided by the length of that
+	 difference, and nothing when the two points are the same one. The method computes the two
+	 coordinates without allocating a point for the difference, so this holds its arithmetic to the plain
+	 formula over a deterministic sweep: the halves of both signs, a coordinate off Cairo's fixed grid, a
+	 point far from the origin and zero."
 
 	| stroker sweep |
 	stroker := VGStroker
@@ -767,10 +766,10 @@ VGCairoStrokeTest >> testThePolygonSinkWritesTheDeviceCoordinatesOfTheVerticesIt
 
 { #category : 'tests' }
 VGCairoStrokeTest >> testThePolygonsOfAnOutlineAllWindTheSameWay [
-	"The outline is a union of overlapping polygons under the winding rule, so a polygon handed
-	 over the wrong way round would punch a hole in the stroke. The stroker normalises the
-	 winding, so the same polygon in either order gives the same edges. The polygon arrives as
-	 the coordinates of its vertices, two floats a vertex, which is what unit 3.15 changed it to."
+	"The outline is a union of overlapping polygons under the winding rule, so a polygon handed over the
+	 wrong way round would punch a hole in the stroke. The stroker normalises the winding, so the same
+	 polygon in either order gives the same edges. The polygon arrives as the coordinates of its
+	 vertices, two floats a vertex."
 
 	| stroker clockwise anticlockwise square |
 	stroker := VGStroker path: VGPath new state: VGCairoState new.

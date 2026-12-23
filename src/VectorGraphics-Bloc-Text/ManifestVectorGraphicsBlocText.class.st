@@ -26,11 +26,8 @@ Tags:
   configuration.
 
 `VectorGraphics-Bloc-FontEngine` is the one send that installs all of this at once;
-`FONT-PLAN.md`, kept in the PharoVulkan working directory beside this checkout, holds the
-measurements that chose this route over the FreeType one, and
+`doc/decisions/fonts-without-freetype.md` holds the measurements that chose this route over the FreeType one, and
 `doc/ARCHITECTURE.md` sections 8 to 10 hold the chain from a character to a glyph.
-
-
 "
 Class {
 	#name : 'ManifestVectorGraphicsBlocText',

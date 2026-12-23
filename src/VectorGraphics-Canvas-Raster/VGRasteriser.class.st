@@ -9,9 +9,8 @@ and a span adds the part of each pixel it really covers. So my error is bounded 
 and is nil in x, which is the same quantisation in y that Cairo's own scan converter uses.
 
 coverageRowsDo: is the whole of my interface: it answers, for each row the clip and the edges share,
-a Float64Array of coverage between zero and one and the device x the array starts at.
-One edge at a time against every sub-row is the obvious loop and not the fast one; unit 1.11 of the
-plan is where that is measured and attacked.
+a Float64Array of coverage between zero and one and the device x the array starts at. One edge at a
+time against every sub-row is the obvious loop and not the fast one.
 "
 Class {
 	#name : 'VGRasteriser',

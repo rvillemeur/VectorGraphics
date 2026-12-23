@@ -1,5 +1,5 @@
 "
-I hold the examples of the whole frame measurement: a window sized frame measured on the device, the same frame measured against the software path, and the census of what the device can draw of the frame unit 1.11 profiles.
+I hold the examples of the whole frame measurement: a window sized frame measured on the device, the same frame measured against the software path, and the census of what the device can draw of the reference frame.
 
 Each is one click from the browser and each rebuilds its object. The two benchmarks open a device, which costs tens of milliseconds, and the one that measures the software path draws an eight hundred by six hundred frame on the processor, which takes a second or two. The census opens no device at all.
 
@@ -41,11 +41,9 @@ VGFrameDeviceBenchmarkExamples class >> cardsFrameOnThisMachine [
 { #category : 'examples' }
 VGFrameDeviceBenchmarkExamples class >> referenceFrameOnThisMachine [
 	<sampleInstance>
-	"The frame unit 1.11 profiles, drawn whole on the device of this machine. Every one of its
-	 eighty eight entries is glyph blits and shaped clips, so until unit 2.7 the device drew none
-	 of it; it is the first real window frame the tiled path draws. The Benchmark tab names the
-	 tiles it touches and what the dispatch costs, and the Device frame tab shows the picture that
-	 came back."
+	"The reference frame, drawn whole on the device of this machine. Its entries are glyph blits and
+	 shaped clips, as in a real window. The Benchmark tab names the tiles it touches and what the
+	 dispatch costs, and the Device frame tab shows the picture that came back."
 	"The software side is left out, as it is on the cards frame: this frame on the processor takes
 	 three and a half seconds and the example is opened to see the device."
 
@@ -55,10 +53,10 @@ VGFrameDeviceBenchmarkExamples class >> referenceFrameOnThisMachine [
 { #category : 'examples' }
 VGFrameDeviceBenchmarkExamples class >> supportOfTheReferenceFrame [
 	<sampleInstance>
-	"What the tiled rasteriser can and cannot draw of the frame unit 1.11 profiles, entry by
-	 entry. The Reasons tab apportions the eighty eight entries of that frame and the pixels
-	 behind each refusal, and the Entries tab lists them in the order they were drawn.
-	 No device is opened: the frame is recorded on the software path and the entries are read."
+	"What the tiled rasteriser can and cannot draw of the reference frame, entry by entry. The Reasons
+	 tab apportions the eighty eight entries of that frame and the pixels behind each refusal, and the
+	 Entries tab lists them in the order they were drawn. No device is opened: the frame is recorded on
+	 the software path and the entries are read."
 
 	^ VGTiledFillSupportCensus onTheReferenceFrame
 ]

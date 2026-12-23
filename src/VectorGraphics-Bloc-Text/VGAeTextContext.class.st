@@ -5,7 +5,7 @@ Cairo's own text calls take a `cairo_scaled_font_t`. A `VGScaledFont` has no suc
 
 `ownTextFont` holds the adapter of the last font of this project posed on me, which is what my glyph and extent selectors then work from. It is nil while a real Alexandrie font is posed: that route never reads it.
 
-`VGCanvas` builds me for the surface it draws on. My superclass is left alone: substituting me for it at `AeCairoSurface >> newContext` was withdrawn in unit 4.6 of the font plan, because an extension that redefines an upstream method cannot leave that checkout clean.
+`VGCanvas` builds me for the surface it draws on. My superclass is left alone: I am not substituted for it at `AeCairoSurface >> newContext`, because an extension that redefines an upstream method cannot leave that checkout clean.
 "
 Class {
 	#name : 'VGAeTextContext',
@@ -32,7 +32,7 @@ VGAeTextContext class >> unownedNewFor: targetSurface [
 
 { #category : 'API - text' }
 VGAeTextContext >> appendGlyphsPath: aGlyphsArray length: aNumberOfGlyphs [
-	"The path site, which unit 4.4 of the font plan answers from our own outlines."
+	"The path site, answered from our own outlines."
 
 	^ self textFontToWorkFrom
 		  appendPathOfGlyphs: aGlyphsArray
@@ -56,17 +56,16 @@ VGAeTextContext >> fontExtentsThroughCairoInto: aFontExtents [
 
 { #category : 'API - text' }
 VGAeTextContext >> getFontExtentsInto: aFontExtents [
-	"The font extents site, which unit 4.5 of the font plan answers from hhea."
+	"The font extents site, answered from hhea."
 
 	^ self textFontToWorkFrom fontExtentsInto: aFontExtents onAeContext: self
 ]
 
 { #category : 'API - text' }
 VGAeTextContext >> getGlyphExtentsOf: aGlyphArray size: aNumberOfGlyphs into: aTextExtents [
-	"The measuring site, which unit 4.3 of the font plan answers from our own metrics. Until
-	 then a VGScaledFont has no method for it and the send fails naming our class and this
-	 selector, which says what is missing; nothing reaches the FFI call with a font it cannot
-	 marshal."
+	"The measuring site, answered from our own metrics. Until then a VGScaledFont has no method for it
+	 and the send fails naming our class and this selector, which says what is missing; nothing reaches
+	 the FFI call with a font it cannot marshal."
 
 	^ self textFontToWorkFrom
 		  glyphExtentsOf: aGlyphArray

@@ -207,10 +207,9 @@ VGFontManagerTest >> testAskingForADefaultFaceNoFamilyOfTheListCanGiveRefusesByN
 
 { #category : 'tests' }
 VGFontManagerTest >> testAskingForTheFaceOfARejectedFileSaysWhichFileAndWhy [
-	"A reader holds my rejected files since unit 3.3, so one of them can be handed back to me.
-	 The reader of 1.3 has already said no to those bytes, so I say so by name rather than
-	 letting the font parser run off the end of them, and rather than the cache's own
-	 KeyNotFound, which says nothing of the rejection."
+	"A reader holds my rejected files, so one of them can be handed back to me. The reader of 1.3 has
+	 already said no to those bytes, so I say so by name rather than letting the font parser run off the
+	 end of them, and rather than the cache's own KeyNotFound, which says nothing of the rejection."
 
 	| directory manager error |
 	directory := FileSystem memory root / 'fonts'.
@@ -255,9 +254,9 @@ VGFontManagerTest >> testDivingIntoARowOfTheStateViewOpensWhatTheRowIsAbout [
 
 { #category : 'tests' }
 VGFontManagerTest >> testTheCacheViewListsWhatAFaceReadAndTheFacesViewSaysWhichAreBuilt [
-	"The two tables that show the laziness of unit 3.4: the Faces tab marks the one entry
-	 something has drawn with, and the Cache tab lists the face itself, asking the face for what
-	 it parsed. A manager that has drawn with nothing offers no Cache tab at all."
+	"The two tables that show the laziness of a manager: the Faces tab marks the one entry something has
+	 drawn with, and the Cache tab lists the face itself, asking the face for what it parsed. A manager
+	 that has drawn with nothing offers no Cache tab at all."
 
 	| manager builder faceTable built cacheRows context |
 	manager := VGFontManager new.
@@ -348,10 +347,9 @@ VGFontManagerTest >> testTheEmbeddedFontsRegisterAsTwoFamiliesFoundByTheirAlexan
 
 { #category : 'tests' }
 VGFontManagerTest >> testTheFaceLookupReachesTheCacheRatherThanTheEmptyInheritedIndex [
-	"The whole route a consumer takes: a family and Alexandrie's three category objects in, the
-	 face out. It reaches the catalogue's index and then my cache, not the slot upstream keeps
-	 its index in, which stays empty — a lookup through that slot would answer the absent block
-	 for every family I hold. Until unit 3.4 it stopped at the cache and signalled KeyNotFound."
+	"The whole route a consumer takes: a family and Alexandrie's three category objects in, the face out.
+	 It reaches the catalogue's index and then my cache, not the slot upstream keeps its index in, which
+	 stays empty — a lookup through that slot would answer the absent block for every family I hold."
 
 	| manager entry face |
 	manager := VGFontManager new.

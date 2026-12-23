@@ -3,8 +3,7 @@ I am a Vulkan backend that refuses to touch host pixels. pixelsOf: and write:int
 than answering, so a frame drawn through me proves it never read a surface into host memory nor
 wrote one back.
 
-The gate of unit 7.3b uses me for the path that ends on the device, where those two copies are
-exactly what the unit removes.
+The gate on the path that ends on the device uses me, because that path must pay neither copy.
 "
 Class {
 	#name : 'VGHostPixelRefusingBackendStub',

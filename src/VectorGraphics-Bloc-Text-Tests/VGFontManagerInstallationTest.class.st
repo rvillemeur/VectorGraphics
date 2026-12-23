@@ -3,7 +3,7 @@ I test the one piece of class-side state this project owns: whether the font man
 
 Installing is a global act. `AeFontManager class` keeps its manager in a class slot, and every consumer of a face reaches it through `AeFontManager globalInstance`, so a test that installs changes what the whole image draws with. I remember both slots in `setUp` — upstream's and ours — and write them back in `tearDown`, whatever the test did in between. That is why these tests live in a class of their own rather than in `VGFontManagerTest`, whose tests own nothing outside the manager they build.
 
-Unit 3.5 of the font plan. The mechanism I test is temporary: 5.1 turns the installation on for the whole image, and 5.2 deletes it along with me.
+The mechanism I test is temporary: 5.1 turns the installation on for the whole image, and 5.2 deletes it along with me.
 "
 Class {
 	#name : 'VGFontManagerInstallationTest',
@@ -21,12 +21,11 @@ Class {
 
 { #category : 'running' }
 VGFontManagerInstallationTest >> setUp [
-	"Remember all three slots, and the three class variables of FontFamily an installation writes,
-	 before a test writes any of them. The dictionary of families is copied, since a test that
-	 registers a family would otherwise fill the very object tearDown puts back.
-	 The shared manager is remembered as well as the installed one: a test that forgets it would
-	 otherwise leave the next reader of fonts in this image to scan the machine again, which is
-	 116 ms and the cost unit 3.11 removed."
+	"Remember all three slots, and the three class variables of FontFamily an installation writes, before
+	 a test writes any of them. The dictionary of families is copied, since a test that registers a
+	 family would otherwise fill the very object tearDown puts back. The shared manager is remembered as
+	 well as the installed one: a test that forgets it would otherwise leave the next reader of fonts in
+	 this image to scan the machine again, which costs more than drawing a frame."
 
 	super setUp.
 	previousGlobalInstance := VGFontManager managerUpstreamHolds.
@@ -62,11 +61,9 @@ VGFontManagerInstallationTest >> tearDown [
 { #category : 'tests' }
 VGFontManagerInstallationTest >> testAFamilyNobodyHoldsFallsBackOnTheDefaultFaceOfTheManagerPosed [
 	"A text names a family no manager holds, and a frame that raises inside the renderer loses the
-	 window, so the fallback has to be a face that can draw. BAFontConverter >> faceFor: asks the
-	 manager posed for the image and falls back on its default face, which is why installGlobally
-	 poses a manager whose default face is set. Until unit 5.2 of the font plan the fallback was
-	 made twice: a second time by VGFontFace class >> bytesForFamilyName:styleName:, which read
-	 the bundled font when the registry could not name the family. That bridge is gone, so this
+	 window, so the fallback has to be a face that can draw. BAFontConverter >> faceFor: asks the manager
+	 posed for the image and falls back on its default face, which is why installGlobally poses a manager
+	 whose default face is set. The fallback is made there and nowhere else. That bridge is gone, so this
 	 test is the one place the fallback is stated."
 
 	| font face |
@@ -256,12 +253,10 @@ VGFontManagerInstallationTest >> testTheUpstreamSlotIsReadAndWrittenWithoutEverB
 
 { #category : 'tests' }
 VGFontManagerInstallationTest >> testTwoPosesSeeTheSameManagerAndNotAScanEach [
-	"Reproduces a defect unit 3.10 measured: posing the faces of this project built a manager
-	 every time, and building one meets every font this machine has installed — 116 ms, which
-	 was 86 per cent of what drawing the reference frame cost. The manager the pose installs is
-	 one object for the image, so two poses answer the same one.
-	 Identity is the whole assertion: a scan can only be reached by building a manager, so two
-	 poses that answer one object have scanned once."
+	"Posing the faces of this project builds no second manager: building one meets every font this
+	 machine has installed, which costs more than drawing a frame. The manager the pose installs is one
+	 object for the image, so two poses answer the same one. Identity is the whole assertion: a scan can
+	 only be reached by building a manager, so two poses that answer one object have scanned once."
 
 	| first second |
 	first := VGFontManager poseFacesOfThisProject: true during: [

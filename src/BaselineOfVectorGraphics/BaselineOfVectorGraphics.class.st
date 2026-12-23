@@ -15,18 +15,16 @@ Class {
 { #category : 'baselines' }
 BaselineOfVectorGraphics >> baseline: spec [
 	<baseline>
-	"The load declaration of this project, in seven parts so that no one method holds a block
-	 per package: the external projects a layer needs, the rasteriser's own twelve packages,
-	 the three backends above it, the font engine above the Bloc renderer, the corpus and the
-	 benchmarks beside them, the documentation that draws the architecture, and the groups.
-	 The default group is the rasteriser and the canvas, which is three packages since the
-	 split of 2026-11. The Bloc renderer is a group of its own because this project is
-	 Alexandrie's replacement inside Bloc, not a part of Bloc: loading the default group must
-	 work in an image where no Bloc class exists, and VGRenderer is a subclass of BARenderer.
-	 VGArchitectureTest holds both halves of that.
-	 The font engine is a group apart again: it writes the slots that decide what every space
-	 of the image draws with, which loading a renderer must not do on its own.
-	 The documentation is a group apart for a third reason: it draws the architecture rather
+	"The load declaration of this project, in seven parts so that no one method holds a block per
+	 package: the external projects a layer needs, the rasteriser's own twelve packages, the three
+	 backends above it, the font engine above the Bloc renderer, the corpus and the benchmarks beside
+	 them, the documentation that draws the architecture, and the groups. The default group is the
+	 rasteriser and the canvas, which is four packages. The Bloc renderer is a group of its own because
+	 this project is Alexandrie's replacement inside Bloc, not a part of Bloc: loading the default group
+	 must work in an image where no Bloc class exists, and VGRenderer is a subclass of BARenderer.
+	 VGArchitectureTest holds both halves of that. The font engine is a group apart again: it writes the
+	 slots that decide what every space of the image draws with, which loading a renderer must not do on
+	 its own. The documentation is a group apart for a third reason: it draws the architecture rather
 	 than taking part in it, so nobody who loads the rasteriser pays for ArchDoc or Roassal."
 
 	spec for: #common do: [
@@ -41,47 +39,38 @@ BaselineOfVectorGraphics >> baseline: spec [
 
 { #category : 'baseline' }
 BaselineOfVectorGraphics >> declareBackendPackagesOn: spec [
-	"The backends above the rasteriser: the canvas, which is three packages since the split of
-	 2026-11 and four since unit 1 of FONTS-LOAD-PLAN, the Bloc renderer that replaces Alexandrie's canvas, and the Vulkan device
-	 path. Each names every package it really depends on, and not only the nearest one that would
-	 drag the rest in: VGArchitectureTest holds this declaration against the references the code
-	 makes.
-	 The canvas is a chain. The font layer is a leaf, so it names the font reader and nothing
-	 else of this project. The geometry is a leaf too, and names nothing at all: the two
-	 methods of a path that read the renderer''s segments are extensions the renderer owns,
-	 so the cairo route of the fonts group loads a path with no canvas behind it. The
-	 renderer requires the geometry all the same, because those two extension methods cannot
-	 load before the class they extend; the dependency table cannot state that edge, which
-	 reads the classes a method names rather than the class it is installed on. The canvas
-	 names the renderer, the font layer and the geometry. The
-	 renderer names no package of this project: it read the canvas back four times until unit 8
-	 of the split removed those references, so the canvas has no cycle of its own and no edge of it
-	 is left out here. One edge is still left out, the canvas examples on the canvas tests, which
-	 is the cycle the mirror packages make: the tests build their subject from an example and an
-	 example of the architecture table reads the test class that holds it. VGArchitectureTest
-	 class >> edgesTheBaselineCannotDeclare holds that edge, since a pair declared both ways has
-	 no load order.
-	 Each of the four has its own examples and tests package, declared from the references each
-	 one makes. The tests of the canvas require the tests of the renderer, which is an edge
-	 between two test packages this project already allows elsewhere: the canvas tests draw a
-	 frame through the backend fixture.
-	 The Bloc renderer names the canvas, the rasteriser and the reference scan. Since unit 3 of
-	 FONTS-LOAD-PLAN it names nothing of the cairo route, and requires the package holding that
-	 route for the superclass of VGCanvas alone, an edge the dependency table cannot state. The
-	 Bloc examples and the Bloc tests name the font reader since unit 3.7, where a catalogue
-	 entry is what a run of text is shaped from; the Bloc tests name the cairo route and both of
-	 its mirror packages as well. The Bloc examples name the canvas and the geometry
-	 since 2026-12-21, where VGShapedRun joined them: a run shaped by HarfBuzz and drawn
-	 by the rasteriser of this project names VGCairoImageSurface, VGCairoSurfaceFormat
-	 and VGCairoMatrix. It sits there rather than on the cairo route, whose group loads
-	 that route with no part of the canvas behind it. The Bloc tests also require the
-	 canvas tests, which the dependency
-	 table cannot state: VGBlocExamplesTest subclasses VGCairoExamplesTest and names it nowhere
-	 in a method.
-	 The Vulkan packages are declared from a scan of their Tonel files, because they are not
-	 loaded in any image this project is developed in: they name the canvas and the renderer, the
-	 Vulkan tests name both test packages of those two, and no class of the font layer.
-	 The corpus and the benchmark harness are declared by declareSupportPackagesOn:."
+	"The backends above the rasteriser: the canvas, which is four packages, the Bloc renderer that
+	 replaces Alexandrie's canvas, and the Vulkan device path. Each names every package it really depends
+	 on, and not only the nearest one that would drag the rest in: VGArchitectureTest holds this
+	 declaration against the references the code makes. The canvas is a chain. The font layer is a leaf,
+	 so it names the font reader and nothing else of this project. The geometry is a leaf too, and names
+	 nothing at all: the two methods of a path that read the renderer''s segments are extensions the
+	 renderer owns, so the cairo route of the fonts group loads a path with no canvas behind it. The
+	 renderer requires the geometry all the same, because those two extension methods cannot load before
+	 the class they extend; the dependency table cannot state that edge, which reads the classes a method
+	 names rather than the class it is installed on. The canvas names the renderer, the font layer and
+	 the geometry. The renderer names no package of this project, so the canvas has no cycle of its own
+	 and no edge of it is left out here. One edge is still left out, the canvas examples on the canvas
+	 tests, which is the cycle the mirror packages make: the tests build their subject from an example
+	 and an example of the architecture table reads the test class that holds it. VGArchitectureTest
+	 class >> edgesTheBaselineCannotDeclare holds that edge, since a pair declared both ways has no load
+	 order. Each of the four has its own examples and tests package, declared from the references each
+	 one makes. The tests of the canvas require the tests of the renderer, which is an edge between two
+	 test packages this project already allows elsewhere: the canvas tests draw a frame through the
+	 backend fixture. The Bloc renderer names the canvas, the rasteriser and the reference scan. It names
+	 nothing of the cairo route, and requires the package holding that route for the superclass of
+	 VGCanvas alone, an edge the dependency table cannot state. The Bloc examples and the Bloc tests name
+	 the font reader, because a catalogue entry is what a run of text is shaped from; the Bloc tests name
+	 the cairo route and both of its mirror packages as well. The Bloc examples name the canvas and the
+	 geometry, because of VGShapedRun: a run shaped by HarfBuzz and drawn by the rasteriser of this
+	 project names VGCairoImageSurface, VGCairoSurfaceFormat and VGCairoMatrix. It sits there rather than
+	 on the cairo route, whose group loads that route with no part of the canvas behind it. The Bloc
+	 tests also require the canvas tests, which the dependency table cannot state: VGBlocExamplesTest
+	 subclasses VGCairoExamplesTest and names it nowhere in a method. The Vulkan packages are declared
+	 from a scan of their Tonel files, because they are not loaded in any image this project is developed
+	 in: they name the canvas and the renderer, the Vulkan tests name both test packages of those two,
+	 and no class of the font layer. The corpus and the benchmark harness are declared by
+	 declareSupportPackagesOn:."
 
 	spec
 		package: 'VectorGraphics-Canvas-Fonts'
@@ -280,29 +269,23 @@ BaselineOfVectorGraphics >> declareExternalProjectsOn: spec [
 
 { #category : 'baselines' }
 BaselineOfVectorGraphics >> declareFontEnginePackagesOn: spec [
-	"The cairo text route and the engine that poses it, in six packages above the Bloc
-	 renderer. The route is VectorGraphics-Bloc-Text: the canvas that answers a scaled
-	 font of ours, the font manager, and the cairo canvas, offscreen, renderer, context
-	 and font that draw text with them. VectorGraphics-Bloc requires it, because VGCanvas
-	 has its superclass there, so the software canvas and the cairo route share one
-	 reading of the fonts.
-	 The engine is VectorGraphics-Bloc-FontEngine, one class and the hook that installs
-	 it. It is apart from the route because it does the one thing loading a renderer must
-	 not do: write the renderer slot of Bloc and the font manager slot of upstream, which
-	 changes what every space of the image draws with. A reader who wants the renderer
-	 and no such change loads the bloc group, which brings the route and poses nothing;
-	 one who wants the change loads the fonts group. Unit 3 of FONTS-LOAD-PLAN split the
-	 two: while the hook sat on the package holding the route, every image that loaded
-	 the software canvas posed the cairo renderer as well.
-	 The postLoadDoIt: is what makes the fonts group transparent: Metacello sends it to me
-	 once the package of the engine is in, and the route is posed before the load returns.
-	 It is attached to the package rather than to the group, so it runs once however the
-	 package arrives.
-	 The route names the external Bloc project, because its canvases subclass the canvas
-	 of Alexandrie. The tests of both name the font layer of the canvas, and the tests of
-	 the engine require the canvas test package, which the dependency table cannot state:
-	 VGFontEngineExamplesTest subclasses VGCairoExamplesTest and names it nowhere in a
-	 method."
+	"The cairo text route and the engine that poses it, in six packages above the Bloc renderer. The
+	 route is VectorGraphics-Bloc-Text: the canvas that answers a scaled font of ours, the font manager,
+	 and the cairo canvas, offscreen, renderer, context and font that draw text with them.
+	 VectorGraphics-Bloc requires it, because VGCanvas has its superclass there, so the software canvas
+	 and the cairo route share one reading of the fonts. The engine is VectorGraphics-Bloc-FontEngine,
+	 one class and the hook that installs it. It is apart from the route because it does the one thing
+	 loading a renderer must not do: write the renderer slot of Bloc and the font manager slot of
+	 upstream, which changes what every space of the image draws with. A reader who wants the renderer
+	 and no such change loads the bloc group, which brings the route and poses nothing; one who wants the
+	 change loads the fonts group. Were the hook on the package holding the route, every image that loads
+	 the software canvas would pose the cairo renderer as well. The postLoadDoIt: is what makes the fonts
+	 group transparent: Metacello sends it to me once the package of the engine is in, and the route is
+	 posed before the load returns. It is attached to the package rather than to the group, so it runs
+	 once however the package arrives. The route names the external Bloc project, because its canvases
+	 subclass the canvas of Alexandrie. The tests of both name the font layer of the canvas, and the
+	 tests of the engine require the canvas test package, which the dependency table cannot state:
+	 VGFontEngineExamplesTest subclasses VGCairoExamplesTest and names it nowhere in a method."
 
 	spec
 		package: 'VectorGraphics-Bloc-Text'
@@ -342,44 +325,37 @@ BaselineOfVectorGraphics >> declareFontEnginePackagesOn: spec [
 
 { #category : 'baselines' }
 BaselineOfVectorGraphics >> declareGroupsOn: spec [
-	"One group per layer, and a default group of the rasteriser and the canvas. A layer above
-	 them is opt-in: 'bloc' is the renderer that replaces Alexandrie's canvas inside Bloc,
-	 'vulkan' the device backend.
-	 The rasteriser is four groups of its own since the split, so a user can take the font
-	 reader with no scan-line rasteriser, or the rasteriser with no font code: 'paths',
-	 'engine', 'truetype' and 'text', with 'core' their union plus the front page. 'core' keeps
-	 the name every existing loader uses, so loading it still brings the whole rasteriser.
-	 The canvas is four groups of its own, three since the split of 2026-11 and the path
-	 geometry since unit 1 of FONTS-LOAD-PLAN, for the same reason:
-	 'canvas' is the canvas API and, through its requires, the renderer and the font layer below
-	 it; 'canvas-raster' is the scan-line renderer of a display list, which needs no device, no
-	 library and no window; 'canvas-fonts' is the font and glyph layer, a leaf above the font
-	 reader; 'canvas-geometry' is a path, its subpaths, the builder that records one and the matrix a
-	 point is mapped by, which the cairo route of 'fonts' loads with no canvas behind it.
-	 'fonts' is that route: the reader, the font layer, the geometry, the reference scan and the
-	 package whose postLoadDoIt poses the route in Bloc. It names no canvas group since unit 4
-	 of FONTS-LOAD-PLAN, because no part of the canvas is on the route; it loads 'bloc-text' all
-	 the same, through the requires of the engine package. 'default' names the four one by one
-	 rather than 'canvas' alone, so what it loads
-	 is read from the group list and not from a chain of requires.
-	 The examples and the tests of each layer are a group of their own, because the
-	 project-wide 'examples' and 'tests' groups span every layer: asking for them fetches
-	 Bloc and wants PharoVulkan, which a user of the canvas alone wants neither of. The
-	 two project-wide groups are declared as the union of the layer groups, so a layer that
-	 gains a package is in both at once. VectorGraphics-Tests needs no group of its own: every
-	 layer's test package requires it, so it arrives with whichever tests are asked for.
-	 'bloc' and 'vulkan' name 'core' as well as their own package, because before the split the
-	 whole rasteriser arrived through the canvas's requires and loading a backend must keep
-	 bringing it: the backend itself names only the font reader.
-	 'dev' is the group to work on this project from: the default stack, the tests of those
-	 same layers, and MuTalk. It names the test groups one by one rather than the
-	 project-wide 'tests' group, so that it still loads in a plain Pharo image.
-	 'conformance' is the corpus the backends are compared against, 'benchmarks' the
-	 harness that measures them, and 'reflection' the scan that answers which classes of
-	 another project a package names. None of the three holds a TestCase, and each is a group
-	 of its own so that it loads with no test package at all. 'reflection' is in no group
-	 above it: the test packages and the Bloc renderer that read the scan require it, so it
-	
+	"One group per layer, and a default group of the rasteriser and the canvas. A layer above them is
+	 opt-in: 'bloc' is the renderer that replaces Alexandrie's canvas inside Bloc, 'vulkan' the device
+	 backend. The rasteriser is four groups of its own, so a user can take the font reader with no
+	 scan-line rasteriser, or the rasteriser with no font code: 'paths', 'engine', 'truetype' and 'text',
+	 with 'core' their union plus the front page. 'core' keeps the name every existing loader uses, so
+	 loading it still brings the whole rasteriser. The canvas is four groups of its own, for the same
+	 reason: 'canvas' is the canvas API and, through its requires, the renderer and the font layer below
+	 it; 'canvas-raster' is the scan-line renderer of a display list, which needs no device, no library
+	 and no window; 'canvas-fonts' is the font and glyph layer, a leaf above the font reader;
+	 'canvas-geometry' is a path, its subpaths, the builder that records one and the matrix a point is
+	 mapped by, which the cairo route of 'fonts' loads with no canvas behind it. 'fonts' is that route:
+	 the reader, the font layer, the geometry, the reference scan and the package whose postLoadDoIt
+	 poses the route in Bloc. It names no canvas group, because no part of the canvas is on the route; it
+	 loads 'bloc-text' all the same, through the requires of the engine package. 'default' names the four
+	 one by one rather than 'canvas' alone, so what it loads is read from the group list and not from a
+	 chain of requires. The examples and the tests of each layer are a group of their own, because the
+	 project-wide 'examples' and 'tests' groups span every layer: asking for them fetches Bloc and wants
+	 PharoVulkan, which a user of the canvas alone wants neither of. The two project-wide groups are
+	 declared as the union of the layer groups, so a layer that gains a package is in both at once.
+	 VectorGraphics-Tests needs no group of its own: every layer's test package requires it, so it
+	 arrives with whichever tests are asked for. 'bloc' and 'vulkan' name 'core' as well as their own
+	 package, because before the split the whole rasteriser arrived through the canvas's requires and
+	 loading a backend must keep bringing it: the backend itself names only the font reader. 'dev' is the
+	 group to work on this project from: the default stack, the tests of those same layers, and MuTalk.
+	 It names the test groups one by one rather than the project-wide 'tests' group, so that it still
+	 loads in a plain Pharo image. 'conformance' is the corpus the backends are compared against,
+	 'benchmarks' the harness that measures them, and 'reflection' the scan that answers which classes of
+	 another project a package names. None of the three holds a TestCase, and each is a group of its own
+	 so that it loads with no test package at all. 'reflection' is in no group above it: the test
+	 packages and the Bloc renderer that read the scan require it, so it
+
 	 'documentation' is the picture of this project rather than a part of it: it is in no group
 	 above 'examples' and 'tests', and the default group does not name it, so loading the
 	 rasteriser brings neither ArchDoc nor Roassal. 'dev' leaves it out for the same reason:
@@ -513,22 +489,17 @@ BaselineOfVectorGraphics >> declareRasteriserPackagesOn: spec [
 
 { #category : 'baselines' }
 BaselineOfVectorGraphics >> declareSupportPackagesOn: spec [
-	"The three packages that hold neither a layer nor a suite: the corpus every backend is
-	 compared against, the harness that measures a frame through each of them, and the
-	 reference scan that answers which classes of another project a package names. The first
-	 two lived in a -Tests package until the review of 2026-11, which made an examples package
-	 depend on a test package; none of the three holds a TestCase, and each is a group of its
-	 own so that it loads with no suite in the image.
-	 The scan is a leaf: it reads compiled methods and the literals they hold, so it names no
-	 package of this project and every layer may ask it. It left VectorGraphics-Canvas in unit
-	 2 of FONTS-LOAD-PLAN, because the cairo route reads it through VGFontCanvas and must not
-	 load the canvas to do so.
-	 The corpus names VectorGraphics-TrueType since unit 5.2 of the font plan: the experiments
-	 ported from Alexandrie read their font out of this project's own catalogue, where they
-	 read it out of the global FreeType font manager before.
-	 The corpus draws text, so it names the font layer of the canvas as well as the canvas and
-	 its renderer. The harness names no font class: it measures a frame of the corpus through a
-	 backend."
+	"The three packages that hold neither a layer nor a suite: the corpus every backend is compared
+	 against, the harness that measures a frame through each of them, and the reference scan that answers
+	 which classes of another project a package names. An examples package opens the first two, so they
+	 may not sit in a test package; none of the three holds a TestCase, and each is a group of its own so
+	 that it loads with no suite in the image. The scan is a leaf: it reads compiled methods and the
+	 literals they hold, so it names no package of this project and every layer may ask it. It is apart
+	 from VectorGraphics-Canvas because the cairo route reads it through VGFontCanvas and must not load
+	 the canvas to do so. The corpus names VectorGraphics-TrueType: the experiments ported from
+	 Alexandrie read their font out of this project's own catalogue. The corpus draws text, so it names
+	 the font layer of the canvas as well as the canvas and its renderer. The harness names no font
+	 class: it measures a frame of the corpus through a backend."
 
 	spec
 		package: 'VectorGraphics-Reflection';

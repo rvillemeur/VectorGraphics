@@ -1,5 +1,5 @@
 "
-The parity floor of unit 3.13: what recording the reference frame costs on my side and on Cairo's, with one part of the frame left out at a time. One row a variant an extent, each holding the floor of every drawing phase on both kits.
+The parity floor: what recording the reference frame costs on my side and on Cairo's, with one part of the frame left out at a time. One row a variant an extent, each holding the floor of every drawing phase on both kits.
 
 Nothing here touches a device. The question is what the display list costs to build against what Cairo costs to draw, and a GPU answers neither half of it.
 
@@ -30,8 +30,8 @@ VGFrameRecordComparison class >> defaultPasses [
 
 { #category : 'instance creation' }
 VGFrameRecordComparison class >> overTheReferenceVariants [
-	"The whole budget of unit 3.13: every variant at both extents a frame of this project is
-	 measured at, over the default passes."
+	"The whole budget: every variant at both extents a frame of this project is measured at, over the
+	 default passes."
 	^ self
 		  overVariants: self variantNames
 		  extents: VGFrameDeviceBenchmark extentsOfItsCensus
@@ -75,8 +75,8 @@ VGFrameRecordComparison class >> variantNames [
 
 { #category : 'accessing' }
 VGFrameRecordComparison >> dearestPartRow [
-	"The variant whose missing part costs my recording the most, which is where a lever would
-	 go if unit 3.13 found one worth pulling."
+	"The variant whose missing part costs my recording the most, which is where a lever would go if one
+	 is worth pulling."
 	^ (rows reject: [ :each | each ourPartCost isNil ]) detectMax: [ :each |
 		  each ourPartCost ]
 ]
@@ -144,9 +144,9 @@ VGFrameRecordComparison >> printOn: aStream [
 
 { #category : 'reporting' }
 VGFrameRecordComparison >> reportRows [
-	"The verdict of unit 3.13: what the whole frame costs each side at each extent, the layout
-	 both of them pay, and the part of the frame my recording pays the most for. Empty before
-	 the comparison has run, which is what its views are gated on."
+	"The verdict: what the whole frame costs each side at each extent, the layout both of them pay, and
+	 the part of the frame my recording pays the most for. Empty before the comparison has run, which is
+	 what its views are gated on."
 	| built |
 	self hasRun ifFalse: [ ^ #(  ) ].
 	built := OrderedCollection new.

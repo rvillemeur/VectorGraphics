@@ -194,10 +194,9 @@ VGAlexandrieCorpusTest >> testEveryExperimentHasOneDerivedCopyAndNoMore [
 
 { #category : 'tests - coverage' }
 VGAlexandrieCorpusTest >> testEveryExperimentIsPortable [
-	"Every experiment of the corpus names only classes the replacement has a counterpart for, so
-	 every one of them has a derived copy that runs. The font facade of unit 1.13 closed the last
-	 five; whether a copy then matches Cairo is a separate question, held by
-	 #testEveryCaseThatDrawsMatchesCairo."
+	"Every experiment of the corpus names only classes the replacement has a counterpart for, so every
+	 one of them has a derived copy that runs. Whether a copy then matches Cairo is a separate question,
+	 held by #testEveryCaseThatDrawsMatchesCairo."
 
 	| blocked |
 	self skipWithoutTheExperiments ifTrue: [ ^ self skip ].

@@ -1,6 +1,6 @@
 "
-I hold the examples of VGStrokeRecordBudget: the readings unit 3.15 chooses its lever on.
-Running one takes seconds and opens no device.
+I hold the examples of VGStrokeRecordBudget: the readings a lever is chosen on. Running one takes
+seconds and opens no device.
 "
 Class {
 	#name : 'VGStrokeRecordBudgetExamples',

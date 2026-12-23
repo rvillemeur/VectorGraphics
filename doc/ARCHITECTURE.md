@@ -19,20 +19,19 @@ font code or back. `VGArchitectureTest class >> allowedDependencies` states ever
 tests hold the statement against what the code really names. Sections 12 and 13 span all four, and
 section 14 says where the same facts are drawn from the code itself.
 
-The canvas above them — `VectorGraphics-Canvas`, `VectorGraphics-Canvas-Raster` and
-`VectorGraphics-Canvas-Fonts`, which stand in for the Cairo layer — is not described here. Each of
-the three carries a package comment naming its tags and its entry points, and
-`CANVAS-SPLIT-PLAN.md` holds why they are three packages and what may name what between them.
+The layers above them — the canvas that stands in for Cairo, the Bloc backend and the Vulkan
+backend — are described in section 15, at the altitude of what each part owns. Each of their packages
+carries a comment naming its tags and its entry points, and `doc/decisions/` holds the reasons.
 
 ## 1. Coordinate spaces — `VectorGraphics-Engine`
 
-There are two, and only one conversion between them.
+There are two, and the engine reads them as the same.
 
 - **Device space** is pixels of the target `Form`, x to the right and y down, which is what every
   buffer and every clip rectangle is indexed in.
-- **Path space** is what a caller draws in. `geometryTransformation:` holds the map from it to
-  device space, and a nil transformation means the two are the same: `VectorCanvas class >> onForm:`
-  takes that case, so coordinates are pixel-direct unless a transformation is installed.
+- **Path space** is what a caller draws in. The engine applies no map between the two:
+  `VectorEngineAbstract >> geometryTransformation:` is empty, so coordinates are pixel-direct. A
+  caller that wants a transformation applies it to its points before it calls the engine.
 
 A drawing method is prefixed for which space its arguments are read in: `abs_` takes absolute path
 coordinates, `rel_` takes an offset from the current point. Both match the SVG letters of the same
@@ -164,15 +163,9 @@ pixel in each buffer unless the engine is replaced by hand.
 any clipping. It is valid only straight after the drawing. The name is the one the Cuis port used,
 where a morph stored that box as its own bounds; here it is simply the box a drawing touched.
 
-An engine once carried a second feature from that port: a buffer of morph ids, written one entry
-per painted pixel. A hit test read it back, so a morph with an irregular outline was hit tested
-against what it really painted rather than against its bounds, and a clipping morph was named the
-same way, so a child could be clipped to a parent of any shape. All of it was removed. The setter
-asked the morph for a morphId and **nothing in a Pharo image answers that**, so the buffer stayed
-all zero and the hit test never found anything, while every painted pixel paid for it: one buffer
-write in each of the eight blend methods, and one buffer read in the guard of every blend loop.
-`doc/DEFECTS.md` records the decision, and
-`VectorEngineAbstractTest >> testTheEngineKeepsNoMorphIdentityState` fails if the state comes back.
+The engine keeps no morph identity, although the Cuis original does: nothing in a Pharo image answers
+the id it asks a morph for, and the buffer would cost every painted pixel a write.
+`VectorEngineAbstractTest >> testTheEngineKeepsNoMorphIdentityState` holds that.
 
 `setClipRect:` is in device coordinates and its convention is worth stating once: the rectangle
 includes its left and top and excludes its right and bottom, so `clipRect:` keeps
@@ -286,7 +279,7 @@ rebuilds its subject every call.
 | View | Example that feeds it | Shows |
 |---|---|---|
 | `VectorEnginePixel >> inspectorBuffers:` | `VectorCanvasExamples class >> engineDuringAFillPath` | both buffers during a path, counted rather than described |
-| `VectorEngineAbstract >> inspectorPathState:` | the same example | the path state, the two morph ids and the bounds of the last drawing |
+| `VectorEngineAbstract >> inspectorPathState:` | the same example | the path state and the bounds of the last drawing |
 | `VectorCanvas >> inspectorTarget:` | `VectorCanvasExamples class >> canvasAfterADrawing` | the target form, which engine draws and which measures |
 | `VectorEngineBoundsFinder >> inspectorMeasurement:` | `VectorCanvasExamples class >> boundsFinderAfterMeasuringATriangle` | the box measured, the margins mirrored from the painting engine, and that nothing was painted and no buffer allocated |
 | `TTGlyph >> inspectorContours:` | `TrueTypeExamples class >> glyphWithContours` | each contour, with its straight segments and its quadratic Béziers counted by the drawing rule itself |
@@ -328,3 +321,43 @@ class-side `archDocEntryPoints` on its manifest, and the documentation package t
 The group is not loaded by the default one, and nothing of this project names it, so the pictures
 cost nothing to an image that does not ask for them. The `Reading the font route` section of
 `README.md` says what each tab shows and where the declarations live.
+
+## 15. The layers above — canvas, Bloc and Vulkan
+
+### The canvas
+
+`VGCairoImageSurface` and `VGCairoContext` answer the selectors of `AeCairoImageSurface` and
+`AeCairoContext`. Their prefix says what they stand in for: Cairo.
+
+A surface owns a `VGDisplayList`, and every context drawing on it records there, so two contexts on
+one surface draw in the order their calls were made. A context never rasterises. A backend drains the
+list through `drainInto:`: `VGSoftwareBackend` rasterises it with the engine of sections 1 to 7,
+`VGVulkanBackend` fills it on the device. When the device fails, the same list is replayed on the
+software backend, for the whole frame.
+
+| Package | Owns |
+|---|---|
+| `VectorGraphics-Canvas` | The surface, the context, the display list and the paints. Calls no renderer |
+| `VectorGraphics-Canvas-Geometry` | `VGPath` and `VGCairoMatrix`. Depends on nothing |
+| `VectorGraphics-Canvas-Fonts` | A face at a size, its glyph atlas and the extents. Needs no renderer |
+| `VectorGraphics-Canvas-Raster` | The software backend, the stroker, the mesh and the blur |
+| `VectorGraphics-Reflection` | `VGCairoReferenceScanner`, which reads what a package really names |
+
+### The Bloc backend
+
+`VGRenderer` is a `BARenderer`; a user picks it with `BlHostRenderer preferableClass: VGRenderer`.
+`VGCanvas` is an `AeCanvas` that overrides the methods building a backend object. Its superclass
+`VGFontCanvas`, in `VectorGraphics-Bloc-Text`, knows how a glyph is drawn, and `VGAeCanvas` is the
+sibling that draws the same glyphs on real Cairo.
+
+`VGFontManager` answers Bloc's fonts with no FreeType. `VGFontEngine install` poses it, and
+`VGFontEngine uninstall` gives the image back.
+
+Bloc measures a paragraph during layout, before any frame exists. The canvas answering those
+measurements is `VGOffscreen instance textMeasurer`.
+
+### The Vulkan backend
+
+The display list is binned into tiles and filled by a SPIR-V kernel compiled through PharoVulkan. By
+default the pixels are read back into the surface. `VGVulkanPresentHost` is the opt-in route that
+shows them from the device, with no read-back.

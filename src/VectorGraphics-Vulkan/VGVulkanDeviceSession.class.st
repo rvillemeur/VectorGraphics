@@ -1,5 +1,5 @@
 "
-The device this image draws on, held for as long as the image runs. A Vulkan compute context costs 37 to 52 ms to open, a prepared kernel another 1.8 ms and the frame buffers half a millisecond more, and none of that depends on the frame: `default` answers the one session, `contextOrNil` the one context it opened (nil, with `unavailableReason` set, where no device computes), and `dispatchForTileExtent:` a VGTiledFillDispatch that keeps its kernel, its pipeline and its buffers between frames. `release` destroys all of it in the order Vulkan asks for and leaves the next ask to probe again, which is what a test of the lifetime and a machine whose driver has gone need. I hold a device and never a backend: unit 2.0's rule is that selection decides a backend class and hands out no instance, so `VGVulkanBackend` asks me for the device of each frame and is still built one a surface.
+The device this image draws on, held for as long as the image runs. A Vulkan compute context costs 37 to 52 ms to open, a prepared kernel another 1.8 ms and the frame buffers half a millisecond more, and none of that depends on the frame: `default` answers the one session, `contextOrNil` the one context it opened (nil, with `unavailableReason` set, where no device computes), and `dispatchForTileExtent:` a VGTiledFillDispatch that keeps its kernel, its pipeline and its buffers between frames. `release` destroys all of it in the order Vulkan asks for and leaves the next ask to probe again, which is what a test of the lifetime and a machine whose driver has gone need. I hold a device and never a backend: selection decides a backend class and hands out no instance, so `VGVulkanBackend` asks me for the device of each frame and is still built one a surface.
 "
 Class {
 	#name : 'VGVulkanDeviceSession',
@@ -215,11 +215,10 @@ VGVulkanDeviceSession >> inspectorLifetimeContext: aContext [
 { #category : 'inspector' }
 VGVulkanDeviceSession >> inspectorResidency: aBuilder [
 	<inspectorPresentationOrder: 10 title: 'Residency'>
-	"What I hold between frames, which is the whole of unit 3.1: one row a buffer of every
-	 dispatch I keep, with the tile extent that keyed it and the bytes it has been grown to. A
-	 released session holds nothing and the table is empty, which is the fact the tab is for.
-	 The rows are read off the dispatches I already hold, so opening the tab never opens a
-	 device and never changes what a frame would pay next."
+	"What I hold between frames: one row a buffer of every dispatch I keep, with the tile extent that
+	 keyed it and the bytes it has been grown to. A released session holds nothing and the table is
+	 empty, which is the fact the tab is for. The rows are read off the dispatches I already hold, so
+	 opening the tab never opens a device and never changes what a frame would pay next."
 	^ aBuilder newTable
 		  addColumn: (SpStringTableColumn
 				   title: 'Tile extent'

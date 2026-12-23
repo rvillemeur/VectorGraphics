@@ -66,17 +66,15 @@ VGVulkanPresentRendererExamples class >> openWindowAndPresentTheBenchmarkFrames 
 
 { #category : 'examples' }
 VGVulkanPresentRendererExamples class >> openWindowAndPresentTheFrameNamed: aName [
-	"One window, one of the frames VGFrameDeviceBenchmark measures, presentsPerFrame presents
-	 of it, and the intervals they achieved as one VGPresentPathComparison. Answers nil on a
-	 machine with no Vulkan device.
-	 A window a frame is the unit here. A caller that drives several frames inside one call
-	 cannot stop between them, and a present that stalls leaves every window of that call open
-	 and every interval unreported — which is what one such call cost on 23 November 2026.
-	 This is the windowed half of unit 7.6. The offscreen half, VGPresentPathBenchmark, is what
-	 the two paths are compared on, because every present here waits for the vertical blank: a
-	 FIFO swapchain is what VkRenderConfig asks for, so the intervals answered below are the
-	 refresh period of the screen wherever the frame is faster than it, and they say that the
-	 path keeps up and nothing about how fast it is."
+	"One window, one of the frames VGFrameDeviceBenchmark measures, presentsPerFrame presents of it, and
+	 the intervals they achieved as one VGPresentPathComparison. Answers nil on a machine with no Vulkan
+	 device. A window a frame is the unit here. A caller that drives several frames inside one call
+	 cannot stop between them, and a present that stalls leaves every window of that call open and every
+	 interval unreported — which is what one such call cost on 23 November 2026. The offscreen half,
+	 VGPresentPathBenchmark, is what the two paths are compared on, because every present here waits for
+	 the vertical blank: a FIFO swapchain is what VkRenderConfig asks for, so the intervals answered
+	 below are the refresh period of the screen wherever the frame is faster than it, and they say that
+	 the path keeps up and nothing about how fast it is."
 
 	"The host space is built by hand, the way every device test of this unit builds it, and not
 	 by showing the space: BlSpace >> show hands the space to BlHostRegistry default

@@ -2,11 +2,11 @@ Extension { #name : 'PVComputeKernel' }
 
 { #category : '*VectorGraphics-Vulkan' }
 PVComputeKernel >> rebindBuffer: aBuffer atBinding: anIndex [
-	"PVComputeKernel is PharoVulkan's, and it binds its buffers once, in prepare. Unit 3.1 keeps
-	 a prepared kernel for the whole image session and grows a buffer when a frame needs a larger
-	 one, which asks the descriptor set to point at the new buffer without the pipeline being
-	 built again. The extension lives here rather than upstream because the growth rule is this
-	 project's and the set is already written by prepare in exactly this way."
+	"PVComputeKernel is PharoVulkan's, and it binds its buffers once, in prepare. A device session keeps
+	 a prepared kernel for the whole image session and grows a buffer when a frame needs a larger one,
+	 which asks the descriptor set to point at the new buffer without the pipeline being built again. The
+	 extension lives here rather than upstream because the growth rule is this project's and the set is
+	 already written by prepare in exactly this way."
 
 	buffers at: anIndex + 1 put: aBuffer.
 	descriptorSet updateStorageBuffer: aBuffer atBinding: anIndex

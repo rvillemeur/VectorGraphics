@@ -304,11 +304,10 @@ VGCairoOperatorTest >> sourceForOperator: anOperator in: aFormat [
 
 { #category : 'tests' }
 VGCairoOperatorTest >> testAFillUnderAnUnboundedOperatorReportsTheWholeClipAsItsBoundingBox [
-	"A fill under in, out, dest-in or dest-atop writes where its own shape covers nothing: it
-	 takes the destination away outside the shape. The entry's bounding box is the dirty rectangle
-	 of the frame and, from unit 2.2 on, the rectangle the binning reads, so a box that stops at
-	 the shape loses every pixel the operator clears beyond it. VGBlitEntry already widens to the
-	 clip for this reason."
+	"A fill under in, out, dest-in or dest-atop writes where its own shape covers nothing: it takes the
+	 destination away outside the shape. The entry's bounding box is the dirty rectangle of the frame
+	 and, on the device, the rectangle the binning reads, so a box that stops at the shape loses every
+	 pixel the operator clears beyond it. VGBlitEntry already widens to the clip for this reason."
 
 	| surface context box outside alphaShift |
 	alphaShift := 24.

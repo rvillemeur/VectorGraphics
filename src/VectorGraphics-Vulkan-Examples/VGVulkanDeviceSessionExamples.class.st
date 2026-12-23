@@ -1,6 +1,6 @@
 "
-I hold the examples of unit 3.1: the device session a machine keeps, with the context, the kernels
-and the buffers it holds between frames.
+I hold the examples: the device session a machine keeps, with the context, the kernels and the
+buffers it holds between frames.
 
 One click answers a session of its own, warmed by two frames of one tile extent, whose `Residency`
 tab names every buffer it keeps and the bytes it was grown to. The session is a fresh one every
@@ -77,16 +77,14 @@ VGVulkanDeviceSessionExamples class >> sessionThatDroppedADeviceOfAnotherImageRu
 { #category : 'examples' }
 VGVulkanDeviceSessionExamples class >> sessionThatPresentsAndComputesOnOneDevice [
 	<sampleInstance>
-	"One click: a session asked for presentation first and for compute after, which is the whole
-	 of unit 7.3a — one device does both. The Lifetime tab names what the context was built for
-	 and the Residency tab names the buffers the frames kept on that very device, so the two
-	 tabs together are the fact: no second device was opened for the drawing.
-	 A fresh session and not the default, so a click neither releases the device the frames of
-	 this image draw on nor shows what an earlier click left behind. It is answered live,
-	 because a released session is a device the next frame opens again.
-	 Where nothing can present — no driver, or a window system that names no surface extension —
-	 the session is answered as it stands and nothing is drawn: an example may not raise on a
-	 machine with no device."
+	"One click: a session asked for presentation first and for compute after: one device does both. The
+	 Lifetime tab names what the context was built for and the Residency tab names the buffers the frames
+	 kept on that very device, so the two tabs together are the fact: no second device was opened for the
+	 drawing. A fresh session and not the default, so a click neither releases the device the frames of
+	 this image draw on nor shows what an earlier click left behind. It is answered live, because a
+	 released session is a device the next frame opens again. Where nothing can present — no driver, or a
+	 window system that names no surface extension — the session is answered as it stands and nothing is
+	 drawn: an example may not raise on a machine with no device."
 
 	| session encoding target dispatch |
 	session := VGVulkanDeviceSession new.

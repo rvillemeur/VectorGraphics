@@ -1,15 +1,15 @@
 "
 I bin a collection of frames and report what the tiles hold.
 
-I am the gate of unit 2.2 and the measurement the default tile size is chosen by. `overCases:` draws
-every case it is handed, bins it and counts the tiles it touches; a case is anything answering a
-name, an extent and `drawOn:`, which is the protocol of a conformance case. The cases are handed to
-me rather than fetched, because the conformance corpus lives in a test package and this one may not
-name it — `VGTileBinningTest` passes the corpus in.
+I am the measurement the default tile size is chosen by. `overCases:` draws every case it is handed,
+bins it and counts the tiles it touches; a case is anything answering a name, an extent and
+`drawOn:`, which is the protocol of a conformance case. The cases are handed to me rather than
+fetched, because the conformance corpus lives in a test package and this one may not name it —
+`VGTileBinningTest` passes the corpus in.
 
-`overTheReferenceFrame` bins the eight hundred by six hundred frame unit 1.11 profiles, which is the
-frame that decides the tile size: a conformance case is sixty-four pixels square and touches nearly
-every tile of its own grid whatever the size, so the corpus says nothing about occupancy.
+`overTheReferenceFrame` bins the eight hundred by six hundred reference frame, which is the frame
+that decides the tile size: a conformance case is sixty-four pixels square and touches nearly every
+tile of its own grid whatever the size, so the corpus says nothing about occupancy.
 
 `strayPixelCount` is the honest one: for each frame I compare the drawn pixels against a surface
 nothing has drawn on, and count the pixels that changed and lie in no tile I touched. It reads
@@ -102,8 +102,7 @@ VGTileBinningCensus >> entryGrowth [
 
 { #category : 'inspector' }
 VGTileBinningCensus >> inspectorCases: aBuilder [
-	"A line per frame, which is the count of tiles touched per case the gate of unit 2.2 asks
-	 for."
+	"A line per frame."
 
 	<inspectorPresentationOrder: 1 title: 'Cases'>
 	^ aBuilder newTable
@@ -210,10 +209,10 @@ VGTileBinningCensus >> rowFor: aCase [
 
 { #category : 'running' }
 VGTileBinningCensus >> rowForReferenceFrame [
-	"The frame unit 1.11 profiles, which is the frame the tile size is really chosen for: the
-	 conformance cases are sixty-four pixels square and nearly every tile of such a case is
-	 touched whatever the tile size, so they say nothing about occupancy. This one is eight
-	 hundred by six hundred and carries gradients, strokes, glyphs and blits."
+	"The reference frame, and the one the tile size is really chosen for: the conformance cases are
+	 sixty-four pixels square and nearly every tile of such a case is touched whatever the tile size, so
+	 they say nothing about occupancy. This one is eight hundred by six hundred and carries gradients,
+	 strokes, glyphs and blits."
 
 	| profile scene canvas surface binning |
 	profile := VGFrameProfile new.

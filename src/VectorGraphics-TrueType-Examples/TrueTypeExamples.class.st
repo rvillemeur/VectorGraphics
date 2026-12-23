@@ -671,15 +671,14 @@ TrueTypeExamples class >> newContourFromAbsolutePoints: anArrayOfPairs [
 
 { #category : 'accessing' }
 TrueTypeExamples class >> openTypeFontPath [
-	"The path of a font whose outlines are charstrings in a CFF table, or nil when this image can
-	 reach none. Since 2026-12-21 the repository carries SourceSerif4-Regular.otf, and the carried
-	 file comes first: a fixture answers the same question on every machine, where a scan answers
-	 whatever that machine installed. An image that loaded this project from Metacello holds no
-	 file of the repository, and the scan is the honest answer there. The extension alone is not
-	 the rule for that scan: a .otf file can hold CFF2, a format this reader does not read, and
-	 answering such a file made every CFF example fail on the missing table instead of showing
-	 what it means to show. Cantarell-VF.otf, the only .otf of the machine this was written on,
-	 is such a font."
+	"The path of a font whose outlines are charstrings in a CFF table, or nil when this image can reach
+	 none. The repository carries SourceSerif4-Regular.otf, and the carried file comes first: a fixture
+	 answers the same question on every machine, where a scan answers whatever that machine installed. An
+	 image that loaded this project from Metacello holds no file of the repository, and the scan is the
+	 honest answer there. The extension alone is not the rule for that scan: a .otf file can hold CFF2, a
+	 format this reader does not read, and answering such a file made every CFF example fail on the
+	 missing table instead of showing what it means to show. Cantarell-VF.otf, the only .otf of the
+	 machine this was written on, is such a font."
 
 	(self repositoryFontPathNamed: 'SourceSerif4-Regular.otf') ifNotNil: [ :path |
 		path exists ifTrue: [ ^ path fullName ] ].
@@ -701,12 +700,10 @@ TrueTypeExamples class >> preferredFontFamilyNames [
 
 { #category : 'examples' }
 TrueTypeExamples class >> rejectionReasonsOfTheInstalledFonts [
-	"One click: what the scan made of every file the font directories hold, as a count per
-	 reason, with nil counting the files it would draw. On this machine: 462 nil — 362 TrueType
-	 files and 100 OpenType files, whose outlines are CFF and which this project draws since
-	 FONT-PLAN section 8 — 1 #noOutlineTable, 3 #fontCollection and 78 #notAnSfntFont, metrics
-	 and bitmap fonts that live beside the real ones. A CID-keyed font would count as
-	 #cidKeyedFont; this machine has none. Nothing raises over the 544 files, which is the
+	"One click: what the scan made of every file the font directories hold, as a count per reason, with
+	 nil counting the files it would draw. TrueType files and OpenType files with CFF outlines both count
+	 under nil. The common refusals are #notAnSfntFont, for the metrics and bitmap fonts that live beside
+	 the real ones, #fontCollection, #noOutlineTable and #cidKeyedFont. Nothing raises, which is the
 	 point of the refusal: a catalogue walks a whole directory without a handler.
 
 	 TrueTypeExamples rejectionReasonsOfTheInstalledFonts inspect"

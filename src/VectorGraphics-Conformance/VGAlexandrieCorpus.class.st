@@ -192,19 +192,18 @@ VGAlexandrieCorpus class >> fontSubstitutions [
 VGAlexandrieCorpus class >> hintedGlyphRunPixelTable [
 	"The experiments that select a font and draw a run of glyphs, each with how many pixels may be
 	 further from Cairo than hintedGlyphRunTolerance allows, and why there are any at all. Cairo
-	 rasterises a glyph through FreeType, which grid-fits the outline to the pixel grid before
-	 filling it, and this package fills the outline the font carries. Every stem therefore stands a
-	 fraction of a pixel away from Cairo's and is a whole shade different down its whole length,
-	 which is a disagreement about where the stem is and not about how much of a pixel it covers,
-	 so one worst channel cannot bound it and a count of pixels does, as it does for a mesh. Unit
-	 1.8 measured why it cannot be closed from outside Cairo's own face: the hinted advances are
-	 not reproducible there. Each count is measured, with a tenth of headroom. The two paragraph
-	 experiments measure one thousand two hundred and fifty-six and nine hundred and sixty-six
-	 pixels of eighty-eight thousand; the two paint experiments, which draw one line of text over a
-	 page of antialiased shapes, measure four hundred and seventy-four and one hundred and
-	 eighty-six of three hundred and fifty thousand; and the experiment that draws every glyph the
-	 face carries, which asks for hintStyle slight explicitly, measures thirty-four thousand nine
-	 hundred and twelve of eight hundred and eighty thousand."
+	 rasterises a glyph through FreeType, which grid-fits the outline to the pixel grid before filling
+	 it, and this package fills the outline the font carries. Every stem therefore stands a fraction of a
+	 pixel away from Cairo's and is a whole shade different down its whole length, which is a
+	 disagreement about where the stem is and not about how much of a pixel it covers, so one worst
+	 channel cannot bound it and a count of pixels does, as it does for a mesh. It cannot be closed from
+	 outside Cairo's own face: the hinted advances are not reproducible there. Each count is measured,
+	 with a tenth of headroom. The two paragraph experiments measure one thousand two hundred and
+	 fifty-six and nine hundred and sixty-six pixels of eighty-eight thousand; the two paint experiments,
+	 which draw one line of text over a page of antialiased shapes, measure four hundred and seventy-four
+	 and one hundred and eighty-six of three hundred and fifty thousand; and the experiment that draws
+	 every glyph the face carries, which asks for hintStyle slight explicitly, measures thirty-four
+	 thousand nine hundred and twelve of eight hundred and eighty thousand."
 
 	^ {
 		  (#fillPaint1 -> 522).
@@ -297,24 +296,22 @@ VGAlexandrieCorpus class >> meshColourTolerance [
 
 { #category : 'constants' }
 VGAlexandrieCorpus class >> missingClassUnitTable [
-	"The Alexandrie Cairo classes the experiments name that the replacement has no counterpart
-	 for, each against the unit of VECTORCANVAS-PLAN.md that owes it. The corpus reads this to
-	 say why a case cannot run yet, so a class missing from the table is a gap the test reports.
-	 It is empty since unit 1.13 gave the font classes their counterparts, and it stays here
-	 because it is where the next gap is filed; testEveryFiledMissingClassIsReallyMissing is what
-	 empties it, since a filed class whose counterpart exists is a gap reported after it closed."
+	"The Alexandrie Cairo classes the experiments name that the replacement has no counterpart for, each
+	 against the unit that owes it. The corpus reads this to say why a case cannot run yet, so a class
+	 missing from the table is a gap the test reports. It is empty, and it stays here because it is where
+	 the next gap is filed; testEveryFiledMissingClassIsReallyMissing is what empties it, since a filed
+	 class whose counterpart exists is a gap reported after it closed."
 
 	^ { }
 ]
 
 { #category : 'constants' }
 VGAlexandrieCorpus class >> nearestSampleTolerance [
-	"How far a channel of a surface pattern we sample without a filter may sit from Alexandrie's
-	 own. Cairo filters a surface pattern it has to scale; we read the nearest pixel, which is
-	 exact at one to one and coarse under a scale, and the real filters arrive with the surface unit
-	 1.9. One experiment scales a bitmap to a quarter, and its worst pixel is ninety-five of two
-	 hundred and fifty-five; the gate is set just above that so that a wrong shape still fails, and
-	 the exterior of the picture is held exactly as everywhere else."
+	"How far a channel of a surface pattern we sample without a filter may sit from Alexandrie's own.
+	 Cairo filters a surface pattern it has to scale; we read the nearest pixel, which is exact at one to
+	 one and coarse under a scale. One experiment scales a bitmap to a quarter, and its worst pixel is
+	 ninety-five of two hundred and fifty-five; the gate is set just above that so that a wrong shape
+	 still fails, and the exterior of the picture is held exactly as everywhere else."
 
 	^ 96
 ]

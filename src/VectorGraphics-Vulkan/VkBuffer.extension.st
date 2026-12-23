@@ -11,11 +11,10 @@ VkBuffer >> mappingOrNil [
 
 { #category : '*VectorGraphics-Vulkan' }
 VkBuffer >> readbackInto: aByteArray [
-	"My bytes into that array, in one call of libc, through the mapping I keep for the session.
-	 This is the device to host step that section 2.2 of the plan makes the known risk of the
-	 whole phase: a frame that ends in host memory pays this copy, and unit 3.4 makes it a
-	 request so that a frame which ends on the device pays nothing. See VkBuffer >> uploadBytes:
-	 for why the method is ours and not PharoVulkan's."
+	"My bytes into that array, in one call of libc, through the mapping I keep for the session. This is
+	 the device to host step that decides whether the device is worth using: a frame that ends in host
+	 memory pays this copy, and it is a request so that a frame which ends on the device pays nothing.
+	 See VkBuffer >> uploadBytes: for why the method is ours and not PharoVulkan's."
 
 	LibC memCopy: self sessionPointer to: aByteArray size: aByteArray size
 ]
@@ -51,12 +50,12 @@ VkBuffer >> uploadBits: aBitsObject byteCount: aCount [
 
 { #category : '*VectorGraphics-Vulkan' }
 VkBuffer >> uploadBytes: aByteArray [
-	"Those bytes into my mapped block, in one call of libc. VkBuffer is PharoVulkan's and this
-	 method is ours, because it is our measurement that it is needed: copyFromByteArray: writes
-	 the bytes one at a time from Smalltalk, which cost 31 ms of every frame unit 2.1 measured.
-	 Three classes of ours uploaded a block before this method existed, each with its own copy of
-	 the two lines. A run of bytes is a bits object like any other, so the one copy and the one
-	 mapping rule are VkBuffer >> uploadBits:byteCount:'s."
+	"Those bytes into my mapped block, in one call of libc. VkBuffer is PharoVulkan's and this method is
+	 ours, because it is our measurement that it is needed: copyFromByteArray: writes the bytes one at a
+	 time from Smalltalk, which costs tens of milliseconds a frame. Three classes of ours uploaded a
+	 block before this method existed, each with its own copy of the two lines. A run of bytes is a bits
+	 object like any other, so the one copy and the one mapping rule are VkBuffer >>
+	 uploadBits:byteCount:'s."
 
 	^ self uploadBits: aByteArray byteCount: aByteArray size
 ]

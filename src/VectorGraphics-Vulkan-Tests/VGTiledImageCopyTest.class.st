@@ -1,5 +1,5 @@
 "
-I hold the gate of unit 7.3b: a frame that ends on the device rather than in host memory.
+I hold the gate: a frame that ends on the device rather than in host memory.
 
 The dispatch copies its target buffer into a VkImage by vkCmdCopyBufferToImage, with the layout
 transitions around it, and VGVulkanBackend asks for that instead of draining into a surface. What
@@ -42,11 +42,11 @@ VGTiledImageCopyTest >> testABackendWithNothingRecordedAnswersNoDispatch [
 
 { #category : 'tests' }
 VGTiledImageCopyTest >> testAFrameDoesNotShowThroughTheFrameDrawnAfterIt [
-	"The destination of a frame that ends on the device is filled on the device, because the
-	 buffer holds the last frame drawn through it and the kernel composes over what it reads.
-	 A small frame drawn after a large one ends in the pixels it would have ended in on its own,
-	 which it cannot do unless the fill happened and the dispatch waited for it: since unit 7.6
-	 the two ride in one command buffer, where nothing orders them but the barrier between."
+	"The destination of a frame that ends on the device is filled on the device, because the buffer holds
+	 the last frame drawn through it and the kernel composes over what it reads. A small frame drawn
+	 after a large one ends in the pixels it would have ended in on its own, which it cannot do unless
+	 the fill happened and the dispatch waited for it: the two ride in one command buffer, where nothing
+	 orders them but the barrier between."
 	| large small dispatch alone after image |
 	self hasDevice ifFalse: [ ^ self ].
 	large := self
@@ -162,10 +162,10 @@ VGTiledImageCopyTest >> testAFrameWithNothingRecordedLeavesTheImageAsItWas [
 
 { #category : 'tests' }
 VGTiledImageCopyTest >> testEveryCaseOfTheSubsetDrawsIntoAnImageWhatTheSoftwareBackendDraws [
-	"The gate of unit 7.3b. Every case of the conformance corpus the subset draws is drawn once
-	 through the copy into an image and once by the software backend, and the two pictures are
-	 the same within the tolerance the device is held to everywhere else. One image is made for
-	 the whole walk, because every case is of one extent and a frame overwrites all of it."
+	"Every case of the conformance corpus the subset draws is drawn once through the copy into an image
+	 and once by the software backend, and the two pictures are the same within the tolerance the device
+	 is held to everywhere else. One image is made for the whole walk, because every case is of one
+	 extent and a frame overwrites all of it."
 
 	| image |
 	self hasDevice ifFalse: [ ^ self ].
@@ -250,10 +250,10 @@ VGTiledImageCopyTest >> testTheBackendDrawsItsRecordedFrameStraightIntoAnImage [
 
 { #category : 'tests' }
 VGTiledImageCopyTest >> testTheBackendUploadsNoDestinationPixelsForTheFrameItRecords [
-	"The frame the backend hands to a caller that records the copy itself is a frame that ends
-	 on the device, so it brings no destination from the host either: no run of bytes the size
-	 of the surface is allocated for it and none is uploaded. This is what unit 7.5 removed
-	 from the present path, where the surface is redrawn whole on every frame."
+	"The frame the backend hands to a caller that records the copy itself is a frame that ends on the
+	 device, so it brings no destination from the host either: no run of bytes the size of the surface is
+	 allocated for it and none is uploaded. The present path pays no such copy, because the surface is
+	 redrawn whole on every frame."
 
 	| backend dispatch |
 	self hasDevice ifFalse: [ ^ self ].

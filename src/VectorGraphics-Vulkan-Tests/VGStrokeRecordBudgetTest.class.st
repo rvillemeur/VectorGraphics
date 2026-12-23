@@ -47,10 +47,10 @@ VGStrokeRecordBudgetTest >> testEveryPartIsTimedOncePerPassOnEveryRow [
 
 { #category : 'tests' }
 VGStrokeRecordBudgetTest >> testTheBorderRowStrokesTheOutlineTheReferenceCardRecords [
-	"The row named for a border strokes the card the reference frame draws twelve of: a rounded
-	 rectangle of VGFrameProfile's own extent, corner radius and border width, whose outline is
-	 the 224 edges unit 3.13's census counted for one of them. The count is the link between
-	 this budget and that census, and it is asked before any figure is timed."
+	"The row named for a border strokes the card the reference frame draws twelve of: a rounded rectangle
+	 of VGFrameProfile's own extent, corner radius and border width, whose outline is the 224 edges
+	 VGFrameRecordCensus counts for one of them. The count is the link between this budget and that
+	 census, and it is asked before any figure is timed."
 
 	| row outlines |
 	row := VGStrokeRecordBudgetRow
@@ -66,9 +66,9 @@ VGStrokeRecordBudgetTest >> testTheBorderRowStrokesTheOutlineTheReferenceCardRec
 
 { #category : 'tests' }
 VGStrokeRecordBudgetTest >> testTheFrameRowStrokesTheTwelveBordersOfTheReferenceGrid [
-	"Twelve borders of 224 edges are the 2688 edges unit 3.13's census found in the reference
-	 frame, of the 2740 that frame records in all. The row is the strokes of that frame and
-	 nothing else of it, which is why its figure can only move when stroke code moves."
+	"Twelve borders of 224 edges are the 2688 edges VGFrameRecordCensus finds in the reference frame, of
+	 the 2740 that frame records in all. The row is the strokes of that frame and nothing else of it,
+	 which is why its figure can only move when stroke code moves."
 
 	| row outlines |
 	row := VGStrokeRecordBudgetRow

@@ -1,7 +1,7 @@
 "
 I am a VGCairoPattern holding a colour ramp along the line between two points.
 
-I answer the frozen paint ABI of rule two of VECTORCANVAS-PLAN.md, and unit 1.5 implements me.
+I answer the frozen paint format, which `doc/decisions/canvas-replaces-cairo.md` states.
 "
 Class {
 	#name : 'VGCairoLinearGradientPattern',

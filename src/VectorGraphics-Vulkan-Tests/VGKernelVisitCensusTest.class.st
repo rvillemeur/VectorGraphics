@@ -1,5 +1,5 @@
 "
-I hold the facts of unit 3.0's visit census: that it counts one visit for every reference the encoding wrote, that the edges it counts are the edges of the blocks those references name, that a sub-row is swept once a column of a tile where once a tile would do, that every invocation of a tile reads the same records again, and that a reference the binning marked interior is visited and swept not at all.
+I hold the facts of the visit census: that it counts one visit for every reference the encoding wrote, that the edges it counts are the edges of the blocks those references name, that a sub-row is swept once a column of a tile where once a tile would do, that every invocation of a tile reads the same records again, and that a reference the binning marked interior is visited and swept not at all.
 The census counts what the kernel does; it dispatches nothing, so every test here passes on a machine with no device.
 "
 Class {
@@ -120,13 +120,12 @@ VGKernelVisitCensusTest >> testAShapeRecordPastTheStagedBlockIsReadByEveryInvoca
 
 { #category : 'tests' }
 VGKernelVisitCensusTest >> testASubRowOfATileIsSweptOnceForTheWholeWorkgroup [
-	"The gate of unit 3.3, and the finding phase 3 was built on answered. A sub-row of a tile
-	 was swept by every invocation of its row, which is one invocation a column, and every one
-	 of those sweeps walked the same edges over the same sub-row to answer the coverage of one
-	 pixel out of it. The invocations of a workgroup now divide the sub-rows of their tile
-	 between them, each sweeps its own once and writes the spans it finds where the pixels of
-	 that sub-row read them, so the sweeps the kernel runs are the sweeps the picture needs and
-	 the edges it reads are the edges the picture needs."
+	"The gate on repeated sweeps. A sub-row of a tile was swept by every invocation of its row, which is
+	 one invocation a column, and every one of those sweeps walked the same edges over the same sub-row
+	 to answer the coverage of one pixel out of it. The invocations of a workgroup now divide the
+	 sub-rows of their tile between them, each sweeps its own once and writes the spans it finds where
+	 the pixels of that sub-row read them, so the sweeps the kernel runs are the sweeps the picture needs
+	 and the edges it reads are the edges the picture needs."
 
 	| encoding census |
 	encoding := self
@@ -144,13 +143,11 @@ VGKernelVisitCensusTest >> testASubRowOfATileIsSweptOnceForTheWholeWorkgroup [
 
 { #category : 'tests' }
 VGKernelVisitCensusTest >> testAnInteriorReferenceIsVisitedAndSweptNotAtAll [
-	"A fill that covers the whole of a tile is marked interior when it is binned, and the kernel
-	 takes the coverage of such a pixel as one without reading an edge. So a frame of one fill
-	 over the whole surface is all visits and no sweeps: the records of its one entry are read
-	 once a workgroup, which is what unit 3.2 did, and no edge is read at all, which is what
-	 unit 3.3 is about.
-	 The fill reaches past every side of the frame, because a tile the border of a fill runs
-	 through is not interior to it and the tiles of the outer ring would otherwise be swept."
+	"A fill that covers the whole of a tile is marked interior when it is binned, and the kernel takes
+	 the coverage of such a pixel as one without reading an edge. So a frame of one fill over the whole
+	 surface is all visits and no sweeps: the records of its one entry are read once a workgroup, and no
+	 edge is read at all. The fill reaches past every side of the frame, because a tile the border of a
+	 fill runs through is not interior to it and the tiles of the outer ring would otherwise be swept."
 
 	| encoding census |
 	encoding := self
@@ -231,14 +228,13 @@ VGKernelVisitCensusTest >> testTheEdgesTheCensusCountsAreTheEdgesOfTheBlocksTheR
 
 { #category : 'tests' }
 VGKernelVisitCensusTest >> testTheRecordsOfATileAreReadOnceAWorkgroup [
-	"The gate of unit 3.2. A record of an entry — its header, its clip, its mask rectangle and
-	 the shape records of its block — says the same thing to every pixel of the tile, so the
-	 workgroup stages the records in shared memory once and every invocation reads them from
-	 there. The record reads of a frame whose entries fit the staged block are therefore the
-	 reads the frame needs, one a workgroup, where they were that many times the invocations of
-	 a tile before. Since unit 3.9 an invocation owns `pixelsPerInvocation` pixels rather than
-	 one, so the invocations of a workgroup cover the tile by that factor; the factor is asked
-	 of the kernel, which is where it is decided."
+	"The gate on repeated record reads. A record of an entry — its header, its clip, its mask rectangle
+	 and the shape records of its block — says the same thing to every pixel of the tile, so the
+	 workgroup stages the records in shared memory once and every invocation reads them from there. The
+	 record reads of a frame whose entries fit the staged block are therefore the reads the frame needs,
+	 one a workgroup, where they were that many times the invocations of a tile before. An invocation
+	 owns `pixelsPerInvocation` pixels rather than one, so the invocations of a workgroup cover the tile
+	 by that factor; the factor is asked of the kernel, which is where it is decided."
 	| encoding census |
 	encoding := self
 		            encodingOfExtent: 64 @ 64

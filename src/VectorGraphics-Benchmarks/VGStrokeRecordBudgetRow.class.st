@@ -50,8 +50,7 @@ VGStrokeRecordBudgetRow class >> cardBorderBlockAt: anIndex [
 
 { #category : 'accessing' }
 VGStrokeRecordBudgetRow class >> frameSubject [
-	"Every card border of the reference frame, which is where unit 3.13 found 2688 of the
-	 frame's 2740 edges."
+	"Every card border of the reference frame, which is where nearly all of the frame's edges are."
 
 	^ #frame
 ]
@@ -320,10 +319,9 @@ VGStrokeRecordBudgetRow >> newContext [
 
 { #category : 'accessing' }
 VGStrokeRecordBudgetRow >> outlines [
-	"The stroke outline of every shape of my subject. This is what the counting half of the
-	 budget reads: 224 edges a card border, which is what unit 3.13's census counted for one of
-	 the twelve. A context of its own is built for it, so a reader of the counts leaves the
-	 context my passes record on as the last pass left it."
+	"The stroke outline of every shape of my subject. This is what the counting half of the budget reads:
+	 224 edges a card border, as VGFrameRecordCensus counts. A context of its own is built for it, so a
+	 reader of the counts leaves the context my passes record on as the last pass left it."
 
 	^ self outlinesOn: self newContext
 ]

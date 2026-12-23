@@ -186,11 +186,10 @@ VGVulkanBackend >> dispatchOf: anEncoding during: aBlock [
 
 { #category : 'drawing' }
 VGVulkanBackend >> dispatchOfRecordedFrameForExtent: anExtent [
-	"The frame recorded on me, encoded for that extent and computed on the device, answered as
-	 the dispatch that holds it in its target buffer. Nothing is copied and nothing is read
-	 back: the caller records the copy into the image it owns, inside the submission it owns.
-	 No destination crosses from the host either, which is what unit 7.5 removed: the dispatch
-	 clears the target buffer on the device and composes the frame over it.
+	"The frame recorded on me, encoded for that extent and computed on the device, answered as the
+	 dispatch that holds it in its target buffer. Nothing is copied and nothing is read back: the caller
+	 records the copy into the image it owns, inside the submission it owns. No destination crosses from
+	 the host either: the dispatch clears the target buffer on the device and composes the frame over it.
 
 	 A frame that recorded nothing answers nil, because an empty encoding dispatches nothing
 	 and the caller has its own way of filling an image it has nothing to draw into.
@@ -221,13 +220,12 @@ VGVulkanBackend >> drainInto: aTarget [
 
 { #category : 'drawing' }
 VGVulkanBackend >> drawFrameInto: anImage [
-	"The frame that ends on the device: encoded for the extent of that image and dispatched
-	 with the target buffer copied into it, so that no pixel of it crosses to the host and
-	 back. The recorded frame is dropped either way, as it is on a drain, because the surface
-	 replays its own list and not mine.
-	 The destination pixels start empty rather than being read off a surface: a window that
-	 presents has no host copy of the last frame to blend over, and unit 7.5 is where the
-	 target buffer the device already holds takes that place."
+	"The frame that ends on the device: encoded for the extent of that image and dispatched with the
+	 target buffer copied into it, so that no pixel of it crosses to the host and back. The recorded
+	 frame is dropped either way, as it is on a drain, because the surface replays its own list and not
+	 mine. The destination pixels start empty rather than being read off a surface: a window that
+	 presents has no host copy of the last frame to blend over, and the target buffer the device already
+	 holds takes that place."
 
 	[
 	recordedFrame isEmpty ifFalse: [

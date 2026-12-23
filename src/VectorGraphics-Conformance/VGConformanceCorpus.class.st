@@ -1,9 +1,9 @@
 "
-I hold the conformance corpus: the cases that say what Cairo parity means, grouped by the unit of VECTORCANVAS-PLAN.md that owes them.
+I hold the conformance corpus: the cases that say what Cairo parity means, grouped by the unit they are filed under.
 
 Each group is one class-side method, so a unit can be read on its own, and cases answers them all. A case drives nothing but the Cairo API, so it runs against our VGCairoContext and against a real AeCairoContext without change.
 
-I am seeded with the primitives rather than with the eleven AeCanvas figure combinations, because a primitive that fails names one selector while a figure that fails names eleven. The figure combinations come back as integration cases once unit 1.7 lands.
+I am seeded with the primitives rather than with the eleven AeCanvas figure combinations, because a primitive that fails names one selector while a figure that fails names eleven. The figure combinations are integration cases.
 "
 Class {
 	#name : 'VGConformanceCorpus',
@@ -132,14 +132,14 @@ VGConformanceCorpus class >> clipCases [
 
 { #category : 'cases' }
 VGConformanceCorpus class >> figureCases [
-	"Unit 1.7: the two AeCanvas figure methods that emulate a border lying outside the path,
-	 written out message for message. AeCanvas cannot drive the replacement itself yet, because it
-	 sets font options on the context it is handed and those are unit 1.8, so each case here is the
-	 body of AeCanvas >> #drawFigureWithBorderOutsideAndNoBackground and of
-	 #drawFigureWithBorderOutsideAndTranslucentBackground with clipAfterwards false. The emulation
-	 is what the group and the clear operator are for: it strokes at double width inside a group and
-	 clears the inner half, so a group that leaks onto the target, a clear that escapes it or a
-	 state that outlives the pop all show here as a filled disc or an empty picture."
+	"Unit 1.7: the two AeCanvas figure methods that emulate a border lying outside the path, written out
+	 message for message. AeCanvas cannot drive the replacement itself, because it sets font options on
+	 the context it is handed, so each case here is the body of AeCanvas >>
+	 #drawFigureWithBorderOutsideAndNoBackground and of
+	 #drawFigureWithBorderOutsideAndTranslucentBackground with clipAfterwards false. The emulation is
+	 what the group and the clear operator are for: it strokes at double width inside a group and clears
+	 the inner half, so a group that leaks onto the target, a clear that escapes it or a state that
+	 outlives the pop all show here as a filled disc or an empty picture."
 	^ {
 		  (self
 			   antialiasedCase: 'figure-outskirts-outside-no-background'
@@ -700,7 +700,7 @@ VGConformanceCorpus class >> strokeCases [
 
 { #category : 'cases' }
 VGConformanceCorpus class >> targetCases [
-	"Unit 1.1: the target itself, with no path involved."
+	"The target itself, with no path involved."
 
 	^ {
 		  (self

@@ -1,5 +1,5 @@
 "
-I gate unit 1.8: the font face, the scaled font, the glyph atlas and the text verbs of the context.
+I gate the text layer: the font face, the scaled font, the glyph atlas and the text verbs of the context.
 
 My fixture is the Source Sans Pro regular font that Alexandrie embeds, because it is a real glyf-based TrueType font that is present in any image with Alexandrie loaded and needs no file system. The engine itself reads the font file with the VectorGraphics TrueType parsers, so what I assert about a glyph is what the font says, and the metrics tests compare that with FreeType through Alexandrie.
 "
@@ -766,14 +766,11 @@ VGCairoTextTest >> testHintedMetricsAreRoundedTheWayFreetypeRoundsThem [
 { #category : 'tests - font lifetime' }
 VGCairoTextTest >> testNoMethodHandsAFreeTypeFaceToHarfbuzz [
 	"hb_ft_font_create_referenced keeps the FreeType face alive at the C level and frees it with
-	 FT_Done_Face when the harfbuzz font is collected, from the finalisation process, which has
-	 taken the image down minutes after a drawing. AeHbBuffer >> cairoGlyphArrayForFace:size: is
-	 the call that opens that door, so no method of this project sends it: the project shapes from
-	 a harfbuzz blob over the bytes of a face instead, the way
-	 TTFontCatalogueEntry >> newHbFontScaledTo: does. Until unit 5.2 of the font plan the rule
-	 read the other way, that a sender of it keeps the face for the session; that unit took the
-	 last two senders away, the experiments ported from Alexandrie, so the rule is now that there
-	 are none."
+	 FT_Done_Face when the harfbuzz font is collected, from the finalisation process, which has taken the
+	 image down minutes after a drawing. AeHbBuffer >> cairoGlyphArrayForFace:size: is the call that
+	 opens that door, so no method of this project sends it: the project shapes from a harfbuzz blob over
+	 the bytes of a face instead, the way TTFontCatalogueEntry >> newHbFontScaledTo: does. No method of
+	 this project sends it."
 
 	| senders |
 	senders := self methodsOfThisProjectSending: #cairoGlyphArrayForFace:size:.
@@ -900,10 +897,10 @@ VGCairoTextTest >> testTheAtlasRasterisesOneGlyphOnceHoweverOftenItIsDrawn [
 
 { #category : 'tests' }
 VGCairoTextTest >> testTheAtlasRouteAndThePathRouteDrawTheSameBytes [
-	"The gate of unit 1.8. A run drawn with #showGlyphs:, which blits one cached mask per glyph,
-	 must lay down the same bytes as the same run filled as a path. Both routes place a glyph on
-	 the same snapped device point and hand the same coverage to the same compositing, so the two
-	 surfaces agree byte for byte and not merely closely."
+	"A run drawn with #showGlyphs:, which blits one cached mask per glyph, must lay down the same bytes
+	 as the same run filled as a path. Both routes place a glyph on the same snapped device point and
+	 hand the same coverage to the same compositing, so the two surfaces agree byte for byte and not
+	 merely closely."
 
 	| font glyphs throughAtlas throughPath |
 	font := self fixtureScaledFontOfSize: 30 hintMetrics: #off.
@@ -1119,12 +1116,12 @@ VGCairoTextTest >> testTheReferencePictureKeepsTheFontManagerItLeavesBehind [
 
 { #category : 'tests' }
 VGCairoTextTest >> testTheUnhintedMetricsMatchLiveCairoAndFreeType [
-	"The metrics half of the gate of unit 1.8, measured rather than frozen: the same font at the
-	 same size, through our own TrueType tables and through FreeType, must answer the same font
-	 extents and the same run extents. Our numbers are exact rationals read from the tables and
-	 Cairo's are doubles, so only the width of a double separates them. Hinted metrics are left
-	 out on purpose: Cairo's hinted advances come from a FreeType face shared with whatever else
-	 in the image last set its size, so they are not reproducible from outside."
+	"The metrics half of the gate, measured rather than frozen: the same font at the same size, through
+	 our own TrueType tables and through FreeType, must answer the same font extents and the same run
+	 extents. Our numbers are exact rationals read from the tables and Cairo's are doubles, so only the
+	 width of a double separates them. Hinted metrics are left out on purpose: Cairo's hinted advances
+	 come from a FreeType face shared with whatever else in the image last set its size, so they are not
+	 reproducible from outside."
 
 	| theirs ours theirExtents ourExtents |
 	theirs := self liveCairoScaledFontOfSize: 30.

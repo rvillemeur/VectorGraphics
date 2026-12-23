@@ -1,7 +1,6 @@
 "
-I time the parts of a stroke recording over the strokes the reference frame draws, so the lever that moves unit 3.15 is chosen on figures and not on a guess.
-One row a subject — one card border, the twelve of a whole frame, a straight line — and five loops a row: the path building, the outline, the segments and their display list entry, the whole recording, and an empty loop every other figure pays too. Every figure is the floor of my passes in microseconds, because a mean carries the work the machine was doing for someone else.
-VGStrokeRecordBudget overTheThreeSubjects runs the reading the unit is decided on. The Floors view is the table to read; a row's Passes view says how far its readings lie apart.
+I time the parts of a stroke recording over the strokes the reference frame draws, so a lever is chosen on figures and not on a guess. One row a subject — one card border, the twelve of a whole frame, a straight line — and five loops a row: the path building, the outline, the segments and their display list entry, the whole recording, and an empty loop every other figure
+pays too. Every figure is the floor of my passes in microseconds, because a mean carries the work the machine was doing for someone else. VGStrokeRecordBudget overTheThreeSubjects runs the reading the unit is decided on. The Floors view is the table to read; a row's Passes view says how far its readings lie apart.
 "
 Class {
 	#name : 'VGStrokeRecordBudget',
@@ -38,8 +37,7 @@ VGStrokeRecordBudget class >> overSubjects: aSubjectNameCollection extent: anExt
 
 { #category : 'instance creation' }
 VGStrokeRecordBudget class >> overTheThreeSubjects [
-	"Every subject of the budget at the extent the reference frame is drawn for, over the
-	 default passes. This is the reading unit 3.15 is decided on."
+	"Every subject of the budget at the extent the reference frame is drawn for, over the default passes."
 
 	^ self
 		  overSubjects: VGStrokeRecordBudgetRow subjectNames
@@ -100,10 +98,10 @@ VGStrokeRecordBudget >> rows [
 
 { #category : 'measuring' }
 VGStrokeRecordBudget >> runOverSubjects: aSubjectNameCollection extent: anExtent [
-	"One row a subject, then every pass over every row. The first pass is kept like any other:
-	 a row reports the floor of its passes, and a warm-up thrown away would only remove a
-	 reading that was never going to be the fastest. The heap is collected before the first
-	 pass, as unit 3.14's budget has to be: building the rows draws every shape once."
+	"One row a subject, then every pass over every row. The first pass is kept like any other: a row
+	 reports the floor of its passes, and a warm-up thrown away would only remove a reading that was
+	 never going to be the fastest. The heap is collected before the first pass, as in
+	 VGInteriorQuestionBudget: building the rows draws every shape once."
 
 	rows := aSubjectNameCollection collect: [ :name |
 		        VGStrokeRecordBudgetRow subjectNamed: name extent: anExtent ].

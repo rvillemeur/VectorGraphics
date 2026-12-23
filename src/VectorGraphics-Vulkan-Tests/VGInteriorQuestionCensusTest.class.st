@@ -1,11 +1,9 @@
 "
 I hold the census of the interior questions a binning asks.
 
-Unit 3.14 goes after the interior phase of a binning, which unit 3.12 left at 4.313 ms and seven
-tenths of the whole binning. My tests count: how many questions a frame asks, at the super tile
-level and at the tile level, where each question stopped, and that what the census says of a pair
-agrees with what the entry itself answers. None of them reads a clock; VGInteriorQuestionBudget is
-what times the stages apart.
+The interior phase is most of the cost of a binning. My tests count: how many questions a frame asks, at the super tile
+level and at the tile level, where each question stopped, and that what the census says of a pair agrees with what the
+entry itself answers. None of them reads a clock; VGInteriorQuestionBudget is what times the stages apart.
 "
 Class {
 	#name : 'VGInteriorQuestionCensusTest',
@@ -96,11 +94,10 @@ VGInteriorQuestionCensusTest >> testTheCensusHoldsOneRowPerFrameAndExtent [
 
 { #category : 'tests' }
 VGInteriorQuestionCensusTest >> testTheMarksTheCensusCountsAreTheMarksTheBinningWrites [
-	"The census walks the descent from outside the binning, so nothing holds it to the rule the
-	 binning applies except this: every pair the census reads as covered whole is a pair the
-	 binning marks interior, on every frame of the budget and at both extents. The numbers
-	 themselves are unit 3.12's, 2208 on the reference and the cards frames and 1728 on the
-	 background frame."
+	"The census walks the descent from outside the binning, so nothing holds it to the rule the binning
+	 applies except this: every pair the census reads as covered whole is a pair the binning marks
+	 interior, on every frame of the budget and at both extents. The numbers are 2208 on the reference
+	 and the cards frames and 1728 on the background frame."
 	VGFrameDeviceBenchmark frameNames do: [ :name |
 		VGFrameDeviceBenchmark extentsOfItsCensus do: [ :extent |
 			| row binning |

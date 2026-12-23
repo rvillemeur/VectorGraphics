@@ -1,7 +1,7 @@
 "
 I am another surface used as paint, which is what `sourceSurface:` and `VGCairoSurfacePattern` build.
 
-The surface itself is not a float and so does not live in the coefficient block: it rides beside it, in my `surface` slot, and a phase 2 backend binds it as an image instead. Fields 9 and 10 of the block are its extent, which is what the extend mode is applied to.
+The surface itself is not a float and so does not live in the coefficient block: it rides beside it, in my `surface` slot, and a device backend binds it as an image instead. Fields 9 and 10 of the block are its extent, which is what the extend mode is applied to.
 
 My default extend mode is `#none`, not `#pad`, which is the one place a surface pattern and a gradient disagree, and it is Cairo's own default.
 "

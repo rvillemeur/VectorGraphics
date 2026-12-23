@@ -1,7 +1,7 @@
 "
 I am a VGCairoPattern holding a single colour, which Cairo models as a pattern so that every source is one kind of thing.
 
-I answer the frozen paint ABI of rule two of VECTORCANVAS-PLAN.md, and unit 1.5 implements me.
+I answer the frozen paint format, which `doc/decisions/canvas-replaces-cairo.md` states.
 "
 Class {
 	#name : 'VGCairoColorPattern',

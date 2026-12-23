@@ -6,11 +6,8 @@ The harness that measures a frame through each backend of this project.
 `VGFrameDeviceBenchmark` times it through the Vulkan device path. A figure printed here is the
 budget the device path is held to.
 
-Nothing here is a `TestCase`, and no suite reads these classes: a benchmark is run by hand,
-because a timing measured while a suite runs is a timing of the suite. Until the review of
-2026-11 the harness lived in `VectorGraphics-Vulkan-Tests`, so the examples that open a
-benchmark named a test package. It now loads from group `benchmarks`, and names the three
-backends it drives and the corpus it draws.
+Nothing here is a `TestCase`, and no suite reads these classes: a benchmark is run by hand, because a timing measured while a suite runs is a timing of the suite. The harness is apart from `VectorGraphics-Vulkan-Tests` so that the examples that open
+a benchmark name no test package. It now loads from group `benchmarks`, and names the three backends it drives and the corpus it draws.
 
 `VGArchitectureTest class >> allowedDependencies` states what this package may name.
 
@@ -20,7 +17,6 @@ that time one frame of it, stage by stage through Bloc and through the Vulkan de
 - `Present` — the present path: the benchmark of a frame reaching a window, and the
 comparison of that path against the readback path.
 - `Manifest` — this comment and the Renraku rule configuration.
-
 "
 Class {
 	#name : 'ManifestVectorGraphicsBenchmarks',

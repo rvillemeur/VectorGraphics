@@ -161,10 +161,10 @@ VGVulkanPresentRendererTest >> testEveryCaseOfTheCorpusReachesTheImageWithThePix
 
 { #category : 'tests' }
 VGVulkanPresentRendererTest >> testTheFrameOfASpaceReachesTheImageWithThePixelsTheSoftwareBackendDraws [
-	"The gate of unit 7.4: the renderer draws the space it is given on the device and the frame
-	 ends in the image the host space handed it, holding what the software backend draws from
-	 the same space. One render is one frame, and the frame reached the device rather than being
-	 refused, which presentedDispatchCount says."
+	"The renderer draws the space it is given on the device and the frame ends in the image the host
+	 space handed it, holding what the software backend draws from the same space. One render is one
+	 frame, and the frame reached the device rather than being refused, which presentedDispatchCount
+	 says."
 
 	| space hostSpace comparison |
 	self hasDevice ifFalse: [ ^ self ].
@@ -212,13 +212,12 @@ VGVulkanPresentRendererTest >> testThePresentHostSpaceIsTheOnlyOneThatSaysItsFra
 
 { #category : 'tests' }
 VGVulkanPresentRendererTest >> testTheWindowExamplePresentsOneFrameAWindow [
-	"Unit 7.6's windowed half was one call that opened one window and presented all three
-	 benchmark frames in it, 363 presents deep. Driven from an MCP evaluation on 23 November
-	 2026 that call never returned, and the image had to be left to recover on its own: the
-	 whole run sits in one process, so whatever stalls in it stalls with no frame finished and
-	 no window closed. The example is a window a frame now, which is the rule the device tests
-	 of this unit already follow. The counts below are that shape: the method that opens a
-	 window names one frame and presents it once, and the method that names the three frames
+	"The windowed half of the benchmark opens one window and presents all three frames in it, hundreds of
+	 presents deep. Driven from an MCP evaluation on 23 November 2026 that call never returned, and the
+	 image had to be left to recover on its own: the whole run sits in one process, so whatever stalls in
+	 it stalls with no frame finished and no window closed. The example is a window a frame now, which is
+	 the rule the device tests of this unit already follow. The counts below are that shape: the method
+	 that opens a window names one frame and presents it once, and the method that names the three frames
 	 opens no window of its own."
 
 	| sendsOf |

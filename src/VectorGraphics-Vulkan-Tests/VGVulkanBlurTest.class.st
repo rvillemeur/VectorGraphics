@@ -1,5 +1,5 @@
 "
-I gate unit 2.8: the Gaussian blur of a shadow, run on the device.
+I gate the Gaussian blur of a shadow, run on the device.
 
 I am a subclass of VGBlurTest and answer the device filter for its blur, so every fact that class states about the software filter — a flat field left flat, a dot spread symmetrically, the clamped window average of every byte, and Alexandrie byte for byte with and without stride padding — is stated again about the device. Nothing here loosens a tolerance: the kernel divides in integers and corrects the one rounding Float64 gives the software filter, so the two write the same bytes or the unit has failed.
 
@@ -153,14 +153,13 @@ VGVulkanBlurTest >> testADeviceBlurReallyRunsOnTheDeviceWhenThereIsOne [
 
 { #category : 'tests' }
 VGVulkanBlurTest >> testTheFourShadowMasksOfTheCorpusAreTheSameBytesOnTheDevice [
-	"The gate of the unit. The four shadow cases of unit 1.9 are what the blur exists for, and their
-	 masks are blurred twice here, once on the host and once on the device, and compared byte for
-	 byte rather than within the shadow tolerance the corpus allows against Alexandrie: that
-	 tolerance covers the rasterisation of the geometry underneath, which is the same picture on both
-	 sides of this comparison, so the blur itself owes exactness.
-	 The masks are compared on a machine with no device too, where both sides are the host path.
-	 What a device adds is the last assertion: either every mask with a radius to blur by was
-	 blurred on the device or none was, and never some of them."
+	"The gate of the unit. The four shadow cases are what the blur exists for, and their masks are
+	 blurred twice here, once on the host and once on the device, and compared byte for byte rather than
+	 within the shadow tolerance the corpus allows against Alexandrie: that tolerance covers the
+	 rasterisation of the geometry underneath, which is the same picture on both sides of this
+	 comparison, so the blur itself owes exactness. The masks are compared on a machine with no device
+	 too, where both sides are the host path. What a device adds is the last assertion: either every mask
+	 with a radius to blur by was blurred on the device or none was, and never some of them."
 
 	| geometries radii blurring ranOnTheDevice |
 	geometries := VGConformanceCorpus shadowCaseGeometries.

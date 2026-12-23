@@ -32,9 +32,9 @@ VGVulkanDeviceSessionTest >> drawFrameOfExtent: anExtent on: aDispatch [
 
 { #category : 'tests' }
 VGVulkanDeviceSessionTest >> testABlurOnTheDeviceRunsOnTheDeviceTheSessionHolds [
-	"The blur of unit 2.8 opened a context of its own, which is why a small shadow was slower on
-	 the device than on the host. It draws on the session's device now, and destroys nothing of it:
-	 the same context is there after the blur as before it."
+	"A blur that opened a context of its own would make a small shadow slower on the device than on the
+	 host. It draws on the session's device now, and destroys nothing of it: the same context is there
+	 after the blur as before it."
 
 	| session before filter surface |
 	session := VGVulkanDeviceSession default.
@@ -139,10 +139,10 @@ VGVulkanDeviceSessionTest >> testASessionOfAnotherImageRunOpensItsDeviceAgainAnd
 
 { #category : 'tests' }
 VGVulkanDeviceSessionTest >> testASessionThatCanPresentHoldsThePresentableContextItProbedWith [
-	"Unit 7.3a: host selection asks canPresent before any window exists, and the answer is the
-	 real one — the context is built there and then and kept, so the window that follows opens on
-	 the device the probe proved rather than on a second one. A machine that cannot present
-	 answers false and holds no context."
+	"Host selection asks canPresent before any window exists, and the answer is the real one — the
+	 context is built there and then and kept, so the window that follows opens on the device the probe
+	 proved rather than on a second one. A machine that cannot present answers false and holds no
+	 context."
 
 	| session |
 	session := VGVulkanDeviceSession new.
@@ -213,10 +213,10 @@ VGVulkanDeviceSessionTest >> testTheLifetimeRowsAskTheSessionItselfWhatRunItsDev
 
 { #category : 'tests' }
 VGVulkanDeviceSessionTest >> testThePresentableContextIsTheSessionsOwnContext [
-	"Unit 7.3a: one device does compute and presentation both. A session that has opened a
-	 compute-only context answers the presentable one from #context afterwards as well, because
-	 the ask releases the compute context and rebuilds in place instead of opening a second
-	 device beside it. A machine with no device has nothing to open and nothing to compare."
+	"One device does compute and presentation both. A session that has opened a compute-only context
+	 answers the presentable one from #context afterwards as well, because the ask releases the compute
+	 context and rebuilds in place instead of opening a second device beside it. A machine with no device
+	 has nothing to open and nothing to compare."
 
 	| session compute presentable |
 	session := VGVulkanDeviceSession new.
@@ -330,11 +330,10 @@ VGVulkanDeviceSessionTest >> testTheSessionIsTheOnlyPlaceAFrameOrAFilterOpensADe
 
 { #category : 'tests' }
 VGVulkanDeviceSessionTest >> testTheSurfaceExtensionNamesAreReadBeforeAnyWindowHasBeenOpened [
-	"Unit 7.3a: host selection asks for the names before a window exists, so the read must not
-	 depend on one having been opened already. SDL loads the Vulkan loader when the first
-	 SDL_WINDOW_VULKAN window is created, and until it is loaded
-	 SDL_Vulkan_GetInstanceExtensions answers false — which is why this read answered in the
-	 image that had shown a window and answered nil in a fresh one. The session loads the
+	"Host selection asks for the names before a window exists, so the read must not depend on one having
+	 been opened already. SDL loads the Vulkan loader when the first SDL_WINDOW_VULKAN window is created,
+	 and until it is loaded SDL_Vulkan_GetInstanceExtensions answers false — which is why this read
+	 answered in the image that had shown a window and answered nil in a fresh one. The session loads the
 	 loader itself. A machine with no Vulkan device at all is not asked."
 
 	| names |

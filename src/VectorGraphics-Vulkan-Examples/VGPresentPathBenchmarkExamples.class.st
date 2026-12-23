@@ -1,5 +1,5 @@
 "
-I hold the examples of VGPresentPathBenchmark, the measurement of unit 7.6: the path that ends on the device against the path that ends in the host's own pixels. My examples run a short benchmark rather than the verdict one — three rounds of forty draws a path at two extents takes minutes, and an example is opened to see the shape of a report, not to publish a number. The verdict run is VGPresentPathBenchmark class >> onTheThreeFrames, started by hand.
+I hold the examples of VGPresentPathBenchmark, the measurement: the path that ends on the device against the path that ends in the host's own pixels. My examples run a short benchmark rather than the verdict one — three rounds of forty draws a path at two extents takes minutes, and an example is opened to see the shape of a report, not to publish a number. The verdict run is VGPresentPathBenchmark class >> onTheThreeFrames, started by hand.
 "
 Class {
 	#name : 'VGPresentPathBenchmarkExamples',

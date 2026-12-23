@@ -1,5 +1,5 @@
 "
-What a frame's recording counts. The census of unit 3.13 counts the entries a frame records, the geometry and the pixels they carry, and the paints and clips built for them, so the verdict on where the recording time goes names a count and not a guess. The counts of a hand-built frame are exact here; the counts of the project's reference scene are held to their shape only, because that scene belongs to VGFrameProfile and changes with it.
+What a frame's recording counts. The census counts the entries a frame records, the geometry and the pixels they carry, and the paints and clips built for them, so the verdict on where the recording time goes names a count and not a guess. The counts of a hand-built frame are exact here; the counts of the project's reference scene are held to their shape only, because that scene belongs to VGFrameProfile and changes with it.
 "
 Class {
 	#name : 'VGFrameRecordCensusTest',
@@ -24,8 +24,8 @@ VGFrameRecordCensusTest >> censusOfExtent: aPoint drawnWith: aBlock [
 
 { #category : 'building' }
 VGFrameRecordCensusTest >> censusOfTheReferenceFrameWithout: aSymbolOrNil [
-	"The census of the reference frame drawn with one of its parts left out, which is the
-	 variant unit 3.13 subtracts."
+	"The census of the reference frame drawn with one of its parts left out, which is a variant
+	 VGFrameRecordComparison subtracts."
 	| kit surface |
 	kit := VGFrameDrawingKit ours.
 	surface := kit surfaceOfExtent: VGFrameDeviceBenchmark extentOfItsFrames.
@@ -105,9 +105,9 @@ VGFrameRecordCensusTest >> testEveryRowCountsAsManyEntriesAsItsKindsTogether [
 
 { #category : 'tests' }
 VGFrameRecordCensusTest >> testTheBusiestRowIsTheFrameThatRecordsTheMostEntries [
-	"The report speaks about one row above the others: the frame that records most, which is
-	 the frame the verdict of unit 3.13 is about. It is found by counting and not named, so a
-	 budget whose frames change still reports the right one."
+	"The report speaks about one row above the others: the frame that records most, which is the frame
+	 the verdict is about. It is found by counting and not named, so a budget whose frames change still
+	 reports the right one."
 	| census busiest |
 	census := VGFrameRecordCensus overItsFrames.
 	busiest := census busiestRow.
@@ -225,11 +225,11 @@ VGFrameRecordCensusTest >> testTheReferenceFrameWithoutItsGradientRecordsTheSame
 
 { #category : 'tests' }
 VGFrameRecordCensusTest >> testTheReferenceFrameWithoutItsLabelsRecordsItsFillsAndNoBlit [
-	"The variant subtracted to price the glyphs records the same fills as the whole frame and
-	 not one blit. It does not record the same geometry: a card clips its children, so a card
-	 with no label pushes no clip, and its rounded rectangle is then recorded whole instead of
-	 trimmed. The subtraction therefore prices the glyphs together with the clips they bring,
-	 which is what the verdict of unit 3.13 has to say rather than hide."
+	"The variant subtracted to price the glyphs records the same fills as the whole frame and not one
+	 blit. It does not record the same geometry: a card clips its children, so a card with no label
+	 pushes no clip, and its rounded rectangle is then recorded whole instead of trimmed. The subtraction
+	 therefore prices the glyphs together with the clips they bring, which is what the verdict has to say
+	 rather than hide."
 	| whole stripped |
 	whole := (self censusOfTheReferenceFrameWithout: nil) rows first.
 	stripped := (self censusOfTheReferenceFrameWithout: #labels) rows first.

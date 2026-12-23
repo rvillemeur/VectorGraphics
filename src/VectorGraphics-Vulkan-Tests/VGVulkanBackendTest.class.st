@@ -151,12 +151,11 @@ VGVulkanBackendTest >> testAFrameOutsideTheSubsetIsDrawnBySoftwareAnyway [
 
 { #category : 'tests' }
 VGVulkanBackendTest >> testAGradientFillIsRecordedAndDrawnRatherThanRefused [
-	"Unit 2.4 widens the subset to a gradient, so a gradient fill inside a rectangular clip is
-	 recorded here and not refused. The pixels of a gradient frame are held against the software
-	 backend in VGTiledFillTest, where one context draws all fifteen of them; what is held here
-	 is that the frame reaches the device at all and comes back with ink in it. The ink is
-	 counted against a surface nothing has drawn on, because a new ARGB32 surface reads as
-	 transparent white and not as zero."
+	"A gradient is in the subset, so a gradient fill inside a rectangular clip is recorded here and not
+	 refused. The pixels of a gradient frame are held against the software backend in VGTiledFillTest,
+	 where one context draws all fifteen of them; what is held here is that the frame reaches the device
+	 at all and comes back with ink in it. The ink is counted against a surface nothing has drawn on,
+	 because a new ARGB32 surface reads as transparent white and not as zero."
 	| backend surface drawn blank |
 	VGVulkanBackend probe ifNil: [ ^ self ].
 	VGBackend restorePreference: nil rejections: #( ).
@@ -175,9 +174,9 @@ VGVulkanBackendTest >> testAGradientFillIsRecordedAndDrawnRatherThanRefused [
 
 { #category : 'tests' }
 VGVulkanBackendTest >> testAPaintTheKernelCannotEvaluateFailsTheFrame [
-	"The widening of unit 2.4 reaches a block and a stop list, and that of unit 2.9 a run of
-	 pixels. A mesh paint carries patches, which are none of the three, so a fill of one fails the
-	 frame while it is recorded, and the surface replays the whole frame on the failover."
+	"The subset holds a coefficient block, a stop list and a run of pixels. A mesh paint carries patches,
+	 which are none of the three, so a fill of one fails the frame while it is recorded, and the surface
+	 replays the whole frame on the failover."
 
 	| backend raised |
 	backend := VGVulkanBackend new.
@@ -196,11 +195,11 @@ VGVulkanBackendTest >> testAPaintTheKernelCannotEvaluateFailsTheFrame [
 
 { #category : 'tests' }
 VGVulkanBackendTest >> testASurfaceBlitIsRecordedAndDrawnRatherThanRefused [
-	"Unit 2.6 draws a blit, so a blit of a solid paint through a mask inside a rectangular clip is
-	 recorded here and not refused. What is recorded is the blit itself and not the fill it is
-	 drawn as: the rasteriser rewrites it when it draws it, and the surface may still replay the
-	 recorded frame on the software backend, which needs the mask and not a flattened copy of it.
-	 The pixels of a blit are held against the software backend in VGTiledBlitTest."
+	"The device draws a blit, so a blit of a solid paint through a mask inside a rectangular clip is
+	 recorded here and not refused. What is recorded is the blit itself and not the fill it is drawn as:
+	 the rasteriser rewrites it when it draws it, and the surface may still replay the recorded frame on
+	 the software backend, which needs the mask and not a flattened copy of it. The pixels of a blit are
+	 held against the software backend in VGTiledBlitTest."
 
 	| backend mask |
 	backend := VGVulkanBackend new.
@@ -369,12 +368,11 @@ VGVulkanBackendTest >> testTheProbeAnswersTheBackendOrNothing [
 
 { #category : 'fixtures' }
 VGVulkanBackendTest >> unsupportedFrame [
-	"A frame the subset refuses: the paint is a mesh pattern, whose patches are in neither a
-	 coefficient block, a stop list nor a run of pixels, so the one entry it records is a fill the
-	 kernel cannot draw. The failover is held to this frame rather than to the fixture one,
-	 because the fixture frame is a solid fill inside a rectangular clip and the device draws that
-	 from unit 2.3 on. A shaped clip stopped refusing a frame at unit 2.7 and a surface pattern at
-	 unit 2.9, so the refusal here is the mesh and nothing else."
+	"A frame the subset refuses: the paint is a mesh pattern, whose patches are in neither a coefficient
+	 block, a stop list nor a run of pixels, so the one entry it records is a fill the kernel cannot
+	 draw. The failover is held to this frame rather than to the fixture one, because the fixture frame
+	 is a solid fill inside a rectangular clip and the device draws that. Neither a shaped clip nor a
+	 surface pattern refuses a frame, so the refusal here is the mesh and nothing else."
 
 	^ [ :context |
 	  context

@@ -1,5 +1,5 @@
 "
-I hold the profile of a frame of a representative Bloc scene to the facts unit 1.11 states: that the scene draws ink through this project and through Cairo, that every package and tag of this project is attributed to a named stage, and that the shares of the stages account for the whole frame. I build a small scene, because the point of the measurement is the share of each stage and not the absolute number, and a window sized frame takes seconds in a software rasteriser.
+I hold the profile of a frame of a representative Bloc scene to these facts: that the scene draws ink through this project and through Cairo, that every package and tag of this project is attributed to a named stage, and that the shares of the stages account for the whole frame. I build a small scene, because the point of the measurement is the share of each stage and not the absolute number, and a window sized frame takes seconds in a software rasteriser.
 "
 Class {
 	#name : 'VGFrameProfileTest',
@@ -94,8 +94,8 @@ VGFrameProfileTest >> testASceneDrawsItselfThroughBlocWhateverRendererTheImageHa
 
 { #category : 'tests' }
 VGFrameProfileTest >> testASceneWithoutItsBorderCarriesNoStrokedCard [
-	"The variant unit 3.13 subtracts to price the stroke outlines of a frame: the same rounded
-	 rectangles and the same gradients, and no border on any of them."
+	"The variant subtracted to price the stroke outlines of a frame: the same rounded rectangles and the
+	 same gradients, and no border on any of them."
 	| full stripped |
 	full := VGFrameProfile new newCardAt: 1 without: nil.
 	stripped := VGFrameProfile new newCardAt: 1 without: #border.
@@ -117,10 +117,9 @@ VGFrameProfileTest >> testASceneWithoutItsCardsIsTheBackgroundAlone [
 
 { #category : 'tests' }
 VGFrameProfileTest >> testASceneWithoutItsGradientPaintsItsCardsWithOneColour [
-	"The variant unit 3.13 subtracts to price the gradients of a frame: the same rounded
-	 rectangles, the same strokes and the same labels, and a flat colour where the gradient
-	 was. The colour is the first stop of that gradient, so the picture stays the one the
-	 frame is about."
+	"The variant subtracted to price the gradients of a frame: the same rounded rectangles, the same
+	 strokes and the same labels, and a flat colour where the gradient was. The colour is the first stop
+	 of that gradient, so the picture stays the one the frame is about."
 	| full stripped |
 	full := VGFrameProfile new newCardAt: 1 without: nil.
 	stripped := VGFrameProfile new newCardAt: 1 without: #gradient.
@@ -131,8 +130,8 @@ VGFrameProfileTest >> testASceneWithoutItsGradientPaintsItsCardsWithOneColour [
 
 { #category : 'tests' }
 VGFrameProfileTest >> testASceneWithoutItsLabelsCarriesNoTextElement [
-	"The variant unit 3.13 subtracts to price the glyphs of a frame: the same cards, the same
-	 gradients and the same strokes, and no text at all."
+	"The variant subtracted to price the glyphs of a frame: the same cards, the same gradients and the
+	 same strokes, and no text at all."
 	| full stripped |
 	full := VGFrameProfile new
 		        sceneForRendererClass: VGRenderer
@@ -281,10 +280,9 @@ VGFrameProfileTest >> testTheStageOfTheRasteriserIsTheCoverageStage [
 
 { #category : 'tests' }
 VGFrameProfileTest >> testTwoFramesOfTheSameSceneRecordTheSameGeometry [
-	"The other half of unit 3.7's premise: what the second frame rebuilds is the same picture to
-	 the coordinate, so the work re-encoded is genuinely repeated work and not a frame that has
-	 changed. The two facts together say where a memo would have to hang - on something that
-	 outlives a frame, which an entry does not."
+	"What the second frame rebuilds is the same picture to the coordinate, so the work re-encoded is
+	 genuinely repeated work and not a frame that has changed. The two facts together say where a memo
+	 would have to hang - on something that outlives a frame, which an entry does not."
 
 	| scene fillsOf first second |
 	scene := profile sceneForRendererClass: VGRenderer.
@@ -303,9 +301,9 @@ VGFrameProfileTest >> testTwoFramesOfTheSameSceneRecordTheSameGeometry [
 
 { #category : 'tests' }
 VGFrameProfileTest >> testTwoFramesOfTheSameSceneShareNoEntry [
-	"Unit 3.7's premise, held as a fact: an unchanged element tree drawn twice hands the canvas a
-	 wholly new set of entries, so a record memoised on an entry is read back by nobody. The
-	 scene is one object drawn twice, not two scenes, which is the case a window redraw is."
+	"An unchanged element tree drawn twice hands the canvas a wholly new set of entries, so a record
+	 memoised on an entry is read back by nobody. The scene is one object drawn twice, not two scenes,
+	 which is the case a window redraw is."
 
 	| scene first second |
 	scene := profile sceneForRendererClass: VGRenderer.
@@ -320,11 +318,10 @@ VGFrameProfileTest >> testTwoFramesOfTheSameSceneShareNoEntry [
 
 { #category : 'tests' }
 VGFrameProfileTest >> testTwoSceneBuildsPoseTheSameFontManager [
-	"The gate on the path a benchmark walks: building a scene poses the faces of this project,
-	 and unit 3.10 measured that pose at 116 ms, 86 per cent of what drawing the reference frame
-	 cost, because every build met the machine's fonts again. The manager is shared, so the
-	 second build poses the object the first one built.
-	 Observed through the slot the pose writes, which is what every consumer of a face reads."
+	"The gate on the path a benchmark walks: building a scene poses the faces of this project, and a pose
+	 that built a manager would meet the machine's fonts again, which costs more than drawing the frame.
+	 The manager is shared, so the second build poses the object the first one built. Observed through
+	 the slot the pose writes, which is what every consumer of a face reads."
 
 	| first second |
 	first := profile withRendererClass: VGRenderer during: [

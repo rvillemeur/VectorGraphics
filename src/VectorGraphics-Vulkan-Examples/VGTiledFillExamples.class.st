@@ -1,5 +1,5 @@
 "
-I hold the examples of unit 2.3: the coverage of one fill found the way the kernel finds it, and a whole frame drawn tile by tile.
+I hold the examples: the coverage of one fill found the way the kernel finds it, and a whole frame drawn tile by tile.
 
 Each is one click from the browser and each rebuilds its object, so a change to the walk shows up the next time an example is opened. The frames are drawn here rather than taken from the conformance corpus, because the corpus lives in a test package and this one may not name it; the gate over the corpus is in `VGTiledFillTest`.
 
@@ -38,10 +38,9 @@ VGTiledFillExamples class >> bandsOfACircleInACircularClipOverFourRowsOfTiles [
 
 { #category : 'examples' }
 VGTiledFillExamples class >> blitRewrittenAsAFill [
-	"The fill the tiled rasteriser draws a blit as, which is what unit 2.6 added: a blit of a
-	 mask at an offset, asked for the fill it becomes. Its segments are the rectangle of its own
-	 narrowed clip and its Mask tab holds the alpha of every pixel of that rectangle, flattened
-	 once here rather than sampled once a tile."
+	"The fill the tiled rasteriser draws a blit as: a blit of a mask at an offset, asked for the fill it
+	 becomes. Its segments are the rectangle of its own narrowed clip and its Mask tab holds the alpha of
+	 every pixel of that rectangle, flattened once here rather than sampled once a tile."
 
 	<sampleInstance>
 	| surface |
@@ -82,9 +81,9 @@ VGTiledFillExamples class >> coverageOfACircle [
 
 { #category : 'examples' }
 VGTiledFillExamples class >> coverageOfAFillCutOutByTwoCircles [
-	"The coverage of a fill of the whole tile inside a clip of two overlapping circles, which is
-	 the shaped clip unit 2.7 draws on the device. The Shapes tab names the three walks the
-	 coverage sweeps together, and the Coverage tab shows the lens the three of them leave."
+	"The coverage of a fill of the whole tile inside a clip of two overlapping circles, which is a shaped
+	 clip the device draws too. The Shapes tab names the three walks the coverage sweeps together, and
+	 the Coverage tab shows the lens the three of them leave."
 	<sampleInstance>
 	| surface |
 	surface := VGCairoImageSurface extent: self frameExtent.
@@ -171,11 +170,10 @@ VGTiledFillExamples class >> encodingOfABlitAndASolidFill [
 
 { #category : 'examples' }
 VGTiledFillExamples class >> encodingOfAGradientAndASolidFill [
-	"A linear gradient of three uneven stops over the whole frame and a solid rectangle on top
-	 of it, written out as the buffers a dispatch uploads. The Paints tab reads the gradient back
-	 out of the paint buffer and the Stops tab reads its three stops, which is what unit 2.4
-	 added to the encoding; the solid fill is there so that both kinds of paint are in one frame,
-	 as a real one has them."
+	"A linear gradient of three uneven stops over the whole frame and a solid rectangle on top of it,
+	 written out as the buffers a dispatch uploads. The Paints tab reads the gradient back out of the
+	 paint buffer and the Stops tab reads its three stops; the solid fill is there so that both kinds of
+	 paint are in one frame, as a real one has them."
 	<sampleInstance>
 	| surface pattern |
 	pattern := VGCairoLinearGradientPattern
@@ -220,13 +218,12 @@ VGTiledFillExamples class >> encodingOfThreeShapes [
 
 { #category : 'examples' }
 VGTiledFillExamples class >> frameEndedInAnImageOnThisMachine [
-	"One click: a frame of three shapes drawn on this machine and left in a Vulkan image,
-	 which is the frame of unit 7.3b. Nothing of it crosses to the host: the dispatch copies
-	 its target buffer into the image, and the Image tab shows the image in the layout a copy
-	 writes into, over a live handle. The device, the kernel and the buffers are the session''s
-	 and are left alone; the image is mine and is the object handed back. Where no device
-	 computes it answers an image that was never created, which is what the inspector should
-	 show on such a machine."
+	"One click: a frame of three shapes drawn on this machine and left in a Vulkan image. Nothing of it
+	 crosses to the host: the dispatch copies its target buffer into the image, and the Image tab shows
+	 the image in the layout a copy writes into, over a live handle. The device, the kernel and the
+	 buffers are the session''s and are left alone; the image is mine and is the object handed back.
+	 Where no device computes it answers an image that was never created, which is what the inspector
+	 should show on such a machine."
 
 	<sampleInstance>
 	| context backend image surface |
@@ -313,10 +310,9 @@ VGTiledFillExamples class >> maskTileOfTheFrame [
 
 { #category : 'examples' }
 VGTiledFillExamples class >> meshPatternOutsideTheSubset [
-	"The one paint the tiled rasteriser still refuses, which unit 2.9 left outside the subset: a
-	 mesh of one triangular patch, whose patches are in neither a coefficient block, a stop list
-	 nor a run of pixels. The tests of the subset read it, so that what the device cannot draw is
-	 written down in one place."
+	"The one paint the tiled rasteriser refuses: a mesh of one triangular patch, whose patches are in
+	 neither a coefficient block, a stop list nor a run of pixels. The tests of the subset read it, so
+	 that what the device cannot draw is written down in one place."
 
 	<sampleInstance>
 	^ VGCairoMeshPattern new
@@ -359,10 +355,9 @@ VGTiledFillExamples class >> pixelPaintOfATranslucentOrange [
 
 { #category : 'examples' }
 VGTiledFillExamples class >> sourcesOfASurfacePaintAndASolidFill [
-	"The source runs of a frame that fills twice through one surface pattern with a solid fill
-	 between them, which is what unit 2.9 sends to the device: the Runs tab names where each run
-	 starts, how long it is and the pixels it holds, and shows the solid fill between them
-	 carrying no pixels at all and the offset of the entry after it."
+	"The source runs of a frame that fills twice through one surface pattern with a solid fill between
+	 them: the Runs tab names where each run starts, how long it is and the pixels it holds, and shows
+	 the solid fill between them carrying no pixels at all and the offset of the entry after it."
 
 	<sampleInstance>
 	| surface tile |
@@ -438,12 +433,11 @@ VGTiledFillExamples class >> tiledFillOfThreeShapes [
 
 { #category : 'examples' }
 VGTiledFillExamples class >> twoFramesEndedInAnImageOnThisMachine [
-	"One click: the frame of three shapes drawn twice on this machine, both times ending in a
-	 Vulkan image, answered as the dispatch that drew it. This is the frame of unit 7.5, and the
-	 two tabs say what the unit did. The Buffers tab shows the target row filled by the device
-	 and not by the host, with no words beside it, because nothing of the destination crosses
-	 the bus in either direction. The Stages tab shows the clear the frame pays instead of the
-	 upload of those pixels.
+	"One click: the frame of three shapes drawn twice on this machine, both times ending in a Vulkan
+	 image, answered as the dispatch that drew it. The two tabs say what such a frame pays and what it
+	 does not. The Buffers tab shows the target row filled by the device and not by the host, with no
+	 words beside it, because nothing of the destination crosses the bus in either direction. The Stages
+	 tab shows the clear the frame pays instead of the upload of those pixels.
 
 	 The frame is drawn twice because the second one is the one that matters: the target buffer
 	 holds the first frame when it starts, and the clear is what keeps the second from composing

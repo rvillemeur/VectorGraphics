@@ -1,14 +1,13 @@
 "
-I am the gradient frames the tests of unit 2.4 draw.
-Two of the forty-one conformance cases are gradient fills, both of them two stops under the pad
-extend through a nearly plain matrix, so the corpus alone leaves most of an evaluator untested. My
-frames cover what it leaves out: the four extend modes, three stops, two stops at one offset, no
-stops at all, a line of no length, a radial gradient that leaves a pixel with no acceptable root, a
-pattern matrix that is not the identity, and a gradient under the source operator, under a constant
-alpha and inside a fractional clip.
-`frames` answers each of them as a name and a block that draws on a context, which is what the
-rasteriser tests, the encoding tests and the device gate all take. I live in the test package
-because a frame drawn to measure a difference is a fixture and not a sample of the engine.
+I am the gradient frames the tests draw. Two of the forty-one conformance cases are gradient fills,
+both of them two stops under the pad extend through a nearly plain matrix, so the corpus alone
+leaves most of an evaluator untested. My frames cover what it leaves out: the four extend modes,
+three stops, two stops at one offset, no stops at all, a line of no length, a radial gradient that
+leaves a pixel with no acceptable root, a pattern matrix that is not the identity, and a gradient
+under the source operator, under a constant alpha and inside a fractional clip. `frames` answers
+each of them as a name and a block that draws on a context, which is what the rasteriser tests, the
+encoding tests and the device gate all take. I live in the test package because a frame drawn to
+measure a difference is a fixture and not a sample of the engine.
 "
 Class {
 	#name : 'VGGradientFrameFixture',
@@ -65,8 +64,8 @@ VGGradientFrameFixture class >> frames [
 
 { #category : 'frames' }
 VGGradientFrameFixture class >> gradientInsideAFractionalClip [
-	"A clip on fractions of a pixel, so the coverage of unit 2.3 and the paint of this unit meet
-	 in one frame and a partly covered pixel is quantised once and masked afterwards."
+	"A clip on fractions of a pixel, so the coverage and the paint of this unit meet in one frame and a
+	 partly covered pixel is quantised once and masked afterwards."
 
 	| pattern |
 	pattern := VGCairoRadialGradientPattern
@@ -86,8 +85,8 @@ VGGradientFrameFixture class >> gradientInsideAFractionalClip [
 
 { #category : 'frames' }
 VGGradientFrameFixture class >> gradientThroughAConstantAlpha [
-	"A constant alpha rides in the segments and reaches the mask as a byte, so this frame holds
-	 the gradient against the alpha byte unit 2.3 already encodes."
+	"A constant alpha rides in the segments and reaches the mask as a byte, so this frame holds the
+	 gradient against the alpha byte the encoding carries."
 
 	| pattern |
 	pattern := VGCairoLinearGradientPattern

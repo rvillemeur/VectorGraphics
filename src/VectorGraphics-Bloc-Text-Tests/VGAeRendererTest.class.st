@@ -2,11 +2,11 @@
 I hold the facts about `VGAeRenderer`, the host renderer of the route where Cairo rasterises
 every figure and this project supplies only the fonts.
 
-Two kinds of fact live here. First the wiring: the renderer is one Bloc can choose, it names
-itself apart from Alexandrie's, and the canvas and the text measurer it builds are the ones of
-this route. Second the gate of unit 5.1: a real headless space holding a text element is opened,
-drawn and settled, and the frame that reaches the pixels was drawn through Cairo with scaled
-fonts of ours — no FreeType face is built for it, which is the whole point of the route.
+Two kinds of fact live here. First the wiring: the renderer is one Bloc can choose, it names itself
+apart from Alexandrie's, and the canvas and the text measurer it builds are the ones of this route.
+Second the gate: a real headless space holding a text element is opened, drawn and settled, and the
+frame that reaches the pixels was drawn through Cairo with scaled fonts of ours — no FreeType face
+is built for it, which is the whole point of the route.
 "
 Class {
 	#name : 'VGAeRendererTest',
@@ -32,13 +32,11 @@ VGAeRendererTest >> cachedFacesAndSizesOf: aCanvas [
 
 { #category : 'private' }
 VGAeRendererTest >> exportSelectorsWithNoOverrideYet [
-	"The class-side export methods of `BARenderer` this route does not redefine. Their upstream
-	 bodies reach Alexandrie's own canvas — `newFormFrom:` through `aeAsForm`, `write:asPngTo:`
-	 through `BAExporter png` — and a `VGScaledFont` cannot be drawn through that canvas, so
-	 exporting an element that carries text is a stated hole of this route, not an oversight.
-	 `VGRenderer` covers both for the all-ours route; unit 5.3 of the font plan decides whether
-	 this one needs them. `testTheExportMethodsAreAStatedHoleOfThisRoute` fails as soon as one is
-	 covered."
+	"The class-side export methods of `BARenderer` this route does not redefine. Their upstream bodies
+	 reach Alexandrie's own canvas — `newFormFrom:` through `aeAsForm`, `write:asPngTo:` through
+	 `BAExporter png` — and a `VGScaledFont` cannot be drawn through that canvas, so exporting an element
+	 that carries text is a stated hole of this route, not an oversight. `VGRenderer` covers both for the
+	 all-ours route. `testTheExportMethodsAreAStatedHoleOfThisRoute` fails as soon as one is covered."
 
 	^ #( #newFormFrom: #write:asPngTo: )
 ]
@@ -70,13 +68,13 @@ VGAeRendererTest >> tearDown [
 
 { #category : 'tests' }
 VGAeRendererTest >> testASpaceWithTextDrawsThroughCairoWithOurScaledFontsAndNoFreeTypeFace [
-	"The gate of unit 5.1. A real `BlSpace` holding a text element is opened on a host with no
-	 window, with our font manager installed and this renderer chosen, and four facts are stated
-	 about the frame it drew: the space chose this renderer, pixels reached the buffer the host
-	 lent, the span was measured against a face and a scaled font of ours, and FreeType was asked
-	 for no new face. Cairo drew every one of those pixels; only the fonts came from this project.
-	 The fonts are read from the offscreen canvas because a span resolves its scaled font while it
-	 is measured and the frame canvas is then handed that font to draw with."
+	"A real `BlSpace` holding a text element is opened on a host with no window, with our font manager
+	 installed and this renderer chosen, and four facts are stated about the frame it drew: the space
+	 chose this renderer, pixels reached the buffer the host lent, the span was measured against a face
+	 and a scaled font of ours, and FreeType was asked for no new face. Cairo drew every one of those
+	 pixels; only the fonts came from this project. The fonts are read from the offscreen canvas because
+	 a span resolves its scaled font while it is measured and the frame canvas is then handed that font
+	 to draw with."
 
 	| space element facesBefore facesAfter faces fonts |
 	VGFontManager installGlobally.
@@ -207,15 +205,13 @@ VGAeRendererTest >> testTheRendererIsOneBlocCanChooseAndNamesItselfApartFromTheO
 
 { #category : 'tests' }
 VGAeRendererTest >> testTheWindowSceneDrawsTextOfTwoSizesInACatalogueFamily [
-	"The gate of unit 5.3. The scene the window example shows is drawn here on a host with no
-	 window, because a real window blocks the image until a reader closes it. Three facts: the
-	 frame reached the pixels the host lent, the scene names one family in two sizes, and the
-	 scaled fonts the frame resolved are faces of ours carrying that very family at those two
-	 sizes — so a reader of the window sees the font the catalogue found on the disk, not a
-	 silent fallback on the default face.
-	 The manager is posed with its default faces, which are the two Source families Pharo
-	 embeds, so the font directory Pharo ships is scanned on top of them: 2 ms, and the only
-	 place Cascadia Code is found."
+	"The scene the window example shows is drawn here on a host with no window, because a real window
+	 blocks the image until a reader closes it. Three facts: the frame reached the pixels the host lent,
+	 the scene names one family in two sizes, and the scaled fonts the frame resolved are faces of ours
+	 carrying that very family at those two sizes — so a reader of the window sees the font the catalogue
+	 found on the disk, not a silent fallback on the default face. The manager is posed with its default
+	 faces, which are the two Source families Pharo embeds, so the font directory Pharo ships is scanned
+	 on top of them: 2 ms, and the only place Cascadia Code is found."
 
 	| space scene drawn |
 	VGFontManager installGlobally.

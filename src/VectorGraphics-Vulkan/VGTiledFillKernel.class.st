@@ -172,12 +172,12 @@ VGTiledFillKernel class >> onTileExtent: anExtent [
 
 { #category : 'constants' }
 VGTiledFillKernel class >> pixelsPerInvocation [
-	"How many horizontally adjacent pixels one invocation owns. Unit 3.9 measured one, two and
-	 four on the same device state, over the same buffers, alternating rounds: two is the fastest
-	 of the three on every frame the device draws, and four is a wash against one. Two is the
-	 figure the unit ships because halving the invocations halves the launch cost a workgroup
-	 pays and still leaves each invocation two words live across the entry loop; four spends more
-	 on the unrolled entry composite than it saves on the launch."
+	"How many horizontally adjacent pixels one invocation owns. One, two and four were measured on the
+	 same device state, over the same buffers, in alternating rounds: two is the fastest of the three on
+	 every frame the device draws, and four is a wash against one. Two is the figure the unit ships
+	 because halving the invocations halves the launch cost a workgroup pays and still leaves each
+	 invocation two words live across the entry loop; four spends more on the unrolled entry composite
+	 than it saves on the launch."
 
 	^ 2
 ]
@@ -232,9 +232,9 @@ VGTiledFillKernel class >> spirvCache [
 
 { #category : 'module cache' }
 VGTiledFillKernel class >> spirvOnTileExtent: anExtent [
-	"The bytes of the kernel of that tile size, built once a session. Unit 2.4a measured the
-	 build at one to four milliseconds of every frame, and the module depends on the tile extent
-	 and on nothing a frame carries, so a frame that built one would pay that twice."
+	"The bytes of the kernel of that tile size, built once a session. The build takes milliseconds, and
+	 the module depends on the tile extent and on nothing a frame carries, so a frame that built one
+	 would pay that twice."
 
 	^ self spirvCache
 		  at: anExtent
@@ -392,9 +392,9 @@ VGTiledFillKernel >> emitBody [
 	 the sub-row starts and a pixel needs its row to know which sub-rows of the tile are its
 	 own.
 
-	 Since unit 3.9 an invocation owns a word of four horizontally adjacent pixels, so the pixel
-	 remembered here is the first of them: its column is the invocation's own column times that
-	 factor, and emitPixel walks the four from it."
+	 An invocation owns a word of four horizontally adjacent pixels, so the pixel remembered here is the
+	 first of them: its column is the invocation's own column times that factor, and emitPixel walks the
+	 four from it."
 
 	self
 		remember:
@@ -682,30 +682,17 @@ VGTiledFillKernel >> emitDirectionOfEdgeAt: anEdgeId [
 
 { #category : 'emitting - entry' }
 VGTiledFillKernel >> emitEntryGivenInterior: aBooleanId [
-	"One fill of this tile at this pixel: the pixel its paint lays down here, the coverage of
-	 the walk over it and the composition of the two into the destination. Whether the entry
-	 covers the whole of this tile is answered before this, because the sweep of the sub-rows
-	 the whole workgroup runs turns on the same answer.
+	"Emits one fill of this tile at this pixel: its paint, its coverage, and the composition of
+	 the two into the destination.
 
-	 Every record of the entry has already been staged in workgroup storage by the invocations
-	 of this workgroup between them and read back out of it by every one of them, so the header,
-	 the clip, the mask rectangle, the paint block and the shape records of the block this tile
-	 is to read are all in hand here: the records of the row of tiles this tile lies in, each
-	 naming only the edges of its shape that reach the rows of that row. An edge whose own rows
-	 miss this tile cannot cross a sub-row of it, so the short run and the whole shape give the
-	 same coverage.
+	 aBooleanId says whether the entry covers the whole tile. The caller asks it first, because
+	 the sweep of the sub-rows depends on the same answer.
 
-	 A pixel the paint lays nothing down at is left alone, which the subset may do because every
-	 operator in it is bounded, and which is what the software rasteriser does with the nil a
-	 paint answers.
+	 A pixel the paint lays nothing down at is left alone. That is safe because every operator
+	 of the subset is bounded.
 
-	 The mask scales the coverage after the alpha of the fill does, which is the order
-	 VGTiledFillRasteriser scales them in and the order the software backend scales a blit in;
-	 an entry that carries no mask answers full alpha and scaling by that leaves a byte as it
-	 was, so one path serves a fill and a blit alike.
-
-	 The paint and the composition are emitted by VGTiledFillPixelEmitter, which shares this
-	 module while I emit this entry; the walk over the edges between them is my own."
+	 The mask scales the coverage after the alpha of the fill does, as in VGTiledFillRasteriser.
+	 An entry with no mask answers full alpha, so one path serves a fill and a blit."
 
 	| mask pixels |
 	pixels := VGTiledFillPixelEmitter on: self.
@@ -1262,10 +1249,9 @@ VGTiledFillKernel >> emitStageOfTile [
 
 { #category : 'emitting - staging' }
 VGTiledFillKernel >> emitStagingIndexOfRound: anInteger [
-	"Which word of a run this invocation stages in that round of the cooperative load: its own
-	 number in the first round and a workgroup further along in each round after it. The first
-	 round is the number itself and not a sum with nought, so a run that fits the workgroup emits
-	 the one instruction it emitted before unit 3.9 made rounds possible."
+	"Which word of a run this invocation stages in that round of the cooperative load: its own number in
+	 the first round and a workgroup further along in each round after it. The first round is the number
+	 itself and not a sum with nought, so a run that fits the workgroup emits one instruction."
 
 	anInteger = 0 ifTrue: [ ^ self valueNamed: #localIndex ].
 	^ self
@@ -1599,12 +1585,12 @@ VGTiledFillKernel >> freshKernel [
 { #category : 'inspector' }
 VGTiledFillKernel >> inspectorWorkgroup: aBuilder [
 	<inspectorPresentationOrder: 2 title: 'Workgroup'>
-	"The shape of the workgroup this kernel emits, as the kernel itself answers it: how many
-	 pixels one invocation owns, the invocation grid that follows from the tile, the local size
-	 the module declares, and what the two blocks of workgroup storage make of that count. Every
-	 row sends the live method, so the tab cannot drift from the emitter; the last rows are the
-	 two facts unit 3.9 made tight — a sub-row is swept in rounds when the invocations are fewer
-	 than the sub-rows, and a staged run longer than the workgroup is staged in rounds too."
+	"The shape of the workgroup this kernel emits, as the kernel itself answers it: how many pixels one
+	 invocation owns, the invocation grid that follows from the tile, the local size the module declares,
+	 and what the two blocks of workgroup storage make of that count. Every row sends the live method, so
+	 the tab cannot drift from the emitter; the last rows are the two facts that are easy to break — a
+	 sub-row is swept in rounds when the invocations are fewer than the sub-rows, and a staged run longer
+	 than the workgroup is staged in rounds too."
 
 	| spans staged |
 	spans := VGTiledFillSpanBlock onTileExtent: tileExtent.
@@ -1643,11 +1629,10 @@ VGTiledFillKernel >> inspectorWorkgroupContext: aContext [
 
 { #category : 'accessing' }
 VGTiledFillKernel >> invocationExtent [
-	"The grid of invocations of one workgroup, which is the grid of pixels of a tile narrowed by
-	 the pixels an invocation owns. Unit 3.9 made the two different: an invocation finds the
-	 first of its own pixels by multiplying its column by that factor, and a slot of shared
-	 storage is written by the invocation whose number it carries, so every count of invocations
-	 reads this and not the tile."
+	"The grid of invocations of one workgroup, which is the grid of pixels of a tile narrowed by the
+	 pixels an invocation owns. The two differ: an invocation finds the first of its own pixels by
+	 multiplying its column by that factor, and a slot of shared storage is written by the invocation
+	 whose number it carries, so every count of invocations reads this and not the tile."
 
 	^ tileExtent x // self class pixelsPerInvocation @ tileExtent y
 ]

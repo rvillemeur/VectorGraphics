@@ -382,10 +382,10 @@ VGBlurDispatch >> planPassesOfRadii: aCollection columns: aColumnCount rows: aRo
 { #category : 'device' }
 VGBlurDispatch >> prepareKernelsForPasses [
 	"One prepared kernel a pass, built as a blur first needs it and kept for every blur after it.
-	 Preparing a kernel compiles its module and builds its pipeline, which unit 3.1 pays once a
-	 session rather than once a blur. A blur of fewer passes than an earlier one runs the first of
-	 the kernels and keeps the rest: the passes of a blur always alternate, the first along the
-	 rows, so the kernel at an index always reads the field that index's axis reads."
+	 Preparing a kernel compiles its module and builds its pipeline, which a device session pays once a
+	 session rather than once a blur. A blur of fewer passes than an earlier one runs the first of the
+	 kernels and keeps the rest: the passes of a blur always alternate, the first along the rows, so the
+	 kernel at an index always reads the field that index's axis reads."
 	1 to: passes size do: [ :index |
 		kernels at: index ifAbsentPut: [ self kernelOfPass: index ] ].
 	^ kernels

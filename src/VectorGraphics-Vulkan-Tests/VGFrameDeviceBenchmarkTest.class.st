@@ -1,5 +1,5 @@
 "
-I hold the facts of the whole frame measurement of unit 2.4a: that every frame the benchmark measures really is inside the subset the device draws, that a run records a time and the counts of the frame it encoded, that the device draws on an eight hundred by six hundred frame what the software backend draws on it, and that the census of the reference frame agrees with the rasteriser about every entry of it.
+I hold the facts of the whole frame measurement: that every frame the benchmark measures really is inside the subset the device draws, that a run records a time and the counts of the frame it encoded, that the device draws on an eight hundred by six hundred frame what the software backend draws on it, and that the census of the reference frame agrees with the rasteriser about every entry of it.
 The timings themselves are not asserted: a measurement is not a fact about the code, and a machine with no device still has to pass.
 "
 Class {
@@ -88,16 +88,14 @@ VGFrameDeviceBenchmarkTest >> testEveryEntryOfTheFrameIsCountedUnderOneReasonOnl
 
 { #category : 'tests' }
 VGFrameDeviceBenchmarkTest >> testEveryFrameOfTheBenchmarkDrawsOnTheDeviceWhatTheSoftwareBackendDraws [
-	"The gate of this measurement. A window sized frame is two hundred times the area of a
-	 conformance case and its grid is nineteen hundred tiles, each dispatched as its own
-	 workgroup, so an error in the tile table shows here and in nothing unit 2.3 gated.
-	 The software side of each frame costs a second or two, which is the measurement itself and
-	 not an overhead of the test. A machine with no device has nothing to compare and holds
-	 nothing.
-	 The dispatch is not held against the SPIR-V build: measureEncoding builds that module
-	 outside the cache on purpose, to report what a session pays once, so the two numbers
-	 compare a warm resident frame with a cold build and state the ratio of this machine's
-	 device to its own compiler rather than a fact about the frame. On this machine the cheap
+	"The gate of this measurement. A window sized frame is two hundred times the area of a conformance
+	 case and its grid is nineteen hundred tiles, each dispatched as its own workgroup, so an error in
+	 the tile table shows here and in no smaller test. The software side of each frame costs a second or
+	 two, which is the measurement itself and not an overhead of the test. A machine with no device has
+	 nothing to compare and holds nothing. The dispatch is not held against the SPIR-V build:
+	 measureEncoding builds that module outside the cache on purpose, to report what a session pays once,
+	 so the two numbers compare a warm resident frame with a cold build and state the ratio of this
+	 machine's device to its own compiler rather than a fact about the frame. On this machine the cheap
 	 frames dispatch in less time than their module takes to build."
 
 	VGFrameDeviceBenchmark frameNames do: [ :name |
@@ -132,11 +130,10 @@ VGFrameDeviceBenchmarkTest >> testEveryFrameTheBenchmarkMeasuresIsDrawnEntirelyB
 
 { #category : 'tests' }
 VGFrameDeviceBenchmarkTest >> testEveryGlyphOfTheReferenceFrameIsNowInTheSubset [
-	"Sixty three of the eighty eight entries of the profiled frame are glyph blits, and each of
-	 them is clipped to the rounded rectangle of its card. Unit 2.6 took the kind of an entry
-	 out of the refusals and unit 2.7 took the shape of a clip out of them, so these sixty three
-	 are the measure of both: a glyph of that frame is now drawn by the device through its own
-	 mask inside a clip that is not a rectangle."
+	"Sixty three of the eighty eight entries of the profiled frame are glyph blits, and each of them is
+	 clipped to the rounded rectangle of its card. Neither the kind of an entry nor the shape of a clip
+	 refuses it: a glyph of that frame is drawn by the device through its own mask inside a clip that is
+	 not a rectangle."
 
 	| census blits |
 	census := VGTiledFillSupportCensus onTheReferenceFrame.
@@ -202,10 +199,10 @@ VGFrameDeviceBenchmarkTest >> testTheCensusCountsThePixelsBehindEveryReasonItNam
 
 { #category : 'tests' }
 VGFrameDeviceBenchmarkTest >> testTheDrawingOfEveryFrameIsMeasuredPhaseByPhase [
-	"Unit 3.11 asks where the drawing of a frame goes, the pose of the font manager having left
-	 4.1 ms of it on the reference frame. Every phase a frame times is one the table names, and
-	 a phase the frame does not reach is absent rather than zero: only the reference frame
-	 builds a canvas and a scene, the other two drawing on the context the surface answers."
+	"The drawing of a frame is split into phases, so that no cost hides in another. Every phase a frame
+	 times is one the table names, and a phase the frame does not reach is absent rather than zero: only
+	 the reference frame builds a canvas and a scene, the other two drawing on the context the surface
+	 answers."
 
 	| names |
 	names := VGFrameDeviceBenchmark drawingStageNames asSet.
@@ -288,13 +285,11 @@ VGFrameDeviceBenchmarkTest >> testThePhasesInsideAPhaseAreTimingsOfTheirOwn [
 
 { #category : 'tests' }
 VGFrameDeviceBenchmarkTest >> testThePhasesOfEveryDrawnFrameAccountForItsDrawing [
-	"What the phases of a drawing are read for is where its milliseconds go, so they have to be
-	 most of it. Nine tenths, which leaves room for the sends between the phases and for the
-	 clock itself.
-	 Measured inside one pass — the phases of a drawing against the clock around that same
-	 drawing — and asserted on the best of five, because the fastest pass of a phase is not the
-	 fastest pass of the whole and a pass that met the garbage collector carries work no phase
-	 is measuring. That is the fault unit 3.10's own accounting gate was rewritten for."
+	"What the phases of a drawing are read for is where its milliseconds go, so they have to be most of
+	 it. Nine tenths, which leaves room for the sends between the phases and for the clock itself.
+	 Measured inside one pass — the phases of a drawing against the clock around that same drawing — and
+	 asserted on the best of five, because the fastest pass of a phase is not the fastest pass of the
+	 whole and a pass that met the garbage collector carries work no phase is measuring."
 
 	VGFrameDeviceBenchmark frameNames do: [ :each |
 		| benchmark best |
@@ -319,11 +314,10 @@ VGFrameDeviceBenchmarkTest >> testThePhasesOfEveryDrawnFrameAccountForItsDrawing
 
 { #category : 'tests' }
 VGFrameDeviceBenchmarkTest >> testTheReferenceFrameIsDrawnEntirelyByTheDeviceSubset [
-	"What unit 2.7 bought, and the one fact of this unit that is about a real picture rather
-	 than a corpus case: every one of the eighty eight entries of the profiled frame is in the
-	 subset, so the frame goes to the device whole. Failover is a whole frame at a time, and
-	 until this unit one refused entry sent all of it to software: the clip of a card is a
-	 rounded rectangle, and the glyphs of its label are clipped to the same shape."
+	"The one fact here about a real picture rather than a corpus case: every one of the eighty eight
+	 entries of the profiled frame is in the subset, so the frame goes to the device whole. Failover is a
+	 whole frame at a time, and until this unit one refused entry sent all of it to software: the clip of
+	 a card is a rounded rectangle, and the glyphs of its label are clipped to the same shape."
 
 	| census |
 	census := VGTiledFillSupportCensus onTheReferenceFrame.
@@ -355,12 +349,11 @@ VGFrameDeviceBenchmarkTest >> testTimingsKeepTheMeanAndTheFloorOfEveryReadingOfA
 
 { #category : 'tests' }
 VGFrameDeviceBenchmarkTest >> testWholeFrameMillisecondsIsEncodeAndDispatchTogether [
-	"The cost a caller of this project actually pays for a frame: building the encoding and
-	 then draining it. Cairo pays no separate encoding phase, so comparing its figure with the
-	 dispatch alone would understate what this project costs against it, which is why unit 3.6
-	 reads this number and not the dispatch figure on its own.
-	 A benchmark that has not run has encoded nothing and dispatched nothing, so it answers nil
-	 rather than a sum with a hole in it."
+	"The cost a caller of this project actually pays for a frame: building the encoding and then draining
+	 it. Cairo pays no separate encoding phase, so comparing its figure with the dispatch alone would
+	 understate what this project costs against it, which is why the comparison reads this number and not
+	 the dispatch figure on its own. A benchmark that has not run has encoded nothing and dispatched
+	 nothing, so it answers nil rather than a sum with a hole in it."
 	| benchmark |
 	benchmark := VGFrameDeviceBenchmark onTheCardsFrame.
 	self assert: benchmark wholeFrameMilliseconds isNil.

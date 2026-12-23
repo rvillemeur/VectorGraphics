@@ -55,8 +55,7 @@ VGInteriorQuestionBudgetRow class >> timedStages [
 
 { #category : 'stages' }
 VGInteriorQuestionBudgetRow class >> wholeStage [
-	"The whole predicate over every question asked, which is the figure unit 3.12 measured at
-	 4.313 ms on the reference frame."
+	"The whole predicate over every question asked."
 	^ #whole
 ]
 

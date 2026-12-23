@@ -1,8 +1,8 @@
 "
-I state the facts of the unit 1.2 context: the current transformation matrix, the state stack
-that restoreStateAfter: unwinds, and what a singular matrix does to a context. The source, the fill
-rule and the clip are set straight on the state, because the context selectors that set them belong
-to later units; what I pin here is that the stack carries all four together.
+I state the facts of the context: the current transformation matrix, the state stack that
+restoreStateAfter: unwinds, and what a singular matrix does to a context. The source, the fill rule
+and the clip are set straight on the state, because the context selectors that set them belong to
+later units; what I pin here is that the stack carries all four together.
 "
 Class {
 	#name : 'VGCairoContextStateTest',

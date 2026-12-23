@@ -191,14 +191,13 @@ VGAeTextContextTest >> testTheContextAnswersTheFontExtentsOfOurOwnFont [
 
 { #category : 'tests' }
 VGAeTextContextTest >> testThePathOfARunEnclosesTheBoxItsExtentsReport [
-	"The red of unit 4.4. The path appended for a run covers the box our own measuring reports
-	 for that run. Both boxes are built from the same points, the contour points of the glyphs
-	 with their control points among them, so they are the same box and not merely close ones.
-	 Cairo keeps a path point on a grid of two hundred and fifty sixths of a pixel, which is
-	 the whole of the difference between the two: a quarter of a hundredth of a pixel of
-	 tolerance leaves room for it and for nothing else. Cairo answers the path extents in user
-	 space, which is where the contours are put, so the context's translation takes no part in
-	 the numbers; a path baked into device pixels would come back moved by it."
+	"The path appended for a run covers the box our own measuring reports for that run. Both boxes are
+	 built from the same points, the contour points of the glyphs with their control points among them,
+	 so they are the same box and not merely close ones. Cairo keeps a path point on a grid of two
+	 hundred and fifty sixths of a pixel, which is the whole of the difference between the two: a quarter
+	 of a hundredth of a pixel of tolerance leaves room for it and for nothing else. Cairo answers the
+	 path extents in user space, which is where the contours are put, so the context's translation takes
+	 no part in the numbers; a path baked into device pixels would come back moved by it."
 
 	| font surface context glyphs inked pathBox |
 	font := self scaledFontOfTheFixture.

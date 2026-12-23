@@ -1,9 +1,8 @@
 "
 I hold the examples of VGFrameStageBenchmark: a frame of the budget measured stage by stage on the
-device of this machine, with the Cairo figure for the same picture measured beside it.
-One click shows where the milliseconds of a frame go and how far they are from Cairo, which is the
-question phase 3 opens with.
-An example here opens a device and draws several frames, so it takes a second or two.
+device of this machine, with the Cairo figure for the same picture measured beside it. One click
+shows where the milliseconds of a frame go and how far they are from Cairo. An example here opens a
+device and draws several frames, so it takes a second or two.
 "
 Class {
 	#name : 'VGFrameStageBenchmarkExamples',

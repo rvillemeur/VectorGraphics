@@ -1,7 +1,7 @@
 "
 I am the replacement for AeCairoImageSurface: a premultiplied ARGB32 pixel target.
 
-I can own my pixels or borrow them. Borrowing matters because BARenderer >> renderWith:pixels:stride:physicalRectangle:logicalRectangle: hands the renderer a raw host window address and a stride, and draws straight into it; see section 2.2 of VECTORCANVAS-PLAN.md. I also carry the device offset and the device scale that the host sets for a High DPI display.
+I can own my pixels or borrow them. Borrowing matters because BARenderer >> renderWith:pixels:stride:physicalRectangle:logicalRectangle: hands the renderer a raw host window address and a stride, and draws straight into it. I also carry the device offset and the device scale that the host sets for a High DPI display.
 "
 Class {
 	#name : 'VGCairoImageSurface',
@@ -143,7 +143,7 @@ VGCairoImageSurface >> blendPixel: anInteger [
 
 { #category : 'accessing' }
 VGCairoImageSurface >> boundsRectangle [
-	"My whole area in device space, which is the clip until unit 1.6 brings the clip stack."
+	"My whole area in device space, which is the clip when the clip stack is empty."
 	^ 0 @ 0 corner: width @ height
 ]
 

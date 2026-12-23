@@ -1,5 +1,5 @@
 "
-I am one case of the conformance corpus: a name, the unit of VECTORCANVAS-PLAN.md at which I should go green, a surface extent, a block that drives a Cairo context, and the tolerance my comparison allows.
+I am one case of the conformance corpus: a name, the unit I am filed under, a surface extent, a block that drives a Cairo context, and the tolerance my comparison allows.
 
 My block speaks only the Cairo API, so the same case runs against our VGCairoContext and against a real AeCairoContext. That is what makes a reference render possible: VGCairoReferenceGenerator replays me through Alexandrie and writes the pixels Cairo produced, and a later unit compares our render against that file.
 
@@ -43,10 +43,10 @@ VGConformanceCase >> blockingFailure [
 
 { #category : 'drawing' }
 VGConformanceCase >> cairoForm [
-	"The reference, drawn by Alexandrie from my own script. The script is not translated: the
-	 replacement answers the selectors Alexandrie answers, so one block runs on either context,
-	 and a case that drifts from that calling API cannot be rendered here at all. This is also
-	 why the reference is rendered rather than committed as a PNG, as unit 1.1 already does."
+	"The reference, drawn by Alexandrie from my own script. The script is not translated: the replacement
+	 answers the selectors Alexandrie answers, so one block runs on either context, and a case that
+	 drifts from that calling API cannot be rendered here at all. This is also why the reference is
+	 rendered rather than committed as a PNG."
 
 	| surface |
 	surface := AeCairoImageSurface extent: extent.
@@ -116,9 +116,8 @@ VGConformanceCase >> name [
 
 { #category : 'running' }
 VGConformanceCase >> newTarget [
-	"A real ARGB32 surface of my own size, now that unit 1.1 builds one. The context a case draws
-	 on is the one a caller would build, so the selector a case reports is the one its own drawing
-	 asks for."
+	"A real ARGB32 surface of my own size. The context a case draws on is the one a caller would build,
+	 so the selector a case reports is the one its own drawing asks for."
 	^ (VGCairoImageSurface extent: extent) newContext
 ]
 

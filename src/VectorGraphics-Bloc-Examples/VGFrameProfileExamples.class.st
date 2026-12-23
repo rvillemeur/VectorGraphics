@@ -1,5 +1,5 @@
 "
-I hold the examples of `VGFrameProfile`: a profile of a frame small enough to measure in a fraction of a second, and the scene a frame is made of. One click on either shows what unit 1.11 measured, with the stages, the two frame times and both frames as inspector tabs.
+I hold the examples of `VGFrameProfile`: a profile of a frame small enough to measure in a fraction of a second, and the scene a frame is made of. One click on either shows what a frame costs, with the stages, the two frame times and both frames as inspector tabs.
 
 The reference profile — the one the plan's numbers come from — is `VGFrameProfile reference`, which takes seconds rather than a fraction of one, so it is not an example.
 "

@@ -6,8 +6,6 @@ Cairo does not evaluate a mesh pattern pixel by pixel. It walks each patch over 
 Three choices of mine are measured against the live library rather than assumed. A sample lands in the pixel whose unit square contains it, which is the truncation of its coordinates. Cairo subdivides a patch until a piece of it is about a pixel across and writes the colour of the middle of that piece, so where a patch covers a pixel once, the colour of the pixel is the colour of the surface at the middle of the pixel, and my samples of one such piece are arbitrated by distance to that middle. Where a patch folds over itself, two pieces far apart in the parameters reach the same pixel, and Cairo writes the lower parameters first, so the later piece keeps the pixel; samples that far apart are arbitrated by which comes later. How close in the parameters two samples must be to count as one piece of Cairo's is sameBranchSteps, which says why.
 
 What is left of the difference is the hard edge itself, one pixel wide, and VGAlexandrieCorpus states it as a colour tolerance with a count of pixels allowed past it.
-
-Unit 1.12 of VECTORCANVAS-PLAN.md implements me.
 "
 Class {
 	#name : 'VGMeshRaster',

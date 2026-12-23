@@ -1,11 +1,9 @@
 "
 I test what a context draws: the painting verbs, the fill rules and the display list behind them.
 
-A context records into a display list and rasterises nothing as it records, so these tests also state
-when the pixels appear: reading the surface's bytes straight after a fill shows nothing, and flushing
-is what makes the frame.
-The source is left alone throughout, because a context starts with opaque black and the source
-belongs to unit 1.5.
+A context records into a display list and rasterises nothing as it records, so these tests also state when the pixels
+appear: reading the surface's bytes straight after a fill shows nothing, and flushing is what makes the frame. The
+source is left alone throughout, because a context starts with opaque black and the source is VGPaintTest's subject.
 "
 Class {
 	#name : 'VGCairoDrawingTest',
@@ -56,11 +54,10 @@ VGCairoDrawingTest >> squareMaskOfSide: anInteger [
 
 { #category : 'tests - drawing' }
 VGCairoDrawingTest >> testAFillCoversEveryPixelOfARectangleEveryShapeOfItsClipEnclosesWholly [
-	"The interior mark under a clip cut out by shapes, which is unit 2.7a. A clip holds its
-	 shapes as scanners, and a scanner answers the same predicate a fill answers of its own
-	 edges, so a rectangle the fill encloses and every shape of the clip encloses takes full
-	 coverage at every pixel. A rectangle one shape of the clip cuts is a no, and so is one
-	 outside the bounds the clip was narrowed to."
+	"The interior mark under a clip cut out by shapes. A clip holds its shapes as scanners, and a scanner
+	 answers the same predicate a fill answers of its own edges, so a rectangle the fill encloses and
+	 every shape of the clip encloses takes full coverage at every pixel. A rectangle one shape of the
+	 clip cuts is a no, and so is one outside the bounds the clip was narrowed to."
 
 	| shape clip entry |
 	shape := VGSegments rectangle: (0 @ 0 corner: 64 @ 64).

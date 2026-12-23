@@ -1,5 +1,5 @@
 "
-I check the skeletons of the Cairo replacement: every selector the inventory names exists, signals VGNotYetImplemented until its unit arrives, and names a unit that VECTORCANVAS-PLAN.md declares.
+I check the skeletons of the Cairo replacement: every selector the inventory names exists, signals VGNotYetImplemented until its unit arrives, and names a unit that `VGCairoInventory class >> planUnits` declares.
 
 The point is that a conformance case which touches unfinished behaviour reports the unit that owes it, rather than a doesNotUnderstand or a silent wrong answer. I also hold the meta test that the unit table covers the inventory exactly, so a selector cannot be added to one without the other.
 "
@@ -13,8 +13,8 @@ Class {
 
 { #category : 'accessing' }
 VGCairoSkeletonTest >> packagesUnderTest [
-	"The nine packages of the canvas: the three of code since the split of 2026-11, and the
-	 tests and the examples package beside each of them."
+	"The packages of the canvas a skeleton may be in: the three of code, and the tests and the examples
+	 package beside each of them."
 	^ #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Raster'
 	     'VectorGraphics-Canvas-Fonts' 'VectorGraphics-Canvas-Tests'
 	     'VectorGraphics-Canvas-Examples' 'VectorGraphics-Canvas-Raster-Tests'
@@ -25,9 +25,8 @@ VGCairoSkeletonTest >> packagesUnderTest [
 
 { #category : 'accessing' }
 VGCairoSkeletonTest >> skeletonMethods [
-	"Every method of the Cairo replacement that is still a skeleton, found by its send rather than
-	 by its protocol name, so that renaming a protocol cannot hide one. The replacement is three
-	 packages since the split of 2026-11, and a skeleton may be in any of them."
+	"Every method of the Cairo replacement that is still a skeleton, found by its send rather than by its
+	 protocol name, so that renaming a protocol cannot hide one. A skeleton may be in any of them."
 	^ #( 'VectorGraphics-Canvas' 'VectorGraphics-Canvas-Raster'
 	     'VectorGraphics-Canvas-Fonts' ) flatCollect: [ :each |
 		  (Smalltalk packageOrganizer packageNamed: each) methods select: [ :method |

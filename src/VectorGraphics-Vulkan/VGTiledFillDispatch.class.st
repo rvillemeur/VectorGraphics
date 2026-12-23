@@ -102,22 +102,17 @@ VGTiledFillDispatch class >> shownWordCount [
 
 { #category : 'constants' }
 VGTiledFillDispatch class >> stageNames [
-	"The stages one frame on the device is paid in, in the order it pays them, which is the
-	 order the drawing methods wrap them in and the order a report shows them in. This table is
-	 the only place that names a stage: a report reads it, and a test reads the source of the
-	 frame against it so that a stage cannot be timed under a name no report shows.
-	 The first of them is named writeBuffers for the frames of units 3.0 to 3.3, where it packed
-	 the words of the already built encoding into runs of bytes; since unit 3.4 it writes the
-	 frame record alone and names the blocks the upload reads, and the name is kept so that the
-	 figures of every unit can be read against each other. It is not the building of the
-	 encoding, which a frame pays before a dispatch is asked for anything.
-	 There is no release among them, because unit 3.1 keeps the device objects of a frame for the
-	 session and a frame pays nothing to let go of them. There is no clear either: unit 7.5 gave
-	 the fill of the destination a stage of its own, and unit 7.6 folded that fill into the
-	 command buffer of the dispatch, where it is a part of the dispatch and no longer a stage.
-	 Two of them are paid by one kind of frame each: a frame that ends on the device copies its
-	 target buffer into an image, and a frame that asks for its pixels pays the readback. A
-	 report shows a row for the ones its frame paid."
+	"The stages one frame on the device is paid in, in the order it pays them, which is the order the
+	 drawing methods wrap them in and the order a report shows them in. This table is the only place that
+	 names a stage: a report reads it, and a test reads the source of the frame against it so that a
+	 stage cannot be timed under a name no report shows. The first of them, writeBuffers, writes the
+	 frame record alone and names the blocks the upload reads. It is not the building of the encoding,
+	 which a frame pays before a dispatch is asked for anything. There is no release among them, because
+	 the session keeps the device objects of a frame and a frame pays nothing to let go of them. There is
+	 no clear either: the fill of the destination is in the command buffer of the dispatch, so it is a
+	 part of the dispatch. Two of them are paid by one kind of frame each: a frame that ends on the
+	 device copies its target buffer into an image, and a frame that asks for its pixels pays the
+	 readback. A report shows a row for the ones its frame paid."
 	^ #( #writeBuffers #module #allocate #prepare #upload #dispatch #copy
 	     #readback )
 ]
@@ -246,16 +241,13 @@ VGTiledFillDispatch >> byteCountOfBlock: aBlock [
 
 { #category : 'drawing' }
 VGTiledFillDispatch >> clearAndDispatchOver: anEncoding [
-	"One workgroup for every tile the frame touches, with the fill of the destination recorded
-	 in front of it where the frame brings none from the host, in one command buffer and one
-	 submission. Unit 7.5 filled the destination in a submission of its own, which cost a frame
-	 that ends on the device a second wait on the queue; unit 7.6 measured that and folded it in
-	 here.
-	 The barrier between the two is what makes the fold legal: the fill is a transfer write and
-	 the kernel reads those pixels through a storage buffer, and a fill and a dispatch in one
-	 command buffer are not ordered against each other without it.
-	 A frame that brings its own destination fills nothing: the upload overwrites every pixel
-	 the kernel reads."
+	"One workgroup for every tile the frame touches, with the fill of the destination recorded in front
+	 of it where the frame brings none from the host, in one command buffer and one submission. A
+	 submission of its own for that fill would cost a frame that ends on the device a second wait on the
+	 queue. The barrier between the two is what makes the fold legal: the fill is a transfer write and
+	 the kernel reads those pixels through a storage buffer, and a fill and a dispatch in one command
+	 buffer are not ordered against each other without it. A frame that brings its own destination fills
+	 nothing: the upload overwrites every pixel the kernel reads."
 	self timeStage: #dispatch during: [
 		| command |
 		command := self frameCommandPool allocateBuffer.
@@ -276,13 +268,12 @@ VGTiledFillDispatch >> clearAndDispatchOver: anEncoding [
 
 { #category : 'drawing' }
 VGTiledFillDispatch >> computeFrameOf: anEncoding [
-	"The steps of one frame on the device: the kernel of this tile extent prepared, a buffer for
-	 every binding large enough to hold what the frame owes it, the blocks uploaded and one
-	 workgroup dispatched for every tile the frame touches, with the destination filled in front
-	 of that dispatch where the frame brings none from the host. A frame that touches no tile
-	 has nothing to dispatch and leaves the pixels alone.
-	 Nothing of the device is destroyed at the end of a frame: the kernel, the pipeline and the
-	 buffers are what unit 3.1 keeps for the session and releaseDevice is what lets go of them."
+	"The steps of one frame on the device: the kernel of this tile extent prepared, a buffer for every
+	 binding large enough to hold what the frame owes it, the blocks uploaded and one workgroup
+	 dispatched for every tile the frame touches, with the destination filled in front of that dispatch
+	 where the frame brings none from the host. A frame that touches no tile has nothing to dispatch and
+	 leaves the pixels alone. Nothing of the device is destroyed at the end of a frame: the kernel, the
+	 pipeline and the buffers are kept for the session, and releaseDevice is what lets go of them."
 	anEncoding touchesNoTile ifTrue: [ ^ self ].
 	self residentKernelFor: anEncoding.
 	self growBuffersFor: anEncoding.
@@ -318,10 +309,9 @@ VGTiledFillDispatch >> deviceBuffers [
 
 { #category : 'drawing' }
 VGTiledFillDispatch >> draw: anEncoding [
-	"One frame that ends on the device, drawn into the target buffer I own. No destination
-	 comes from the host and none goes back to it: the pixels this frame composes over are the
-	 ones the buffer already holds, which is what unit 7.5 removed the upload for, and
-	 readbackInto: fetches the result later if anyone asks."
+	"One frame that ends on the device, drawn into the target buffer I own. No destination comes from the
+	 host and none goes back to it: the pixels this frame composes over are the ones the buffer already
+	 holds, and readbackInto: fetches the result later if anyone asks."
 
 	self timeStage: #writeBuffers during: [ self packBlocksOf: anEncoding ].
 	self computeFrameOf: anEncoding
@@ -657,11 +647,10 @@ VGTiledFillDispatch >> stageRows [
 
 { #category : 'drawing' }
 VGTiledFillDispatch >> upload [
-	"The words of each block into the buffer kept for it, the two held together by the name of
-	 the binding. The copy reads the block's own memory, so a frame pays one copy a binding and
-	 not two. A binding the host did not fill sends nothing: the destination of a frame that
-	 ends on the device is already in its buffer, which is what unit 7.5 removed the transfer
-	 for."
+	"The words of each block into the buffer kept for it, the two held together by the name of the
+	 binding. The copy reads the block's own memory, so a frame pays one copy a binding and not two. A
+	 binding the host did not fill sends nothing: the destination of a frame that ends on the device is
+	 already in its buffer."
 	self timeStage: #upload during: [
 		VGTiledFillKernel bindingNames do: [ :name |
 			(self blockOfBinding: name) ifNotNil: [ :block |

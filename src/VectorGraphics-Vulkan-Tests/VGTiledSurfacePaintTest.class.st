@@ -1,5 +1,5 @@
 "
-I am the gate of unit 2.9: a fill whose paint is another surface, which is Cairo's cairo_set_source_surface, drawn by the tiled rasteriser and by the device. A surface paint samples the nearest pixel of its source under its own extend mode, so what travels to the device is the pixels of that surface and not a formula, and what I hold is that the three ways of drawing one - the software backend, the buffers of an encoding and the device - agree byte for byte.
+I am the gate: a fill whose paint is another surface, which is Cairo's cairo_set_source_surface, drawn by the tiled rasteriser and by the device. A surface paint samples the nearest pixel of its source under its own extend mode, so what travels to the device is the pixels of that surface and not a formula, and what I hold is that the three ways of drawing one - the software backend, the buffers of an encoding and the device - agree byte for byte.
 "
 Class {
 	#name : 'VGTiledSurfacePaintTest',
@@ -116,9 +116,8 @@ VGTiledSurfacePaintTest >> surfacePaintFrameExtendedBy: aSymbol [
 
 { #category : 'fixtures' }
 VGTiledSurfacePaintTest >> surfacePaintFrameInAShapedClip [
-	"The small source repeated over a disc, so that the pixels of a source and the shapes of a
-	 clip are walked for the same pixel. The clip is cut out by a path and not by a rectangle,
-	 which is the one geometry that was refused before unit 2.7."
+	"The small source repeated over a disc, so that the pixels of a source and the shapes of a clip are
+	 walked for the same pixel. The clip is cut out by a path and not by a rectangle."
 
 	^ [ :context |
 	  context circleCenterX: 32 y: 32 radius: 26.
@@ -378,12 +377,11 @@ VGTiledSurfacePaintTest >> testEveryFrameOfMineDrawsTheSameBytesFromTheBuffersAs
 
 { #category : 'tests - device' }
 VGTiledSurfacePaintTest >> testEverySurfaceCaseOfTheCorpusDrawsOnTheDeviceWhatTheSoftwareBackendDraws [
-	"The gate of unit 2.9 over the corpus: every case the subset draws that fills through a
-	 surface paint, drawn on the device and by the software backend on the same frame, holds to
-	 the tolerance the fill cases set. The pixels of the source travel to the device as the words
-	 they are and are sampled there, so these are the cases that say whether the kernel reads the
-	 pixel the oracle reads. One context draws all of them, which is the session's. A machine
-	 with no device holds nothing."
+	"The gate over the corpus: every case the subset draws that fills through a surface paint, drawn on
+	 the device and by the software backend on the same frame, holds to the tolerance the fill cases set.
+	 The pixels of the source travel to the device as the words they are and are sampled there, so these
+	 are the cases that say whether the kernel reads the pixel the oracle reads. One context draws all of
+	 them, which is the session's. A machine with no device holds nothing."
 
 	self hasDevice ifFalse: [ ^ self ].
 	self surfaceCasesDo: [ :case :draw |

@@ -1,5 +1,5 @@
 "
-I cover the ARGB32 target of unit 1.1: how a VGCairoImageSurface stores pixels, reports its stride, hands them out as a Form or a Color, takes them back from a Form, and renders into memory the host supplied. Premultiplied alpha is the fact most of my tests state, because it is the one that silently produces wrong colours when it is wrong. Two of my tests are the unit 1.1 gate: a surface over an externally supplied buffer whose stride is larger than four bytes per pixel must write every pixel at the right byte offset and must leave the padding bytes between rows untouched.
+I cover the ARGB32 target: how a VGCairoImageSurface stores pixels, reports its stride, hands them out as a Form or a Color, takes them back from a Form, and renders into memory the host supplied. Premultiplied alpha is the fact most of my tests state, because it is the one that silently produces wrong colours when it is wrong. Two of my tests are the gate on borrowed memory: a surface over an externally supplied buffer whose stride is larger than four bytes per pixel must write every pixel at the right byte offset and must leave the padding bytes between rows untouched.
 "
 Class {
 	#name : 'VGCairoSurfaceTest',
@@ -11,7 +11,7 @@ Class {
 
 { #category : 'support' }
 VGCairoSurfaceTest >> assertColour: aColour isWithinOneUnitOf: anotherColour [
-	"One unit per channel on a scale of 255, which is the tolerance the plan sets for unit 1.1."
+	"One unit per channel on a scale of 255."
 
 	#( #red #green #blue #alpha ) do: [ :each |
 		| one other |
@@ -337,10 +337,9 @@ VGCairoSurfaceTest >> testExternalSurfaceLeavesThePaddingBytesAlone [
 
 { #category : 'tests' }
 VGCairoSurfaceTest >> testExternalSurfaceWritesEveryPixelAtTheGivenStride [
-	"The unit 1.1 gate: a stride larger than four bytes per pixel must land in the right bytes.
-	 The flush is the caller's job here, because a clear is a recorded paint since unit 1.7 and
-	 this test reads the host buffer behind the surface's back, which is exactly the case the
-	 surface's own comment says has to flush."
+	"A stride larger than four bytes per pixel must land in the right bytes. The flush is the caller's
+	 job here, because a clear is a recorded paint and this test reads the host buffer behind the
+	 surface's back, which is exactly the case the surface's own comment says has to flush."
 	| data surface offsetOfSecondRow |
 	data := self newHostBuffer.
 	surface := VGCairoImageSurface
@@ -514,8 +513,8 @@ VGCairoSurfaceTest >> testTheFormDividesThePremultiplicationOutExactlyAsAlexandr
 
 { #category : 'tests' }
 VGCairoSurfaceTest >> testTranslucentOverTranslucentMatchesTheCairoReference [
-	"The unit 1.1 gate: translucent over translucent, within one unit per channel of what Cairo
-	 produces for the same two colours."
+	"Translucent over translucent, within one unit per channel of what Cairo produces for the same two
+	 colours."
 	| surface |
 	VGCairoInventory isLiveCairoAvailable ifFalse: [ ^ self skip ].
 	surface := VGCairoImageSurface extent: 2 @ 2.
@@ -547,7 +546,6 @@ VGCairoSurfaceTest >> translucentBlue [
 
 { #category : 'support' }
 VGCairoSurfaceTest >> translucentRed [
-	"Half-transparent red and half-transparent blue are the pair the unit 1.1 gate paints, one over
-	 the other."
+	"Half-transparent red and half-transparent blue are the pair painted, one over the other."
 	^ Color r: 1.0 g: 0.0 b: 0.0 alpha: 0.5
 ]

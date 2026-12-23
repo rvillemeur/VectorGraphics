@@ -5,9 +5,8 @@ I take the entries of a display list, keep them until the frame is drained, and 
 one into the target surface in the order it was recorded. VGRasteriser turns edges and a fill rule
 into coverage, and I composite the paint over the target at that coverage with the surface format's
 own pixel arithmetic, so a pixel of mine agrees with Cairo's byte for byte wherever the coverage
-agrees.
-I am the failover path and the oracle for phase 2, so I must never need a device, a library or a
-window.
+agrees. I am the failover path and the oracle of the device, so I must never need a device, a
+library or a window.
 "
 Class {
 	#name : 'VGSoftwareBackend',

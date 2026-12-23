@@ -215,13 +215,12 @@ VGCairoPathTest >> testDrawingAfterACloseStartsANewSubPath [
 
 { #category : 'tests' }
 VGCairoPathTest >> testEveryCoordinateOfTheSweepLandsOnTheGridItsScaledHalfAsksFor [
-	"Unit 3.15 rewrote the comparison inside VGPathBuilder class >> fixedOf: to read the half as
-	 a Float instead of as the fraction one half, which is the dearest single thing the path
-	 half of a stroke recording did. The rule itself is unchanged, and this holds it to its
-	 arithmetic over a deterministic sweep: exact halves of the grid step of both signs, where
-	 the even neighbour is chosen, coordinates between two steps, where the nearer one is, a
-	 coordinate off the grid, a point far from the origin, zero, and a Fraction as well as a
-	 Float, because a caller may hand it either."
+	"VGPathBuilder class >> fixedOf: compares against the half as a Float and not as the fraction one
+	 half, because it is the dearest single thing in recording a path. The rule itself is unchanged, and
+	 this holds it to its arithmetic over a deterministic sweep: exact halves of the grid step of both
+	 signs, where the even neighbour is chosen, coordinates between two steps, where the nearer one is, a
+	 coordinate off the grid, a point far from the origin, zero, and a Fraction as well as a Float,
+	 because a caller may hand it either."
 
 	| grid sweep |
 	grid := 256.

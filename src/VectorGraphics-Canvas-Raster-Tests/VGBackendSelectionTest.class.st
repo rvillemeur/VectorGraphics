@@ -1,5 +1,5 @@
 "
-I hold the tests of unit 2.0: which backend draws a frame, and what happens when the one chosen fails.
+I hold the tests: which backend draws a frame, and what happens when the one chosen fails.
 
 Two facts are mine. The first is selection: VGBackend class >> preferred probes the candidate backends in rank order, caches what it finds, and answers a forced choice unchanged, because a parity test that silently falls back proves nothing. The second is recovery: a backend that raises VGBackendFailure while a frame is drawn is replaced by the software backend, the same display list is replayed there, and the failed class is not asked again. My fixtures are VGBrokenBackendStub, which raises while the frame is recorded, and VGFailingDrainBackendStub, which raises while it is drained.
 "
@@ -66,9 +66,9 @@ VGBackendSelectionTest >> testAForcedBackendIsAnsweredWithoutAProbe [
 
 { #category : 'tests - recovery' }
 VGBackendSelectionTest >> testAFrameRecordedOnABrokenBackendIsDrawnBySoftwareAnyway [
-	"The gate of unit 2.0: a deliberately broken backend produces a correct frame through the
-	 fallback. Correct means the pixels the software backend draws, which phase 1 held against
-	 Cairo, so this compares the two frames rather than describing one."
+	"The gate: a deliberately broken backend produces a correct frame through the fallback. Correct means
+	 the pixels the software backend draws, which the conformance corpus holds against Cairo, so this
+	 compares the two frames rather than describing one."
 
 	| broken fallback expected |
 	broken := VGBrokenBackendStub new.

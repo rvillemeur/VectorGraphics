@@ -1,5 +1,5 @@
 "
-I am signalled by a skeleton method of the Cairo replacement: the selector exists, so the calling surface is complete, but the behaviour belongs to a later unit of VECTORCANVAS-PLAN.md.
+I am signalled by a skeleton method of the Cairo replacement: the selector exists, so the calling surface is complete, but the behaviour belongs to a unit that `VGCairoInventory class >> planUnits` declares.
 
 I carry the unit number and the selector, so a failing conformance case names the unit that will fix it instead of reporting an arbitrary error. VGCairoSkeletonTest reads my senders and fails if one names a unit the plan does not declare.
 "

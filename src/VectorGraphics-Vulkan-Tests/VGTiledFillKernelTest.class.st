@@ -77,11 +77,10 @@ VGTiledFillKernelTest >> kernelValidator [
 
 { #category : 'tests' }
 VGTiledFillKernelTest >> testADispatchAsksTheCacheForItsModuleAndBuildsNoneOfItsOwn [
-	"Measured in unit 2.4a: building the module was one to four milliseconds of every frame, and
-	 the frame carries nothing the module depends on. So the dispatch asks the cache, and a
-	 module built there would be that cost back.
-	 The whole class is read and not `draw:into:` alone, because unit 3.0 moved each step of a
-	 frame into a method of its own and the fact is about the dispatch, not about one method."
+	"Building the module takes milliseconds, and the frame carries nothing the module depends on. So the
+	 dispatch asks the cache, and a module built there would be that cost back. The whole class is read
+	 and not `draw:into:` alone, because each step of a frame is a method of its own and the fact is
+	 about the dispatch, not about one method."
 
 	self assert: (VGTiledFillDispatch methods anySatisfy: [ :each |
 			 each sendsSelector: #spirvOnTileExtent: ]).
@@ -109,12 +108,12 @@ VGTiledFillKernelTest >> testAPixelEmitterSharesTheModuleOfTheKernelThatBuildsIt
 
 { #category : 'tests - unit 3.9' }
 VGTiledFillKernelTest >> testARunLongerThanTheWorkgroupIsStagedInRounds [
-	"Unit 3.9 takes the workgroup down to half of the pixels of a tile, and the longest run of
-	 the block is the sixty-four words of the shape records, so a run can now be longer than the
-	 workgroup: the staging turns as many rounds as it takes and an invocation stages the word of
-	 its own number in each round. At the 16 by 16 tile of every frame the device draws the
-	 workgroup is 128 and the run 64, so that staging is one round and costs what it cost before;
-	 the narrower tiles the module is built for are what turn the round more than once."
+	"A workgroup is half of the pixels of a tile, and the longest run of the block is the sixty-four
+	 words of the shape records, so a run can be longer than the workgroup: the staging turns as many
+	 rounds as it takes and an invocation stages the word of its own number in each round. At the 16 by
+	 16 tile of every frame the device draws the workgroup is 128 and the run 64, so that staging is one
+	 round and costs what it cost before; the narrower tiles the module is built for are what turn the
+	 round more than once."
 
 	| narrow wide |
 	wide := VGTiledFillStagedBlock onTileExtent: 16 @ 16.
@@ -139,11 +138,10 @@ VGTiledFillKernelTest >> testARunLongerThanTheWorkgroupIsStagedInRounds [
 
 { #category : 'tests - unit 3.9' }
 VGTiledFillKernelTest >> testAnInvocationOwnsTwoAdjacentPixels [
-	"Unit 3.9: an invocation owns two horizontally adjacent pixels and not one, so a workgroup
-	 of a 16 by 16 tile is 128 invocations and its shape is the invocation grid and not the pixel
-	 grid. The two blocks of shared storage count invocations and not pixels, so they divide by
-	 the same factor, and the cooperative sweep turns two rounds over the 240 sub-rows of the
-	 tile where it turned one."
+	"An invocation owns two horizontally adjacent pixels and not one, so a workgroup of a 16 by 16 tile
+	 is 128 invocations and its shape is the invocation grid and not the pixel grid. The two blocks of
+	 shared storage count invocations and not pixels, so they divide by the same factor, and the
+	 cooperative sweep turns two rounds over the 240 sub-rows of the tile where it turned one."
 
 	| kernel spans |
 	kernel := VGTiledFillKernel onTileExtent: 16 @ 16.
@@ -435,16 +433,15 @@ VGTiledFillKernelTest >> testTheSpirvOfATileExtentIsAnsweredFromTheCacheTheSecon
 
 { #category : 'tests' }
 VGTiledFillKernelTest >> testTheStagedBlockGivesEverySlotOneWriterAndNamesThemAll [
-	"A run of the block is loaded cooperatively: the invocations of the workgroup take one word
-	 each of it, by their own number, so the writer of a slot is its position in its own run
-	 counted round the workgroup. No two words of one round of a run share a writer, which is
-	 what keeps a word from being written twice. A run longer than the workgroup is staged in
-	 rounds, which is what the narrower tiles the module is built for need since unit 3.9 made a
-	 workgroup a quarter of the pixels of a tile; the 16 by 16 tile every frame of the device
-	 draws stages its longest run, the sixty-four words of the shape records, in one round.
-	 Two slots of different runs do share a writer, and that writes no word twice: a run is a
-	 place of its own, so an invocation writing one word of each writes two slots.
-	 The rows are what the inspector reads, so they must name every slot and nothing else."
+	"A run of the block is loaded cooperatively: the invocations of the workgroup take one word each of
+	 it, by their own number, so the writer of a slot is its position in its own run counted round the
+	 workgroup. No two words of one round of a run share a writer, which is what keeps a word from being
+	 written twice. A run longer than the workgroup is staged in rounds, which is what the narrower tiles
+	 the module is built for need ; the 16 by 16 tile every frame of the device draws stages its longest
+	 run, the sixty-four words of the shape records, in one round. Two slots of different runs do share a
+	 writer, and that writes no word twice: a run is a place of its own, so an invocation writing one
+	 word of each writes two slots. The rows are what the inspector reads, so they must name every slot
+	 and nothing else."
 
 	| wide |
 	wide := VGTiledFillStagedBlock onTileExtent: 16 @ 16.

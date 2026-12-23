@@ -1,8 +1,8 @@
 "
 I hold the examples of VGFrameDrawingKit: the two sets of four classes a frame of the budget can be
 drawn with, this project's and Alexandrie's. One click shows which class of mine answers to which
-class of theirs, which is the pairing the measurements of phase 3 rest on.
-No device and no surface is opened by any example here.
+class of theirs, which is the pairing the measurements rest on. No device and no surface is opened
+by any example here.
 "
 Class {
 	#name : 'VGFrameDrawingKitExamples',
@@ -15,8 +15,8 @@ Class {
 { #category : 'examples' }
 VGFrameDrawingKitExamples class >> kitOfAlexandrie [
 	<sampleInstance>
-	"The same four classes on the Cairo side, which is what a frame of the budget is measured
-	 against. Opening both kits side by side is how the pairing was checked when phase 3 began."
+	"The same four classes on the Cairo side, which is what a frame of the budget is measured against.
+	 Open both kits side by side to check the pairing."
 
 	^ VGFrameDrawingKit alexandrie
 ]

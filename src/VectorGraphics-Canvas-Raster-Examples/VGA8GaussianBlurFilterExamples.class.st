@@ -1,8 +1,7 @@
 "
-I hold the unit 1.9 blur examples: an alpha mask with a shape in it, and the filter that has
-blurred it.
-One click from the browser opens an inspector whose Mask tab shows the blurred alpha and whose
-Box radii tab shows what the three box passes of a radius are.
+I hold the blur examples: an alpha mask with a shape in it, and the filter that has blurred it. One
+click from the browser opens an inspector whose Mask tab shows the blurred alpha and whose Box radii
+tab shows what the three box passes of a radius are.
 "
 Class {
 	#name : 'VGA8GaussianBlurFilterExamples',

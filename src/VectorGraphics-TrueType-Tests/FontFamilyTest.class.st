@@ -86,12 +86,11 @@ FontFamilyTest >> testAFamilyTakenFromACatalogueKeepsEveryFaceOfItsFamily [
 
 { #category : 'tests' }
 FontFamilyTest >> testAddFamiliesFromACatalogueRegistersALazyFamilyPerNameAndLeavesThePosedOnesAlone [
-	"Unit 5.4: the registry takes its families from a catalogue. Four facts. One family per name
-	 the catalogue holds, under the name a font states rather than the lower-case key the
-	 catalogue indexes by. Each is a TrueTypeFontFamily. A family posed by hand under a name the
-	 catalogue also holds is left exactly where it was, since a scan is a floor and not an
-	 authority. And nothing was parsed: these fixtures carry no glyph tables, so the parse the
-	 first point size asks for is the one that raises."
+	"The registry takes its families from a catalogue. Four facts. One family per name the catalogue
+	 holds, under the name a font states rather than the lower-case key the catalogue indexes by. Each is
+	 a TrueTypeFontFamily. A family posed by hand under a name the catalogue also holds is left exactly
+	 where it was, since a scan is a floor and not an authority. And nothing was parsed: these fixtures
+	 carry no glyph tables, so the parse the first point size asks for is the one that raises."
 
 	| posed |
 	posed := self makeFamilyNamed: 'Source Sans Pro'.

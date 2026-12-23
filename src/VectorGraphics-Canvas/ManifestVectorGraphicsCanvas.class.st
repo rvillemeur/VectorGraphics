@@ -28,16 +28,10 @@ Tags:
 - `Skeleton` — the root object, the status enumeration and the not-yet-implemented signal.
 - `Manifest` — this comment and the Renraku rule configuration.
 
-The reference scan the architecture tests read a package with is `VectorGraphics-Reflection`
-since unit 2 of `FONTS-LOAD-PLAN.md`, where it left this package for the same reason the
-geometry did: the cairo route reads it and must not load the canvas to do so.
+The reference scan the architecture tests read a package with is `VectorGraphics-Reflection`. It is apart from this package for the same reason as the geometry: the cairo route reads it and must not load the canvas to do so.
 
-The renderer is `VectorGraphics-Canvas-Raster`, the glyph layer is
-`VectorGraphics-Canvas-Fonts` and the path geometry is `VectorGraphics-Canvas-Geometry`; this
-package names all three. `CANVAS-SPLIT-PLAN.md` holds the split that made the first three and
-`FONTS-LOAD-PLAN.md` the unit that took the geometry out, so that a font drawn on cairo loads
-a path with no canvas behind it. `VectorGraphics-Canvas-Examples` holds a runnable example per
-subject.
+The renderer is `VectorGraphics-Canvas-Raster`, the glyph layer is `VectorGraphics-Canvas-Fonts` and the path geometry is `VectorGraphics-Canvas-Geometry`; this package names all three.
+`doc/decisions/package-layout.md` says why they are apart: a font drawn on cairo loads a path with no canvas behind it. `VectorGraphics-Canvas-Examples` holds a runnable example per subject.
 "
 Class {
 	#name : 'ManifestVectorGraphicsCanvas',

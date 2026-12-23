@@ -10,8 +10,8 @@ rather than listing them again, so the two cannot drift apart, and VGCairoTextTe
 against that list.
 
 Asking for a hint style says what a drawing wanted; it does not make this engine hint. The glyph
-raster here is unhinted, which unit 1.8 measured against FreeType, so an experiment that asks for
-hinting is compared with Cairo under the tolerance VGAlexandrieCorpus states for it.
+raster here is unhinted, so an experiment that asks for hinting is compared with Cairo under the
+tolerance VGAlexandrieCorpus states for it.
 "
 Class {
 	#name : 'VGCairoHintStyle',

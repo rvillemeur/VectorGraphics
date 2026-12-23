@@ -1,8 +1,7 @@
 "
-I count what the tiled fill rasteriser can draw of a recorded frame, entry by entry, and why it refuses the rest.
-The frame is the one unit 1.11 profiles and VGTileBinningCensus reads: eight hundred by six hundred, drawn through the Bloc renderer, with gradients, strokes, glyphs and blits in it.
-VGTiledFillRasteriser class >> supportsEntry: decides, and reasonFor: names the clause of that predicate the entry fails first, so the two cannot drift apart: a test requires the supported reason of exactly the entries the rasteriser accepts.
-Failover is a whole frame at a time, so one refused entry sends the frame to software. The pixel counts say how much of the frame sits behind each refusal, which is what decides whether the next kernel of the plan is worth building before the capability a real frame needs.
+I count what the tiled fill rasteriser can draw of a recorded frame, entry by entry, and why it refuses the rest. The frame is the one VGTileBinningCensus reads: eight hundred by six hundred, drawn through the Bloc renderer, with gradients, strokes, glyphs and blits in it.
+VGTiledFillRasteriser class >> supportsEntry: decides, and reasonFor: names the clause of that predicate the entry fails first, so the two cannot drift apart: a test requires the supported reason of exactly the entries the rasteriser accepts. Failover is a whole frame at a
+time, so one refused entry sends the frame to software. The pixel counts say how much of the frame sits behind each refusal, which is what decides whether the next kernel of the plan is worth building before the capability a real frame needs.
 "
 Class {
 	#name : 'VGTiledFillSupportCensus',
@@ -23,11 +22,10 @@ VGTiledFillSupportCensus class >> of: aCollectionOfEntries named: aString [
 
 { #category : 'instance creation' }
 VGTiledFillSupportCensus class >> onTheReferenceFrame [
-	"The frame unit 1.11 profiles, drawn through the Bloc renderer and recorded rather than
-	 rasterised: eight hundred by six hundred, with gradients, strokes, glyphs and blits in it,
-	 which is the frame a backend is really asked to draw.
-	 The entries are copied out of the display list before the surface is flushed, because
-	 draining a frame resets its list."
+	"The reference frame, drawn through the Bloc renderer and recorded rather than rasterised: eight
+	 hundred by six hundred, with gradients, strokes, glyphs and blits in it, which is the frame a
+	 backend is really asked to draw. The entries are copied out of the display list before the surface
+	 is flushed, because draining a frame resets its list."
 
 	| profile scene canvas surface census |
 	profile := VGFrameProfile new.
@@ -44,10 +42,10 @@ VGTiledFillSupportCensus class >> onTheReferenceFrame [
 
 { #category : 'constants' }
 VGTiledFillSupportCensus class >> refusalReasons [
-	"One reason for each clause of VGTiledFillRasteriser class >> supportsEntry:, in the order
-	 that predicate asks them. An entry is counted under the first clause it fails, so the
-	 reasons partition the entries and their counts add up to the frame. A clip is not among
-	 them any more: unit 2.7 draws a clip cut out by shapes."
+	"One reason for each clause of VGTiledFillRasteriser class >> supportsEntry:, in the order that
+	 predicate asks them. An entry is counted under the first clause it fails, so the reasons partition
+	 the entries and their counts add up to the frame. A clip is not among them: a clip cut out by shapes
+	 is drawn."
 
 	^ #( #notAFillOrABlit #paintNotSupported #operatorNotSupported )
 ]

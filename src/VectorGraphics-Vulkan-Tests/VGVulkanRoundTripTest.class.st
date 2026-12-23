@@ -1,5 +1,5 @@
 "
-I hold the tests of `VGVulkanRoundTrip`, the round trip budget of unit 2.1.
+I hold the tests of `VGVulkanRoundTrip`, the round trip budget.
 "
 Class {
 	#name : 'VGVulkanRoundTripTest',
@@ -11,8 +11,8 @@ Class {
 
 { #category : 'tests' }
 VGVulkanRoundTripTest >> testAMachineWithNoDeviceSaysSoAndMeasuresNothing [
-	"Rule six of section 9: the engine runs where there is no driver. A round trip that cannot be
-	 measured answers why, and nothing it did not measure."
+	"The engine runs where there is no driver. A round trip that cannot be measured answers why, and
+	 nothing it did not measure."
 
 	| trip |
 	trip := VGNoDeviceRoundTripStub reference run.
@@ -55,8 +55,8 @@ VGVulkanRoundTripTest >> testHalvingTheTimeDoublesTheRate [
 
 { #category : 'tests' }
 VGVulkanRoundTripTest >> testTheGateHasNoVerdictWithTheSoftwareSideMissing [
-	"Half a measurement is not a verdict: the gate of unit 2.1 is a comparison, and a round trip
-	 of three milliseconds says nothing until the software frame it is compared with is known."
+	"Half a measurement is not a verdict: the gate is a comparison, and a round trip of three
+	 milliseconds says nothing until the software frame it is compared with is known."
 
 	| trip |
 	trip := VGVulkanRoundTrip reference.
@@ -103,8 +103,8 @@ VGVulkanRoundTripTest >> testTheMeasurementNamesTheDeviceItWasMadeOn [
 
 { #category : 'tests' }
 VGVulkanRoundTripTest >> testTheReferenceRoundTripIsTheFrameTheProfileMeasured [
-	"The gate compares the GPU round trip with the software frame of unit 1.11, so it has to be
-	 the same frame. The extent is asked of the profile rather than written down again."
+	"The gate compares the GPU round trip with the software frame, so it has to be the same frame. The
+	 extent is asked of the profile rather than written down again."
 
 	self
 		assert: VGVulkanRoundTrip reference extent

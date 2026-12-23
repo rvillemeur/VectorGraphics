@@ -1,9 +1,8 @@
 "
-I hold the examples of VGVulkanBackend: the backend that draws on a Vulkan device.
-One click probes this machine for real, and one click draws a frame through the backend and lets the
-failover finish it, which is what the recovery of unit 2.0 looks like from the outside.
-Both examples put the selection state of VGBackend back as they found it, because probing and
-failing are what change it.
+I hold the examples of VGVulkanBackend: the backend that draws on a Vulkan device. One click probes
+this machine for real, and one click draws a frame through the backend and lets the failover finish
+it, which is what the recovery looks like from the outside. Both examples put the selection state of
+VGBackend back as they found it, because probing and failing are what change it.
 "
 Class {
 	#name : 'VGVulkanBackendExamples',
@@ -24,11 +23,10 @@ VGVulkanBackendExamples class >> frameExtent [
 { #category : 'examples' }
 VGVulkanBackendExamples class >> frameRecoveredFromTheVulkanBackend [
 	<sampleInstance>
-	"One click: a surface forced onto the Vulkan backend, drawn and flushed. The backend raises
-	 before it writes a pixel, so the frame is replayed on the failover and the surface answered
-	 carries the picture the software backend draws — the recovery of unit 2.0 seen from the
-	 outside, in the Pixels tab of the surface.
-	 The selection state is put back, because the recovery rejects the backend that failed and
+	"One click: a surface forced onto the Vulkan backend, drawn and flushed. The backend raises before it
+	 writes a pixel, so the frame is replayed on the failover and the surface answered carries the
+	 picture the software backend draws — the recovery seen from the outside, in the Pixels tab of the
+	 surface. The selection state is put back, because the recovery rejects the backend that failed and
 	 that would otherwise hold for the rest of the session."
 
 	| savedPreference savedRejections surface context |

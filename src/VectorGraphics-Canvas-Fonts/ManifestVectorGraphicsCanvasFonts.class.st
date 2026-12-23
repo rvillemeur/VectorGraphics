@@ -21,10 +21,8 @@ Tags:
   the font and text extents, the options, and the four enumerations the options carry.
 - `Manifest` — this comment and the Renraku rule configuration.
 
-The canvas names this package from `VGCairoContext` alone, through `defaultScaledFont`,
-`fontSize:`, `glyphsOf:size:` and `renderedGlyphMaskFor:atPhase:`. `CANVAS-SPLIT-PLAN.md` holds
-the split that made the three, and `VectorGraphics-Canvas-Fonts-Examples` holds a runnable example
-per subject.
+The canvas names this package from `VGCairoContext` alone, through `defaultScaledFont`, `fontSize:`, `glyphsOf:size:` and `renderedGlyphMaskFor:atPhase:`. `doc/decisions/package-layout.md` says why the
+canvas is cut this way, and `VectorGraphics-Canvas-Fonts-Examples` holds a runnable example per subject.
 "
 Class {
 	#name : 'ManifestVectorGraphicsCanvasFonts',

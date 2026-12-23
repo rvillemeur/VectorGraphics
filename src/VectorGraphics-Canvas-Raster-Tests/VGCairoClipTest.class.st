@@ -1,5 +1,5 @@
 "
-I hold the clip stack of unit 1.6 to what a live Cairo context does.
+I hold the clip stack to what a live Cairo context does.
 
 Every fact here was measured against Cairo before it was written down: a clip composes with a fill
 geometrically and not as a coverage mask, which is why clipping a circle and filling the same circle

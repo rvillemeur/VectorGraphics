@@ -21,11 +21,9 @@ Tags:
 - `Path` — the path, its runs and the builder, which is all this package holds.
 - `Manifest` — this comment and the Renraku rule configuration.
 
-This package is a leaf: it names no other package of this project. The two methods of `VGPath`
-that answer a set of segments are extensions `VectorGraphics-Canvas-Raster` owns, so a path can be
-built and measured with no renderer in the image. That is what `FONTS-LOAD-PLAN.md` took it out of
-the canvas for: a font drawn through the real Cairo library reads glyph outlines into a builder,
-and wants neither the canvas API nor the scan-line renderer behind it.
+This package is a leaf: it names no other package of this project. The two methods of `VGPath` that answer a set of segments are extensions `VectorGraphics-Canvas-Raster`
+owns, so a path can be built and measured with no renderer in the image. That is why it is apart from the canvas: a font drawn through the real Cairo library reads glyph
+outlines into a builder, and wants neither the canvas API nor the scan-line renderer behind it.
 
 `VectorGraphics-Canvas-Geometry-Examples` holds a runnable example per subject.
 "

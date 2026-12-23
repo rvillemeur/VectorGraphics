@@ -22,15 +22,14 @@ VGTiledFrameTestCase class >> deviceChannelTolerance [
 { #category : 'constants' }
 VGTiledFrameTestCase class >> devicePixelsAllowedToDifferPerCase [
 	"How many pixels of one frame may differ from the software backend at all, within the channel
-	 tolerance. Measured over the twenty-four cases of the subset and the fifteen gradient frames
-	 of the fixture: six frames differ and the rest are byte for byte identical. One pixel of
-	 path-filled-rounded-rectangle differs, which is the antialiased edge of unit 2.3, and the
-	 other five are gradients, where a whole run of the ramp lands on a rounding boundary —
-	 128 pixels of linearUnderRepeat and of linearUnderReflect, 64 of source-linear-gradient and
-	 48 of linearUnderNone and of linearUnderPad.
-	 Those runs are not device arithmetic. The device reads the stop channels as f32, and against
-	 a software frame whose own stops are narrowed the same way only the one antialiased pixel
-	 differs at all, so what the ramp crosses is the quantisation of the narrowed stop and not the
+	 tolerance. Measured over the twenty-four cases of the subset and the fifteen gradient frames of the
+	 fixture: six frames differ and the rest are byte for byte identical. One pixel of
+	 path-filled-rounded-rectangle differs, which is the antialiased edge, and the other five are
+	 gradients, where a whole run of the ramp lands on a rounding boundary — 128 pixels of
+	 linearUnderRepeat and of linearUnderReflect, 64 of source-linear-gradient and 48 of linearUnderNone
+	 and of linearUnderPad. Those runs are not device arithmetic. The device reads the stop channels as
+	 f32, and against a software frame whose own stops are narrowed the same way only the one antialiased
+	 pixel differs at all, so what the ramp crosses is the quantisation of the narrowed stop and not the
 	 evaluation."
 	^ 128
 ]

@@ -94,10 +94,10 @@ VGRendererTest >> drawEverythingOn: aCanvas [
 
 { #category : 'private' }
 VGRendererTest >> exportersWithNoOverrideYet [
-	"The exporters of `Bloc-Alexandrie` that still build Alexandrie's canvas because this project
-	 has no subclass for them. JPEG needs nothing but the canvas, and PDF and SVG need our export
-	 surfaces, which unit 1.9 built; the three are a stated hole in the failover, not an oversight,
-	 and `testEveryExporterThatNamesTheCanvasIsOverridden` fails as soon as one is covered."
+	"The exporters of `Bloc-Alexandrie` that still build Alexandrie's canvas because this project has no
+	 subclass for them. JPEG needs nothing but the canvas, and PDF and SVG need our export surfaces; the
+	 three are a stated hole in the failover, not an oversight, and
+	 `testEveryExporterThatNamesTheCanvasIsOverridden` fails as soon as one is covered."
 
 	^ #( #BAJpgExporter #BAPdfExporter #BASvgExporter )
 ]
@@ -268,14 +268,12 @@ VGRendererTest >> testTheBlocBackendMethodsThatBypassTheCanvasAreKnown [
 
 { #category : 'tests' }
 VGRendererTest >> testTheCpuSurfaceLockIsSentByTheFrameMethodAlone [
-	"The finding of the present plan's section 6, held as a fact: nothing in `BlHostSpace` or
-	 `BlHostRenderer` forces a frame through CPU pixels. One method sends
-	 `lockSurfaceFor:scaleFactor:during:`, and it is `BARenderer >> render:`, which a renderer
-	 subclass may override, so a renderer that presents a device image instead of locking a
-	 surface has a place to stand. A second sender would mean the seam has moved and that
-	 finding has to be read again. Tests are left out of the count, this one and unit 7.1's
-	 together: a test that names the selector is asking a question about the seam, which is the
-	 opposite of a frame taking the CPU route through it."
+	"Nothing in `BlHostSpace` or `BlHostRenderer` forces a frame through CPU pixels. One method sends
+	 `lockSurfaceFor:scaleFactor:during:`, and it is `BARenderer >> render:`, which a renderer subclass
+	 may override, so a renderer that presents a device image instead of locking a surface has a place to
+	 stand. A second sender would mean the seam has moved and that finding has to be read again. Tests
+	 are left out of the count, this one included: a test that names the selector is asking a question
+	 about the seam, which is the opposite of a frame taking the CPU route through it."
 
 	| senders |
 	senders := ((SystemNavigation default allSendersOf:
@@ -422,18 +420,16 @@ VGRendererTest >> testTheRendererNamesItself [
 
 { #category : 'tests' }
 VGRendererTest >> testTheWindowSceneDrawsTextOfTwoSizesInACatalogueFamily [
-	"The sibling of the gate of unit 5.3, on the route where nothing of Cairo is used. The scene
-	 the window example shows is drawn here on a host with no window, because a real window
-	 blocks the image until a reader closes it. Three facts: the frame reached the pixels the
-	 host lent, the scene names one family in two sizes, and the scaled fonts the frame resolved
-	 are faces of ours carrying that family at those two sizes.
-	 The font manager is this test's own business, since no other test of this class poses one:
-	 it is saved and written back by hand, through uninstallGloballyRestoring:, which forgets
-	 the manager this project posed as well as putting back the one that was there. A record
-	 left behind is read by ensureUpstreamHoldsMine at the next measurement, which poses our
-	 manager again beside a renderer of Bloc's own.
-	 The directory Pharo ships its fonts in is scanned on top of the manager's default faces,
-	 because that is where Cascadia Code is."
+	"The sibling of the gate in VGAeRendererTest, on the route where nothing of Cairo is used. The scene
+	 the window example shows is drawn here on a host with no window, because a real window blocks the
+	 image until a reader closes it. Three facts: the frame reached the pixels the host lent, the scene
+	 names one family in two sizes, and the scaled fonts the frame resolved are faces of ours carrying
+	 that family at those two sizes. The font manager is this test's own business, since no other test of
+	 this class poses one: it is saved and written back by hand, through uninstallGloballyRestoring:,
+	 which forgets the manager this project posed as well as putting back the one that was there. A
+	 record left behind is read by ensureUpstreamHoldsMine at the next measurement, which poses our
+	 manager again beside a renderer of Bloc's own. The directory Pharo ships its fonts in is scanned on
+	 top of the manager's default faces, because that is where Cascadia Code is."
 
 	| space scene drawn previousManager |
 	previousManager := VGFontManager managerUpstreamHolds.

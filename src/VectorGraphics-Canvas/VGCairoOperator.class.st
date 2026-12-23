@@ -201,9 +201,9 @@ VGCairoOperator class >> namesThatCarryAnAlphaAsAMask [
 
 { #category : 'instance creation' }
 VGCairoOperator class >> normalise: anObject [
-	"One of mine, one of Alexandrie's enumeration values, a plain code or a name. A shared
-	 conformance script may hand over any of them, the way unit 1.4 has to normalise a stroke
-	 cap, and an unknown object is an error rather than a silent nothing."
+	"One of mine, one of Alexandrie's enumeration values, a plain code or a name. A shared conformance
+	 script may hand over any of them, as with a stroke cap, and an unknown object is an error rather
+	 than a silent nothing."
 	anObject isSymbol ifTrue: [ ^ self named: anObject ].
 	anObject isInteger ifTrue: [ ^ self code: anObject ].
 	(anObject isKindOf: VGCairoOperator) ifTrue: [ ^ anObject ].

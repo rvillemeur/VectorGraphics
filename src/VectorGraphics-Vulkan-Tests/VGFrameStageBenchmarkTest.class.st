@@ -1,5 +1,5 @@
 "
-I hold the facts of unit 3.0's stage measurement: that the stages the dispatch times are the stages it names, that a dispatch records nothing until it is asked to, that the stages of a frame add up to the frame it measured, and that the Cairo figure the report carries is measured on this machine on the same picture.
+I hold the facts of the stage measurement: that the stages the dispatch times are the stages it names, that a dispatch records nothing until it is asked to, that the stages of a frame add up to the frame it measured, and that the Cairo figure the report carries is measured on this machine on the same picture.
 The timings themselves are not asserted, as in VGFrameDeviceBenchmarkTest: a measurement is not a fact about the code, and a machine with no device has to pass.
 "
 Class {
@@ -119,14 +119,13 @@ VGFrameStageBenchmarkTest >> testEveryClassOfAKitIsNamedByTheRoleItPlays [
 
 { #category : 'tests' }
 VGFrameStageBenchmarkTest >> testEveryEncodePhaseOfEveryFrameIsMeasuredAtBothExtentsAsAMeanAndAMinimum [
-	"The census of unit 3.10: every frame of the budget, at the extent phase 3 quotes and at the
-	 extent of a full screen, with every phase of its host half measured. A phase is reported as
-	 a mean and as a minimum, because the means of the earlier units are what the plan quotes and
-	 the floor is what a decision about a lever is read off: a mean carries the garbage collector
-	 and the scheduler of whichever pass met them, and the minimum is the work itself.
-	 Only the encode is measured here, so the gate needs no device, no Cairo frame and no
-	 software frame. Three repeats, because a minimum needs more than one pass and the encode of
-	 a full screen is tens of milliseconds."
+	"The census: every frame of the budget, at the extent of the reference frame and at the extent of a
+	 full screen, with every phase of its host half measured. A phase is reported as a mean and as a
+	 minimum, because the means of the earlier units are what the plan quotes and the floor is what a
+	 decision about a lever is read off: a mean carries the garbage collector and the scheduler of
+	 whichever pass met them, and the minimum is the work itself. Only the encode is measured here, so
+	 the gate needs no device, no Cairo frame and no software frame. Three repeats, because a minimum
+	 needs more than one pass and the encode of a full screen is tens of milliseconds."
 
 	| extents |
 	extents := VGFrameStageBenchmark extentsOfItsCensus.
@@ -152,9 +151,9 @@ VGFrameStageBenchmarkTest >> testEveryEncodePhaseOfEveryFrameIsMeasuredAtBothExt
 
 { #category : 'tests' }
 VGFrameStageBenchmarkTest >> testEveryFrameOfTheBudgetCarriesACairoFigureMeasuredHere [
-	"The number phase 3 is held to. Cairo draws every frame of the budget on this machine in
-	 this session, so the gap the plan quotes is a measurement and not a figure carried over
-	 from unit 1.11, and it is measured on the picture the other backends drew."
+	"The figure the device route is judged by. Cairo draws every frame of the budget on this machine in
+	 this session, so the gap is a measurement and not a figure carried over, and it is measured on the
+	 picture the other backends drew."
 
 	VGFrameStageBenchmark onTheThreeFrames do: [ :benchmark |
 		self assert: benchmark cairoMilliseconds > 0 description: benchmark frameName.
@@ -283,9 +282,9 @@ VGFrameStageBenchmarkTest >> testNeitherKitNamesAClassOfTheOtherSide [
 
 { #category : 'tests' }
 VGFrameStageBenchmarkTest >> testSlowerThanCairoByIsTheWholeFrameOverCairo [
-	"The one ratio unit 3.6 is read for: how many times the whole frame this project pays costs
-	 what the same picture costs Cairo, measured here and not quoted from an earlier unit.
-	 Nil while either side is unmeasured, so a report never divides by nothing."
+	"The one ratio that matters: how many times the whole frame this project pays costs what the same
+	 picture costs Cairo, measured here and not quoted. Nil while either side is unmeasured, so a report
+	 never divides by nothing."
 	| benchmark |
 	benchmark := VGFrameStageBenchmark onTheCardsFrame.
 	self assert: benchmark slowerThanCairoBy isNil.
@@ -414,14 +413,13 @@ VGFrameStageBenchmarkTest >> testThePhasesOfEveryMeasuredFrameAccountForItsEncod
 
 { #category : 'tests' }
 VGFrameStageBenchmarkTest >> testTheReportOfAFrameNamesEveryStageAndEveryCountOfItsCensus [
-	"One frame's whole report, which is a third of what the class answers in one call: every
-	 stage the frame reached, the Cairo figure, and the counts of the census beneath them. A
-	 machine with no device reports no stage and still reports the census, which is counted
-	 without a device.
-	 Every stage the frame reached is named, and not every stage the dispatch can name: unit 3.1
-	 made the kernel and the buffers of a tile extent last a session, so the pass these stages
-	 are read from is a warm one and pays no prepare at all. The rows are still the rows of the
-	 stage table in the order a frame pays them, which is what the table is for."
+	"One frame's whole report, which is a third of what the class answers in one call: every stage the
+	 frame reached, the Cairo figure, and the counts of the census beneath them. A machine with no device
+	 reports no stage and still reports the census, which is counted without a device. Every stage the
+	 frame reached is named, and not every stage the dispatch can name: the kernel and the buffers of a
+	 tile extent last a session, so the pass these stages are read from is a warm one and pays no prepare
+	 at all. The rows are still the rows of the stage table in the order a frame pays them, which is what
+	 the table is for."
 	| benchmark rows labels |
 	benchmark := VGFrameStageBenchmark onTheBackgroundFrame run.
 	rows := benchmark reportRows , benchmark census reportRows.
@@ -472,15 +470,13 @@ VGFrameStageBenchmarkTest >> testTheStagesOfAMeasuredFrameAreTheStagesTheDispatc
 
 { #category : 'tests' }
 VGFrameStageBenchmarkTest >> testTheStagesOfAnEncodeAccountForTheWholeOfIt [
-	"Unit 3.10 reads the host half of a frame the way unit 3.0 read the device half, so the
-	 encode's own phases have to add up to the encode they were measured in. Within a tenth of
-	 it: the clock is read twice a phase, eleven phases deep, and those readings are inside the
-	 whole and outside every row.
-	 Nothing here needs a device. The display list, the binning and the buffers are all built on
-	 the host, so this test runs in an image with no driver, unlike the dispatch's own stage
-	 test above.
-	 One encode is thrown away before the clock starts, because the first one of an image pays
-	 for the first touch of its pages and that cost would land in whichever phase ran first."
+	"The host half of a frame is read the way the device half is, so the encode's own phases have to add
+	 up to the encode they were measured in. Within a tenth of it: the clock is read twice a phase,
+	 eleven phases deep, and those readings are inside the whole and outside every row. Nothing here
+	 needs a device. The display list, the binning and the buffers are all built on the host, so this
+	 test runs in an image with no driver, unlike the dispatch's own stage test above. One encode is
+	 thrown away before the clock starts, because the first one of an image pays for the first touch of
+	 its pages and that cost would land in whichever phase ran first."
 
 	| benchmark list encoding started whole total |
 	benchmark := VGFrameStageBenchmark onTheBackgroundFrame.
@@ -522,11 +518,10 @@ VGFrameStageBenchmarkTest >> testTheViewsOfTheBudgetAreCheckedLikeAnyOther [
 
 { #category : 'reading' }
 VGFrameStageBenchmarkTest >> timedStagesOf: aSelector [
-	"The stages that method of a dispatch wraps a block in, in the order it pays them, read out
-	 of its own source and out of the source of every method of the dispatch it reaches. The
-	 walk is recursive because the steps of a frame live one send below the two drawing methods
-	 since unit 7.5, and it visits a method once, so a step sent from two places is named once
-	 and the walk cannot turn on itself."
+	"The stages that method of a dispatch wraps a block in, in the order it pays them, read out of its
+	 own source and out of the source of every method of the dispatch it reaches. The walk is recursive
+	 because the steps of a frame live one send below the two drawing methods, and it visits a method
+	 once, so a step sent from two places is named once and the walk cannot turn on itself."
 
 	| timed seen |
 	timed := OrderedCollection new.

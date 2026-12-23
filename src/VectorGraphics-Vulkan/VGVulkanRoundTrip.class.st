@@ -1,15 +1,10 @@
 "
-I measure what one frame costs to send to a Vulkan device and to get back again, which is the
-question unit 2.1 of the plan asks before any pixel is drawn on the GPU.
-Three numbers: the milliseconds to upload a frame's worth of coverage into a storage buffer, the
-milliseconds for a trivial coverage shader to write every pixel of it, and the milliseconds to read
-that buffer back into object memory.
-Their sum is the round trip, and the gate compares it with what the software backend spends on the
-same frame, which `VGFrameProfile` measures.
-`reference` answers the round trip of the frame unit 1.11 profiled, `run` measures it, and
-`verdict` answers go, no go, or unknown while either side is still missing.
-A machine with no working device is not a failure here: `run` records why in `unavailableReason`
-and answers me with nothing measured.
+I measure what one frame costs to send to a Vulkan device and to get back again, which is the question to ask before any pixel is drawn on the GPU.
+Three numbers: the milliseconds to upload a frame's worth of coverage into a storage buffer, the milliseconds for a trivial coverage shader to
+write every pixel of it, and the milliseconds to read that buffer back into object memory. Their sum is the round trip, and the gate compares it
+with what the software backend spends on the same frame, which `VGFrameProfile` measures. `reference` answers the round trip of the reference
+frame, `run` measures it, and `verdict` answers go, no go, or unknown while either side is still missing. A machine with no working device is not a
+failure here: `run` records why in `unavailableReason` and answers me with nothing measured.
 "
 Class {
 	#name : 'VGVulkanRoundTrip',
@@ -96,8 +91,8 @@ VGVulkanRoundTrip class >> rateDecimalPlaces [
 
 { #category : 'instance creation' }
 VGVulkanRoundTrip class >> reference [
-	"The round trip of the reference frame: the frame unit 1.11 profiled, so that the two numbers
-	 the gate compares are measurements of the same picture."
+	"The round trip of the reference frame, so that the two numbers the gate compares are measurements of
+	 the same picture."
 
 	^ self extent: VGFrameProfile referenceExtent repeats: self referenceRepeats
 ]
@@ -250,8 +245,8 @@ VGVulkanRoundTrip >> measureOn: aContext [
 
 { #category : 'measuring' }
 VGVulkanRoundTrip >> measureSoftwareFrame [
-	"The other side of the comparison, measured here and not quoted from unit 1.11, so the gate
-	 compares two numbers from the same machine and the same session."
+	"The other side of the comparison, measured here and not quoted, so the gate compares two numbers
+	 from the same machine and the same session."
 
 	softwareMilliseconds := VGFrameProfile reference ourMilliseconds
 ]
@@ -438,8 +433,8 @@ VGVulkanRoundTrip >> softwareMilliseconds [
 
 { #category : 'accessing' }
 VGVulkanRoundTrip >> softwareMilliseconds: aNumber [
-	"The software side of the comparison, given rather than measured, so that a caller who
-	 already has the number of unit 1.11 does not pay for it twice."
+	"The software side of the comparison, given rather than measured, so that a caller who already has
+	 that number does not pay for it twice."
 
 	softwareMilliseconds := aNumber
 ]

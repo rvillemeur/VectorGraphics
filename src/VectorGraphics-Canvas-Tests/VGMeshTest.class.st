@@ -1,5 +1,5 @@
 "
-I hold unit 1.12 of VECTORCANVAS-PLAN.md: the mesh pattern and the Coons patch it is built from.
+I test the mesh pattern and the Coons patch it is built from.
 
 A patch is a bicubic surface over the unit square, named by its four boundary curves and a colour at each of its four corners. Cairo turns the four boundary curves into the full four by four grid of control points by the Coons conversion, interpolates the corner colours bilinearly in the two parameters, and rasterises the patch by walking that grid and writing a pixel for every sample. The footprint is therefore hard edged: a pixel a sample lands in is opaque and a pixel no sample lands in is untouched, whatever the fraction of the pixel the patch really covers. My tests state each of those facts, and the last of them measures a mesh against the live library.
 "

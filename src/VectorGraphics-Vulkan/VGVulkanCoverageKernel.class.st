@@ -1,9 +1,8 @@
 "
-I hold the trivial coverage shader unit 2.1 measures the fill rate with: one invocation per pixel,
-writing full coverage, which is the cheapest kernel that still touches every pixel of the frame.
-It is a `<gpu>` method compiled by the PharoVulkan DSL, and it lives here rather than among
-PharoVulkan's own kernel examples because it belongs to this project's measurement and not to
-theirs.
+I hold the trivial coverage shader the fill rate is measured with: one invocation per pixel, writing
+full coverage, which is the cheapest kernel that still touches every pixel of the frame. It is a
+`<gpu>` method compiled by the PharoVulkan DSL, and it lives here rather than among PharoVulkan's
+own kernel examples because it belongs to this project's measurement and not to theirs.
 "
 Class {
 	#name : 'VGVulkanCoverageKernel',

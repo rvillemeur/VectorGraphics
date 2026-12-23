@@ -1,5 +1,5 @@
 "
-What a frame records, counted rather than timed. One row per frame and surface extent, built by overItsFrames, holding the entries by kind, the geometry and the pixels those entries carry, and how many distinct paints and clips were built for them. Unit 3.13 reads it to say what the recording half of a frame buys for its milliseconds: sixty-three blits taken from the glyph atlas are a different verdict from sixty-three rasterised anew, and only a count tells them apart. I never read a clock — VGFrameRecordComparison times the same frames.
+What a frame records, counted rather than timed. One row per frame and surface extent, built by overItsFrames, holding the entries by kind, the geometry and the pixels those entries carry, and how many distinct paints and clips were built for them. VGFrameRecordComparison reads it to say what the recording half of a frame buys for its milliseconds: sixty-three blits taken from the glyph atlas are a different verdict from sixty-three rasterised anew, and only a count tells them apart. I never read a clock — VGFrameRecordComparison times the same frames.
 "
 Class {
 	#name : 'VGFrameRecordCensus',

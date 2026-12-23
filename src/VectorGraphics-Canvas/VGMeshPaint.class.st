@@ -5,7 +5,7 @@ My patches are named in pattern space, and my matrix maps a device point into th
 
 The patches travel beside the coefficient block, as a gradient's stops do, because there is no room in sixteen floats for sixteen control points and four colours a patch; the block carries how many patches there are. My extend mode and my filter are read like every other paint's and say nothing, because a mesh is painted where its patches are and nowhere else: Cairo hands a mesh to the compositor as an image, not as a function of the plane.
 
-Unit 1.12 of VECTORCANVAS-PLAN.md implements me, and `VGMeshTest` holds me to the live library.
+`VGMeshTest` holds me to the live library.
 "
 Class {
 	#name : 'VGMeshPaint',

@@ -209,11 +209,10 @@ VGPaintTest >> testAPaintDecodesItsMatrixOnceAndSettingItDecodesItAgain [
 
 { #category : 'tests - block' }
 VGPaintTest >> testAPaintRebuildsItselfFromItsOwnBlockAndItsStopsFromChannels [
-	"The block of rule 2 is all a reader is given, and phase 2 hands it to a device and takes it
-	 back: a paint built from the block of another paint of its class carries the same sixteen
-	 floats and reads the same geometry, matrix and extend mode out of them. The stops travel
-	 beside the block as channels and not as colours, because that is what a buffer of floats
-	 holds, and a stop added from channels is the stop the colour added."
+	"The coefficient block is all a reader is given: a paint built from the block of another paint of its
+	 class carries the same sixteen floats and reads the same geometry, matrix and extend mode out of
+	 them. The stops travel beside the block as channels and not as colours, because that is what a
+	 buffer of floats holds, and a stop added from channels is the stop the colour added."
 
 	| gradient rebuilt channels |
 	gradient := (VGLinearGradientPaint from: 3 @ 5 to: 40 @ 11)
@@ -427,15 +426,14 @@ VGPaintTest >> testOnlyAColourIsSolidAndFadingItMultipliesItsAlpha [
 
 { #category : 'tests' }
 VGPaintTest >> testSamplingTheStopTableIsNotTheBytesTheStopsThemselvesGive [
-	"Why the GPU evaluator of unit 2.4 searches the stops instead of reading the table of rule 2:
-	 the table describes two hundred and fifty-six offsets, and an offset between two of them has
-	 to be quantised to one, which moves the colour. Over a sweep of one thousand and twenty-four
-	 offsets of a three-stop ramp, 898 of the 4096 channel samples differ from the exact
-	 evaluation, the farthest by two. Measured on the two gradient cases of the conformance corpus
-	 the same way, 2498 of 16384 channel samples of the linear case and 1548 of the radial case
-	 move, each of them by one. So a device that sampled the table could not hold the byte for byte
-	 gate against the software backend, and this test fails if the drift ever goes away, which is
-	 the day the table may be read in the path again."
+	"Why the GPU evaluator searches the stops instead of reading the quantised table: the table describes
+	 two hundred and fifty-six offsets, and an offset between two of them has to be quantised to one,
+	 which moves the colour. Over a sweep of one thousand and twenty-four offsets of a three-stop ramp,
+	 898 of the 4096 channel samples differ from the exact evaluation, the farthest by two. Measured on
+	 the two gradient cases of the conformance corpus the same way, 2498 of 16384 channel samples of the
+	 linear case and 1548 of the radial case move, each of them by one. So a device that sampled the
+	 table could not hold the byte for byte gate against the software backend, and this test fails if the
+	 drift ever goes away, which is the day the table may be read in the path again."
 
 	| paint table size drift worst |
 	paint := VGLinearGradientPaint from: 0 @ 0 to: 1 @ 0.
@@ -540,10 +538,10 @@ VGPaintTest >> testTheMatrixOfAPaintMapsADevicePointIntoItsOwnSpace [
 
 { #category : 'tests' }
 VGPaintTest >> testTheStopTableAgreesWithTheExactEvaluationAtItsOwnSamplePoints [
-	"The optional two-hundred-and-fifty-six-entry table of rule 2 exists for a shader, which wants
-	 one texture read instead of a search through the stops. Phase 1 does not use it, because a
-	 quantised table drifts from live Cairo; this holds it to the exact evaluation at the points it
-	 does describe, so the two backends cannot disagree about the stops themselves. The table holds
+	"The optional two-hundred-and-fifty-six-entry table of rule 2 exists for a shader, which wants one
+	 texture read instead of a search through the stops. The software backend does not use it, because a
+	 quantised table drifts from live Cairo; this holds it to the exact evaluation at the points it does
+	 describe, so the two backends cannot disagree about the stops themselves. The table holds
 	 unpremultiplied channels, because that is what the stops themselves hold."
 
 	| paint table size |

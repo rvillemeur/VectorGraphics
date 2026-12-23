@@ -73,8 +73,8 @@ VGVulkanPresentRenderer >> dispatchOfSpace: aSpace forExtent: anExtent [
 
 { #category : 'accessing' }
 VGVulkanPresentRenderer >> frameCount [
-	"How many frames I have presented since I was last initialised for a host space. Unit 7.1
-	 reads it to see which route a frame took, because that unit presents nothing yet."
+	"How many frames I have presented since I was last initialised for a host space. A test reads it to
+	 see which route a frame took."
 
 	^ frameCount
 ]

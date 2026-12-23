@@ -1,7 +1,7 @@
 "
 The block of workgroup storage the invocations of one workgroup write the spans of their tile's sub-rows into, and the layout of it: one count a sub-row of the tile in the word block, and `spanCapacity` pairs of floats a sub-row in the float block, the left and the right of each span.
 
-A sub-row of a tile is swept once and the sixteen pixels of its row read what that sweep found. That is what unit 3.3 is: before it every pixel of a row swept the same sub-row for itself over a window one pixel wide, and the edges of every shape of the entry were scanned once a pixel and not once a sub-row. So the sweeping invocation writes maximal runs of the points every antialiased shape of the entry calls inside, trimmed to the clip and to the tile, left to right; a pixel then adds, for each span of each of the fifteen sub-rows of its own row, the part of that span inside its own column. The float that arrives at the pixel is the same subtraction of the same two floats the pixel-wide sweep made of it, which is why the frame stays byte identical.
+A sub-row of a tile is swept once and the sixteen pixels of its row read what that sweep found. Without it every pixel of a row would sweep the same sub-row for itself, and the edges of every shape of the entry would be scanned once a pixel and not once a sub-row. So the sweeping invocation writes maximal runs of the points every antialiased shape of the entry calls inside, trimmed to the clip and to the tile, left to right; a pixel then adds, for each span of each of the fifteen sub-rows of its own row, the part of that span inside its own column. The float that arrives at the pixel is the same subtraction of the same two floats the pixel-wide sweep made of it, which is why the frame stays byte identical.
 
 A sub-row may cover more spans than I hold — a shape has any number of edges and so a sub-row has any number of runs — and the capacity is declared when the module is built. A sweep that finds more writes `overflowMark` as that sub-row's count, and the pixels of that row sweep that sub-row for themselves as they did before this unit. So the capacity costs correctness nothing and `VGKernelVisitCensus` counts the overflows of a frame, which makes a capacity too small a measurement and not a defect.
 
@@ -45,11 +45,11 @@ VGTiledFillSpanBlock class >> overflowMark [
 
 { #category : 'constants' }
 VGTiledFillSpanBlock class >> spanCapacity [
-	"How many spans of one sub-row of a tile the block holds. A sub-row that finds more than
-	 this falls back to the sweep the kernel ran before unit 3.3, once a pixel of it, so the
-	 capacity is a cost and never an answer: four is twice what the profiled frames ask of it,
-	 and four is what keeps the whole of a workgroup's storage — the records of its tile and the
-	 spans of its sub-rows together — inside the 16 KB Vulkan guarantees on every device.
+	"How many spans of one sub-row of a tile the block holds. A sub-row that finds more than this falls
+	 back to a sweep once a pixel, so the capacity is a cost and never an answer: four is twice what the
+	 profiled frames ask of it, and four is what keeps the whole of a workgroup's storage — the records
+	 of its tile and the spans of its sub-rows together — inside the 16 KB Vulkan guarantees on every
+	 device.
 
 	 Seven is the most that budget allows and it measured a millisecond slower on the reference
 	 frame than four, because the storage a workgroup asks for is what a device divides its
@@ -127,9 +127,9 @@ VGTiledFillSpanBlock >> inspectorSubRowsContext: aContext [
 
 { #category : 'accessing' }
 VGTiledFillSpanBlock >> invocationCount [
-	"The invocations of one workgroup, which is one per word of four pixels of a tile since unit
-	 3.9 and was one a pixel before it. The sweepers of the sub-rows of a tile are counted here,
-	 so a quarter as many invocations turn four times as many rounds over the same sub-rows."
+	"The invocations of one workgroup, which is one per word of four pixels of a tile. The sweepers of
+	 the sub-rows of a tile are counted here, so a quarter as many invocations turn four times as many
+	 rounds over the same sub-rows."
 
 	^ tileExtent x * tileExtent y // VGTiledFillKernel pixelsPerInvocation
 ]

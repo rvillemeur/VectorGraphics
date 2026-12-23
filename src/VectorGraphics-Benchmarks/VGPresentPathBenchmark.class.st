@@ -1,5 +1,5 @@
 "
-I am unit 7.6's measurement: the path that ends on the device against the path that ends in the host's own pixels, on the three frames of VGFrameDeviceBenchmark, at the extent those frames are drawn at and at the extent a window uses. Both paths draw through one dispatch a frame, alternating round by round, so neither is measured on a device state the other warmed. I time no window: the swapchain of this project is created FIFO, so a presented frame is pinned to the refresh period and would measure the display rather than the work; what a real window does is shown by VGVulkanPresentRendererExamples class >> openWindowAndPresentTheBenchmarkFrames instead. run answers me whether or not a device answers, and unavailableReason says why where one does not. comparisonRows holds one VGPresentPathComparison a frame an extent a path.
+I measure the path that ends on the device against the path that ends in the host's own pixels, on the three frames of VGFrameDeviceBenchmark, at the extent those frames are drawn at and at the extent a window uses. Both paths draw through one dispatch a frame, alternating round by round, so neither is measured on a device state the other warmed. I time no window: the swapchain of this project is created FIFO, so a presented frame is pinned to the refresh period and would measure the display rather than the work; what a real window does is shown by VGVulkanPresentRendererExamples class >> openWindowAndPresentTheBenchmarkFrames instead. run answers me whether or not a device answers, and unavailableReason says why where one does not. comparisonRows holds one VGPresentPathComparison a frame an extent a path.
 "
 Class {
 	#name : 'VGPresentPathBenchmark',
@@ -37,15 +37,14 @@ VGPresentPathBenchmark class >> discardedDrawCount [
 
 { #category : 'constants' }
 VGPresentPathBenchmark class >> extents [
-	"The extents every frame is measured at: the one the device benchmark draws its frames at,
-	 so every figure is comparable with units 3.0, 3.8 and 3.9, and the one a window uses."
+	"The extents every frame is measured at: the one the device benchmark draws its frames at, so the
+	 figures of both benchmarks compare, and the one a window uses."
 	^ { VGFrameDeviceBenchmark extentOfItsFrames. self windowExtent }
 ]
 
 { #category : 'instance creation' }
 VGPresentPathBenchmark class >> onTheThreeFrames [
-	"The verdict run: three rounds of forty timed draws a path, which is the protocol unit 3.9
-	 measured with."
+	"The verdict run: three rounds of forty timed draws a path."
 	^ self rounds: self defaultRoundCount timedDraws: self defaultTimedDrawCount
 ]
 
@@ -184,8 +183,8 @@ VGPresentPathBenchmark >> factorOf: aComparison [
 
 { #category : 'printing' }
 VGPresentPathBenchmark >> factorStringOf: aComparison [
-	"The verdict of one frame, in times rather than in milliseconds, since that is what unit 7.6
-	 asks: how much of a frame the host copies and the readback were."
+	"The verdict of one frame, in times rather than in milliseconds: how much of a frame the host copies
+	 and the readback were."
 	^ (self factorOf: aComparison)
 		  ifNil: [ '-' ]
 		  ifNotNil: [ :factor |
@@ -207,9 +206,9 @@ VGPresentPathBenchmark >> hostCopiesOf: aPathName [
 
 { #category : 'running' }
 VGPresentPathBenchmark >> imageOfExtent: anExtent on: aSession [
-	"The image a presented frame ends in: of the format a frame is encoded for and written by
-	 the copy of the dispatch. Nothing reads it here — what a swapchain does with such an image
-	 is unit 7.4's — so it is a transfer destination and nothing else."
+	"The image a presented frame ends in: of the format a frame is encoded for and written by the copy of
+	 the dispatch. Nothing reads it here — what a swapchain does with such an image is the present
+	 chain's business — so it is a transfer destination and nothing else."
 	^ VkImage
 		  on: aSession context device
 		  format: VkFormat b8g8r8a8Unorm
@@ -291,14 +290,13 @@ VGPresentPathBenchmark >> isAvailable [
 
 { #category : 'running' }
 VGPresentPathBenchmark >> measureFrameNamed: aName at: anExtent on: aSession [
-	"One frame at one extent on both paths. The frame is encoded once, outside every timing:
-	 what is compared is the device trip and the host copies around it, not the binning of a
-	 display list, which units 3.0 and 3.8 already measure. Both paths draw through the one
-	 dispatch of that tile extent and alternate round by round, so neither is measured on a
-	 device the other warmed.
-	 A round discards its first draws, then empties both tables of stages, then times the rest:
-	 each table sums the draws it was given, so a table that was not emptied here would hold the
-	 draws of the other path and the discarded draws of this one beside the timed ones."
+	"One frame at one extent on both paths. The frame is encoded once, outside every timing: what is
+	 compared is the device trip and the host copies around it, not the binning of a display list, which
+	 VGFrameStageBenchmark measures. Both paths draw through the one dispatch of that tile extent and
+	 alternate round by round, so neither is measured on a device the other warmed. A round discards its
+	 first draws, then empties both tables of stages, then times the rest: each table sums the draws it
+	 was given, so a table that was not emptied here would hold the draws of the other path and the
+	 discarded draws of this one beside the timed ones."
 	| surface encoding dispatch image comparisons draws |
 	surface := self surfaceOfFrameNamed: aName at: anExtent.
 	encoding := self encodingOf: surface at: anExtent.

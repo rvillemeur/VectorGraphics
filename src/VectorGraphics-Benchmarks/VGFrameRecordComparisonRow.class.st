@@ -1,5 +1,5 @@
 "
-One line of the parity floor of unit 3.13: the reference frame with one part of it left out, at one extent, measured on both kits. I hold a `VGStageTimings` a kit, so the floor of any drawing phase can be read off me, and `recordFloorOf:` names the one the verdict is about.
+One line of the parity floor: the reference frame with one part of it left out, at one extent, measured on both kits. I hold a `VGStageTimings` a kit, so the floor of any drawing phase can be read off me, and `recordFloorOf:` names the one the verdict is about.
 
 `variant` is the part left out, by the name `VGFrameDeviceBenchmark class >> drawReferenceOn:using:recordingInto:without:` knows; `#whole` leaves nothing out, which is the row every other row is subtracted from.
 "
@@ -21,9 +21,9 @@ Class {
 
 { #category : 'constants' }
 VGFrameRecordComparisonRow class >> recordStageName [
-	"The phase the verdict of unit 3.13 is about: the entries recorded into the display list on
-	 my side, and the drawing itself on Cairo's. One of the phases
-	 VGFrameDeviceBenchmark class >> drawingStageNames names."
+	"The phase the verdict is about: the entries recorded into the display list on my side, and the
+	 drawing itself on Cairo's. One of the phases VGFrameDeviceBenchmark class >> drawingStageNames
+	 names."
 	^ #record
 ]
 
@@ -147,9 +147,9 @@ VGFrameRecordComparisonRow >> millisecondStringOf: aNumberOrNil [
 
 { #category : 'accessing' }
 VGFrameRecordComparisonRow >> ourFloorOf: aStageName [
-	"The fastest pass of that drawing phase on my side, in milliseconds, or nil where the phase
-	 was not measured. The cheap phases are there too: unit 3.13 reads the scene phase beside
-	 the recording, because a layout both kits pay is not part of the gap."
+	"The fastest pass of that drawing phase on my side, in milliseconds, or nil where the phase was not
+	 measured. The cheap phases are there too: the comparison reads the scene phase beside the recording,
+	 because a layout both kits pay is not part of the gap."
 	^ ourTimings floorOf: aStageName
 ]
 
@@ -202,15 +202,14 @@ VGFrameRecordComparisonRow >> printOn: aStream [
 
 { #category : 'accessing' }
 VGFrameRecordComparisonRow >> ratio [
-	"How many times my recording of this variant costs what Cairo pays to draw the same
-	 picture. The one figure the verdict of unit 3.13 is read off."
+	"How many times my recording of this variant costs what Cairo pays to draw the same picture. The one
+	 figure the verdict is read off."
 	^ self ourRecordFloor / self cairoRecordFloor
 ]
 
 { #category : 'printing' }
 VGFrameRecordComparisonRow >> ratioString [
-	"The verdict of one variant, in times rather than in milliseconds, as unit 7.6 prints its
-	 own."
+	"The verdict of one variant, in times rather than in milliseconds."
 	self ourRecordFloor ifNil: [ ^ '-' ].
 	self cairoRecordFloor ifNil: [ ^ '-' ].
 	^ (self ratio asFloat printShowingDecimalPlaces: 2) , ' times'

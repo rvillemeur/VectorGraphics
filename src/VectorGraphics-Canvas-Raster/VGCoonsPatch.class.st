@@ -5,7 +5,7 @@ A caller names me by twelve boundary control points, in Cairo's own order: corne
 
 A patch of three sides is closed with a straight line and its fourth side is a point: corner three sits on corner zero and carries corner zero's colour, which is how Cairo draws a Gouraud shaded triangle.
 
-Unit 1.12 of VECTORCANVAS-PLAN.md implements me. `VGMeshRaster` walks me, and `VGMeshPaint` is the paint a mesh pattern hands to the backend.
+`VGMeshRaster` walks me, and `VGMeshPaint` is the paint a mesh pattern hands to the backend.
 "
 Class {
 	#name : 'VGCoonsPatch',

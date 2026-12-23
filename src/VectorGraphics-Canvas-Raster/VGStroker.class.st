@@ -3,7 +3,7 @@ I widen a path into an area to fill, which is how a stroke is drawn: the backend
 
 My path is in device space, as every built path is, and the line width is a user-space length, so I map the path back to user space with my matrix, widen it there, and map the outline forward again. That is why a stroke under an anisotropic scale is thicker along one axis, exactly as Cairo's is.
 
-I emit one quadrilateral per segment and a disc at every vertex where two segments meet, all wound the same way so the winding rule sees their union. Cairo's real caps, joins and miter limit arrive in unit 1.4; a disc is the join that needs no orientation and never leaves the stroke.
+I emit one quadrilateral per segment and a disc at every vertex where two segments meet, all wound the same way so the winding rule sees their union. A disc is the join that needs no orientation and never leaves the stroke.
 
 `VGStroker path: aPath state: aState` then `segments` is the whole of my protocol. My state is any object that answers `matrix`, `lineWidth`, `strokeStyle`, `tolerance` and `antialias`: the canvas passes a `VGCairoState`, and naming no class of the canvas is what keeps this package a leaf.
 "
@@ -63,14 +63,14 @@ VGStroker >> appendPolygonCoordinates: userCoordinates into: aStream [
 	 rather than holes where they overlap."
 
 	| coordinates count |
-	"Coordinates and not points: every producer of a polygon builds the numbers it already has,
-	 and nothing between here and the edge stream allocates a point. Unit 3.15 priced it at
-	 three tenths of the outline of a card border."
+	"Coordinates and not points: every producer of a polygon builds the numbers it already has, and
+	 nothing between here and the edge stream allocates a point. It is a large share of the cost of an
+	 outline."
 	coordinates := self deviceCoordinatesOf: userCoordinates.
 	count := coordinates size // 2.
 	count < 3 ifTrue: [ ^ self ].
-	"The two walks differ only in the index arithmetic. One loop asking which way to go would
-	 ask it once a vertex; the design review of unit 3.15 kept the duplication for that reason."
+	"The two walks differ only in the index arithmetic. One loop asking which way to go would ask it once
+	 a vertex, so the duplication is kept."
 	(self signedAreaOfCoordinates: coordinates) sign
 		= self class polygonWindingSign
 		ifTrue: [
@@ -191,9 +191,8 @@ VGStroker >> degenerateCapAt: aVertex into: aStream [
 
 { #category : 'private' }
 VGStroker >> deviceCoordinatesOf: userCoordinates [
-	"Those coordinates in device space. Under the identity matrix they are already there, which
-	 is the short circuit unit 3.15 priced first; under any other matrix every vertex is mapped,
-	 two coordinates at a time."
+	"Those coordinates in device space. Under the identity matrix they are already there, which is a
+	 short circuit; under any other matrix every vertex is mapped, two coordinates at a time."
 
 	| count coordinates |
 	self matrix isIdentity ifTrue: [ ^ userCoordinates ].
@@ -215,9 +214,8 @@ VGStroker >> directionFrom: aStartPoint to: anEndPoint [
 	 segment has no direction at all."
 
 	| dx dy length |
-	"Coordinate by coordinate, so the difference and its quotient allocate no point of their
-	 own: this is the second dearest thing a stroke does, and unit 3.15 priced the rewrite at a
-	 twelfth of the outline. VGCairoStrokeTest holds the arithmetic to the formula."
+	"Coordinate by coordinate, so the difference and its quotient allocate no point of their own: this is
+	 the second dearest thing a stroke does. VGCairoStrokeTest holds the arithmetic to the formula."
 	dx := anEndPoint x - aStartPoint x.
 	dy := anEndPoint y - aStartPoint y.
 	length := (dx * dx + (dy * dy)) sqrt.
@@ -264,9 +262,9 @@ VGStroker >> edgeCoordinates [
 
 	| stream inverse |
 	self lineWidth <= 0 ifTrue: [ ^ #(  ) ].
-	"The identity answers the point it is given, so under it no inverse is built and the points
-	 of a sub-path are stroked where they already lie. Unit 3.15 priced the short circuit: a
-	 frame that applies no transform pays the map and the copy of every path point for nothing."
+	"The identity answers the point it is given, so under it no inverse is built and the points of a
+	 sub-path are stroked where they already lie. The short circuit matters: without it a frame that
+	 applies no transform pays the map and the copy of every path point for nothing."
 	inverse := self matrix isIdentity
 		           ifFalse: [ self matrix inverted ].
 	stream := WriteStream on: (Array new: path pointCount * 16).
@@ -467,9 +465,8 @@ VGStroker >> quadFrom: aStartPoint to: anEndPoint into: aStream [
 	"The segment widened by half the line width on each side."
 
 	"The perpendicular offset is written out here, in squareCapAt:along:into: and in
-	 wedgeCoordinatesAt:between:and:side:. Three occurrences are what the rule of three asks an
-	 abstraction for, and the design review of unit 3.15 refused it: two helper sends per
-	 polygon land in the loop the five levers of that unit were spent emptying."
+	 wedgeCoordinatesAt:between:and:side:. The three occurrences are kept on purpose: two helper sends
+	 per polygon would land in the hottest loop of a stroke."
 	| direction offsetX offsetY |
 	direction := self directionFrom: aStartPoint to: anEndPoint.
 	direction ifNil: [ ^ self ].
@@ -633,13 +630,11 @@ VGStroker >> strokeWholeRun: vertices closed: aBoolean into: aStream [
 	 A run of one point has no direction at all, which is the degenerate case Cairo draws only
 	 under a round cap."
 
-	"The direction of a segment is computed three times here: once for its quadrilateral and
-	 once for each of the joins at its two ends. Unit 3.15 priced computing it once per segment
-	 and sharing it, byte identical over the nine combinations of cap and join: the outline of
-	 one card border fell from 55 to 53 microseconds and of the reference grid from 709 to 681.
-	 Two microseconds is under the twentieth of the card border recording the unit set as its
-	 floor, so the three computations stay and the array of directions is not built. A square
-	 root and two divisions are cheap beside the polygon each of them is for."
+	"The direction of a segment is computed three times here: once for its quadrilateral and once for
+	 each of the joins at its two ends. Computing it once per segment and sharing it changes no byte of
+	 the outline and is a few per cent faster. Two microseconds is under the twentieth of the card border
+	 recording the unit set as its floor, so the three computations stay and the array of directions is
+	 not built. A square root and two divisions are cheap beside the polygon each of them is for."
 	vertices size = 1 ifTrue: [
 		^ self degenerateCapAt: vertices first into: aStream ].
 	1 to: vertices size - 1 do: [ :index |

@@ -57,9 +57,9 @@ TTFontCatalogueEntry >> shapingRowsAtSize: aSize [
 	 one row per glyph it placed. Shaped here and now rather than described, so no figure can
 	 drift from newHbFontScaledTo:.
 
-	 The buffer is built the way Alexandrie's own experiments build one: left to right, latin,
-	 English. The sample word is Latin script, and this is a view, not the text path — unit 4 is
-	 where a real run says which script and language it is in.
+	 The buffer is built the way Alexandrie's own experiments build one: left to right, latin, English.
+	 The sample word is Latin script, and this is a view, not the text path: a real run says which script
+	 and language it is in.
 
 	 This calls libharfbuzz and, for a font held in memory, pins my bytes. It changes nothing of
 	 mine."

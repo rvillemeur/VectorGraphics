@@ -1,7 +1,7 @@
 "
 I hold the runnable example of `VGFontEngine`: a window of this machine, drawn after one send of `install`, showing the family that installation posed as the image's default.
 
-`VGAeRendererExamples` has a window of the same route, and the two say different things. That one poses the route by hand and names a family it scanned a directory for, which is how the route was proved in unit 5.3 of the font plan. Mine sends `install` and names no family at all: what a reader sees is what the `fonts` group leaves an image with, default family included, which is the claim the group makes.
+`VGAeRendererExamples` has a window of the same route, and the two say different things. That one poses the route by hand and names a family it scanned a directory for. Mine sends `install` and names no family at all: what a reader sees is what the `fonts` group leaves an image with, default family included, which is the claim the group makes.
 
 The window outlives the method, so the image is given back in a handler on `BlSpaceClosedEvent` rather than in an `ensure:` — a frame resolves its faces through `AeFontManager globalInstance` again on every repaint.
 "

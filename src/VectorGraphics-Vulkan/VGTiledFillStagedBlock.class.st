@@ -1,8 +1,8 @@
 "
-The block of workgroup storage one workgroup of the tiled fill kernel stages the records of its tile in: the frame record, the tile record, the reference word and the shape block offset of the entry standing, and that entry's header, clip, mask rectangle, paint block and as many of its shape records as I have room for.
-Every invocation of a workgroup reads the same records — a header says the same thing to the pixel at one corner of a tile as to the pixel at the other — so the workgroup reads each word once into me and every invocation reads it back out of shared memory. I am the layout of that: one slot a word, numbered from zero, with the words and the floats in blocks of their own because a slot holds one type.
-I hold the records as runs, and a run is what the staging loads: the words of one record lie next to each other both in the buffer they come from and in me, so the invocations of the workgroup take one word each of a run by their own number and a run of sixty-four words is staged in one step, as a run of four is. The writer of a slot is therefore its position in its own run, so no two words of one run share a writer, and what this asks of a run is only that it be no longer than the workgroup.
-My capacity in shape records is fixed, because workgroup storage is declared when the module is built while an entry carries as many shapes as its clip was cut out with. A shape record past that capacity is read out of global memory by every invocation that walks it, which is what the kernel did with every record before unit 3.2. Key methods: wordCount, floatCount, the slot family, the run family, writerOfWordSlot:, rows.
+The block of workgroup storage one workgroup of the tiled fill kernel stages the records of its tile in: the frame record, the tile record, the reference word and the shape block offset of the entry standing, and that entry's header, clip, mask rectangle, paint block and as many of its shape records as I have room for. Every invocation of a workgroup reads the same records — a header says the same thing to the pixel at one corner of a tile as to the pixel at the other — so the workgroup reads
+each word once into me and every invocation reads it back out of shared memory. I am the layout of that: one slot a word, numbered from zero, with the words and the floats in blocks of their own because a slot holds one type. I hold the records as runs, and a run is what the staging loads: the words of one record lie next to each other both in the buffer they come from and in me, so the invocations of the workgroup take one word each of a run by their own number and a run of sixty-four words
+is staged in one step, as a run of four is. The writer of a slot is therefore its position in its own run, so no two words of one run share a writer, and what this asks of a run is only that it be no longer than the workgroup. My capacity in shape records is fixed, because workgroup storage is declared when the module is built while an entry carries as many shapes as its clip was cut out with. A shape record past that capacity is read out of global memory by every invocation that walks it.
+Key methods: wordCount, floatCount, the slot family, the run family, writerOfWordSlot:, rows.
 "
 Class {
 	#name : 'VGTiledFillStagedBlock',
@@ -95,9 +95,9 @@ VGTiledFillStagedBlock >> fieldNamesOfStride: aSelector [
 
 { #category : 'slots' }
 VGTiledFillStagedBlock >> floatCount [
-	"The slots of the float block: the clip of the entry standing, the rectangle of its mask and
-	 its paint block. The stops of a gradient are not here — there is any number of them and
-	 the search reads two — and neither are the edges of a shape, which are unit 3.3's own."
+	"The slots of the float block: the clip of the entry standing, the rectangle of its mask and its
+	 paint block. The stops of a gradient are not here — there is any number of them and the search reads
+	 two — and neither are the edges of a shape, which `VGTiledFillSpanBlock` holds."
 
 	^ 2 * VGTiledFillLayout clipFloats
 	  + VGTiledFillLayout paintBlockFloats
@@ -210,9 +210,9 @@ VGTiledFillStagedBlock >> inspectorSlotsContext: aContext [
 
 { #category : 'accessing' }
 VGTiledFillStagedBlock >> invocationCount [
-	"The invocations of one workgroup, which is one per word of four pixels of a tile since unit
-	 3.9 and was one a pixel before it. A run of mine is staged by the invocations taking one
-	 word each by their own number, so a run longer than this is staged in rounds."
+	"The invocations of one workgroup, which is one per word of four pixels of a tile. A run of mine is
+	 staged by the invocations taking one word each by their own number, so a run longer than this is
+	 staged in rounds."
 
 	^ tileExtent x * tileExtent y // VGTiledFillKernel pixelsPerInvocation
 ]
@@ -293,12 +293,11 @@ VGTiledFillStagedBlock >> referenceSlot [
 
 { #category : 'runs' }
 VGTiledFillStagedBlock >> roundsOfRunLength: anInteger [
-	"How many rounds the invocations of a workgroup need to stage a run of that many words, one
-	 word each a round. It is one for every run at the 16 by 16 tile of every frame the device
-	 draws, because the longest run is the sixty-four words of the shape records and a workgroup
-	 of that tile is sixty-four invocations; a narrower tile the module is built for turns the
-	 round more than once. The kernel reads this at emit time, so a round is unrolled and a block
-	 whose runs all fit emits exactly the staging it emitted before unit 3.9."
+	"How many rounds the invocations of a workgroup need to stage a run of that many words, one word each
+	 a round. It is one for every run at the 16 by 16 tile of every frame the device draws, because the
+	 longest run is the sixty-four words of the shape records and a workgroup of that tile is sixty-four
+	 invocations; a narrower tile the module is built for turns the round more than once. The kernel
+	 reads this at emit time, so a round is unrolled and a block whose runs all fit emits a single round."
 
 	^ (anInteger / self invocationCount) ceiling
 ]

@@ -1,5 +1,5 @@
 "
-I hold the examples of unit 3.13: what a frame's recording counts, and what that recording costs against Cairo's whole frame. Each is one click from the browser and each rebuilds its object, so a change to the recording path shows up the next time an example is opened. `censusOfTheThreeFrames` draws six frames on the software path and takes a second or two; `recordComparisonOfTheReferenceVariants` draws four hundred and takes tens of seconds, which is the price of floors over twenty interleaved passes. Neither opens a device: the question of the unit is whether the host half of a frame already costs more than Cairo's whole frame, and a machine with no driver can answer it. See `VGFrameRecordCensus` and `VGFrameRecordComparison`.
+I hold the examples: what a frame's recording counts, and what that recording costs against Cairo's whole frame. Each is one click from the browser and each rebuilds its object, so a change to the recording path shows up the next time an example is opened. `censusOfTheThreeFrames` draws six frames on the software path and takes a second or two; `recordComparisonOfTheReferenceVariants` draws four hundred and takes tens of seconds, which is the price of floors over twenty interleaved passes. Neither opens a device: the question of the unit is whether the host half of a frame already costs more than Cairo's whole frame, and a machine with no driver can answer it. See `VGFrameRecordCensus` and `VGFrameRecordComparison`.
 "
 Class {
 	#name : 'VGFrameRecordExamples',
@@ -23,10 +23,10 @@ VGFrameRecordExamples class >> censusOfTheThreeFrames [
 
 { #category : 'examples' }
 VGFrameRecordExamples class >> recordComparisonOfTheReferenceVariants [
-	"The parity floor of unit 3.13 over the five variants at the extent every figure of the plan
-	 was measured at. Five passes and one extent, not the twenty passes at both extents that
-	 VGFrameRecordComparison class >> overTheReferenceVariants runs: an example is rebuilt on
-	 every click, and the budget's own run costs a reader most of a minute."
+	"The parity floor over the five variants at the extent of the reference frame. Five passes and one
+	 extent, not the twenty passes at both extents that VGFrameRecordComparison class >>
+	 overTheReferenceVariants runs: an example is rebuilt on every click, and the budget's own run costs
+	 a reader most of a minute."
 	<sampleInstance>
 	^ VGFrameRecordComparison
 		  overVariants: VGFrameRecordComparison variantNames

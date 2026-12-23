@@ -1,7 +1,7 @@
 "
 I hold the examples of the text route through real Cairo.
 
-`VGAeTextContext` is the context Alexandrie builds for every surface since unit 4.1 of the font plan. Given a scaled font of this project it draws a run as one A8 mask a glyph, composited by Cairo itself, with no FreeType face anywhere. My examples draw such a run and answer the objects a reader wants to look at: the surface, which holds the ink, the record the font extents site filled, and the context whose path a run was appended to. The adapter whose atlas such a run warms is the subject of `VGAeTextFontExamples`, which reads my font and my run.
+`VGAeTextContext` is the context Alexandrie builds for every surface. Given a scaled font of this project it draws a run as one A8 mask a glyph, composited by Cairo itself, with no FreeType face anywhere. My examples draw such a run and answer the objects a reader wants to look at: the surface, which holds the ink, the record the font extents site filled, and the context whose path a run was appended to. The adapter whose atlas such a run warms is the subject of `VGAeTextFontExamples`, which reads my font and my run.
 
 I live beside the renderer and not beside `VGScaledFont`, because an example here names Alexandrie's own surface class and the examples of the engine name none of it.
 "
@@ -30,10 +30,10 @@ VGAeTextContextExamples class >> exampleRun [
 { #category : 'examples' }
 VGAeTextContextExamples class >> fontExtentsFilledIntoAnAlexandrieRecord [
 	<sampleInstance>
-	"The font extents site of unit 4.5: the five numbers a text backend lays lines out with -
-	 ascent, descent, line height and the widest advance the face allows - read back from the
-	 record Alexandrie owns, filled by our own font rather than by Cairo. They are the numbers
-	 the font answers, turned into the C doubles the record holds."
+	"The font extents site: the five numbers a text backend lays lines out with - ascent, descent, line
+	 height and the widest advance the face allows - read back from the record Alexandrie owns, filled by
+	 our own font rather than by Cairo. They are the numbers the font answers, turned into the C doubles
+	 the record holds."
 
 	| context |
 	context := VGAeTextContext newFor: (AeCairoImageSurface extent: 20 @ 20).
@@ -44,10 +44,9 @@ VGAeTextContextExamples class >> fontExtentsFilledIntoAnAlexandrieRecord [
 { #category : 'examples' }
 VGAeTextContextExamples class >> glyphsPathOfARunOnACairoSurface [
 	<sampleInstance>
-	"The path site of unit 4.4: a run laid out with one of our fonts, appended to the path of a
-	 context drawing on a surface Alexandrie made, as our own outlines. The context answers its
-	 current path, and the surface behind it has nothing drawn on it: appending a path inks
-	 nothing."
+	"The path site: a run laid out with one of our fonts, appended to the path of a context drawing on a
+	 surface Alexandrie made, as our own outlines. The context answers its current path, and the surface
+	 behind it has nothing drawn on it: appending a path inks nothing."
 
 	| font context |
 	font := self scaledFont.

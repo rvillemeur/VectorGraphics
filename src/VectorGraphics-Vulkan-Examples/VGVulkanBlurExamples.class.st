@@ -1,6 +1,6 @@
 "
-I hold the examples of unit 2.8: the rounding of a box diameter, the kernel that blurs one, the
-passes a blur is planned as, and a shadow mask blurred.
+I hold the examples: the rounding of a box diameter, the kernel that blurs one, the passes a blur is
+planned as, and a shadow mask blurred.
 
 Each is one click from the browser and each rebuilds its object. Three of them need no driver at
 all: a rounding table, a kernel module and a plan of passes are all built on the host, which is why
@@ -51,16 +51,15 @@ VGVulkanBlurExamples class >> passesOfAShadowBlur [
 { #category : 'examples' }
 VGVulkanBlurExamples class >> residentBlurOfThisMachine [
 	<sampleInstance>
-	"One click: the blur dispatch of this machine, warmed by two blurs of a 64 by 64 field at the
-	 radii a shadow of width ten asks for. The Residency tab names every buffer it keeps, the bytes
-	 each was grown to and the passes that read it, and the Passes tab the passes of the last blur.
-	 The second blur is run because the point of unit 3.1 is what the second blur does not pay: the
-	 six kernels, the descriptor sets, the command pool and the buffers of the first are all still
-	 there, and the whole of it goes to the device as one submission.
-	 The session is a fresh one and not the default, so a click neither releases the device the
-	 frames of this image draw on nor shows what another click left behind.
-	 Where no driver answers, a dispatch with no device is answered, planned as the same passes and
-	 never dispatched: an example may not raise on a machine with no device."
+	"One click: the blur dispatch of this machine, warmed by two blurs of a 64 by 64 field at the radii a
+	 shadow of width ten asks for. The Residency tab names every buffer it keeps, the bytes each was
+	 grown to and the passes that read it, and the Passes tab the passes of the last blur. The second
+	 blur is run because the point is what the second blur does not pay: the six kernels, the descriptor
+	 sets, the command pool and the buffers of the first are all still there, and the whole of it goes to
+	 the device as one submission. The session is a fresh one and not the default, so a click neither
+	 releases the device the frames of this image draw on nor shows what another click left behind. Where
+	 no driver answers, a dispatch with no device is answered, planned as the same passes and never
+	 dispatched: an example may not raise on a machine with no device."
 	| session dispatch bytes radii |
 	session := VGVulkanDeviceSession new.
 	bytes := ByteArray new: 64 * 64.
