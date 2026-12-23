@@ -5,7 +5,7 @@ document holds the VectorGraphics findings. The verdict, the rules both projects
 single order of work are in `PharoVulkan/doc/REVIEW-3-PLAN.md`; the point numbers below are its
 numbers.
 
-Points 2 to 5 are done. Nothing else here has been started.
+Points 2 to 6 are done. Nothing else here has been started.
 
 ## Baseline
 
@@ -115,6 +115,34 @@ no text is kerned by this reader. Six other methods of `VectorGraphics-Vulkan` c
 
 `VectorGraphics-Engine` comes first, because everything draws through it. The path tests never draw
 the SVG commands H, V, S, Q and T.
+
+**Status.** Done for `VectorGraphics-Engine` and `VectorGraphics-Paths`. Measured the same way as
+the baseline, except that the tests of both packages count for `VectorGraphics-Paths`, because the
+drawing of its commands is tested beside the engine:
+
+| Package | Methods | Statement nodes |
+|---|---|---|
+| `VectorGraphics-Engine` | 86 % | 80 % |
+| `VectorGraphics-Paths` | 98 % | 98 % |
+
+What remains in the engine is the inspector views, whose tests fail only under instrumentation, and
+`geometryTransformation:`.
+
+Drawing the commands found two defects, both corrected:
+
+- An arc left the previous point where the arc started, so H, V and every relative command after it
+  began there.
+- A smooth curve reflected the control point of a curve of the other degree. SVG reflects only its
+  own kind: S after Q, and T after C, start at the current point.
+
+**Found on the way, not changed.**
+
+- A fill closes its last subpath alone. An open subpath followed by another M leaks its winding
+  count to the right edge of the drawing. Closing each one is simple for a fill; with a stroke in
+  the same pass it would also draw the closing line, as it already does for the last subpath.
+- `SVGPathParser` refuses a number with no digit before its point, such as `.5`, which SVG allows.
+- `VectorEngineAbstract >> geometryTransformation:` does nothing and
+  `PathCommand >> buildFromStream:in:` has no sender. Neither is tested.
 
 ## Point 7 — complexity
 
